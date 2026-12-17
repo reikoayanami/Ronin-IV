@@ -1,0 +1,44 @@
+# RKO (29/10/26 08:42) — T5.76 (C): G4NJDA, 1人から4人 (バトルモード) → derecha 1: 2人で遊ぶ (modo 3, menú 2,12; «2人でコンピュータと対戦
+# していくモード»): dos mandos (ports 2). Selección: P1 abajo 1 → 1 (Sasuke), P2 arriba 1 → 33; escenario con A; combate de los dos
+# humanos contra la CPU con entrada variada y A periódicas para pasar resultados y seguir con el siguiente rival. Ritmo del port.
+# En el port real (HEAD c43c611): al entrar en el modo, stub fn_8005CB18 (desde fn_8004DE14); al empezar el combate, stub fn_8005B2BC
+# (desde seq_opcode_group_61+0x27b5) y SIGSEGV hacia el frame 1490-1611 (fn_8002B140, chr_obj.c:185, con chr = 0: el rival de la CPU
+# sin elegir). En el híbrido: 2 contra 2 (P1 y P2 contra dos de la CPU, 3 y 13), el 1.er combate hasta el 14 933 y el siguiente.
+ports 2
+@200 START 5
+repeat 2
++40 SY- 4               # 2 abajo: １人から４人
+end
++40 A 4
+@800 SX+ 4              # derecha 1: 2人で遊ぶ
+@900 A 4                # escena 5 (selección) hacia el 991
+@1200 SY- 4             # P1: 8 → 1
++60 A 4                 # P1 confirma
++60 P2:SY+ 4            # P2: 8 → 33
++60 P2:A 4              # P2 confirma
++150 A,P2:A 4           # escenario
++150 A,P2:A 4
++150 A,P2:A 4
+@2300 -                 # combate (escena 6 hacia el 1598)
+repeat 80               # 342 frames por vuelta: hasta el 29 660
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
++8 SY-,B,P2:A 4
++10 Y,P2:Y 4            # salto y golpe en el aire
++6 A,P2:A 4
++10 SX-,R,P2:R 24       # guardia
++10 X,P2:SX- 40         # chakra y técnica
++4 B,P2:X 4
++4 P2:B 4
++10 Z,P2:SY- 4          # sustitución
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B,P2:A 4
++20 X,A,P2:A,P2:B 4
+end
+tail 600

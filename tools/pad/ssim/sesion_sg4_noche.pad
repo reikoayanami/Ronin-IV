@@ -1,0 +1,27 @@
+# RKO (06/11/26 07:56) — T7.16 (C): SESIÓN del usuario (tools/verify/grabacion.py): el camino de combate_sg4_noche.pad hasta el ancla 3 (personajes
+# cargados) y, en cuanto se dispara, manda el mando del usuario («guion anclado y después vivo»). Se juega con --mando --grabar.
+ports 2
+ancla escena=3 tope=3000         # 0: título
++400 START 5                     # título → menú principal (cursor en Battle Mode)
++150 A 4                         # Battle Mode → submenú
++80 A 4                          # 1v1 Fight (la carta inicial, modo 5)
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 4
++30 SY- 4                        # P1: 4 abajo → Sakura (7)
+end
++400 -                           # en Dolphin, P2 pierde pasos si se mueve mientras cargan los retratos de P1 (build/t716/c/recon/sg4_p2_*.pad)
+repeat 7
++60 P2:SY- 4                     # P2: 7 abajo → Rock Lee (4)
+end
++60 -
++340 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato)
++700 P2:A 4                      # P2 confirma (Dolphin carga tras cada confirmación)
++700 SY- 4                       # escenario: parar la ruleta (Aquarium)
+repeat 3
++150 SY- 4                       # un escenario más
+end
++150 A,P2:A 4                    # escenario elegido: Tanzaku Castle
+ancla escena=6 tope=2000         # 2: combate (carga)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados (empieza el vuelo de cámara)
++1 -                             # fin de la tabla: desde aquí, el mando en vivo

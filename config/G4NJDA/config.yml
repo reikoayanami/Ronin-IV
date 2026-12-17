@@ -1,0 +1,20 @@
+# RKO (25/09/26 22:35) — Naruto: Gekitou Ninja Taisen! 4 (Japón, retail Redump). Ver config.example.yml.
+# dtk encuentra la ISO en object_base (orig/G4NJDA/G4NJDA.iso) y lee sys/main.dol desde su VFS.
+object_base: orig/G4NJDA
+object: sys/main.dol
+hash: 0eb4cc3bd4c7363f8cb7baff79de7a964cbdeadb
+symbols: config/G4NJDA/symbols.txt
+splits: config/G4NJDA/splits.txt
+# Versión del linker aún desconocida (se fija en T3.2 con cc_sweep). 10 = CodeWarrior GC 1.3.2+ (el MSL/TRK
+# v0.10 del DOL es de la instalación ~2002, como TWW/KAR). Revisar si el matching de .comment falla.
+mw_comment_version: 10
+detect_objects: true
+detect_strings: true
+write_asm: true
+# RKO (27/09/26 14:20) — T5.32: 0x80008000 es una constante (máscara lis 0x8001 / addi -0x8000) en chr_phys.c, no una
+# dirección dentro de get_all_unlocks: sin esto dtk inventa una reubicación y objdiff no casa las 4 funciones.
+block_relocations:
+- target: .text:0x80008000
+# RKO (02/10/26 23:08) — T5.50: 0x80018000 es otra máscara (lis 0x8002 / addi -0x8000) en fn_800BC6D8/fn_800BC8A8
+# (code_800bba48.c), no fn_80017FCC+0x34.
+- target: .text:0x80018000

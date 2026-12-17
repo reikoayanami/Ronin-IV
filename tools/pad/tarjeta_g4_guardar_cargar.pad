@@ -1,0 +1,60 @@
+# RKO (16/11/26 17:30) — T8.6 (C): G4NJDA con SCON4_TARJETA=ref: ゲーム設定 → メモリーカード (filas セーブ, ロード, オートセーブ, 戻る) y, en la misma
+# ejecución (lo guardado se queda en la tarjeta en memoria): (1) ロード sin partida: «ロードしますか？» (estado 7; el cursor empieza en いいえ)
+# → はい → «ロード中です» → estado 21 «セーブデータがありません» (espera un botón) → A; (2) セーブ → いいえ (cancelar); (3) セーブ → はい → estado 17
+# «セーブデータがありません / セーブデータを作成しますか？» → はい → «セーブ中です» (estado 10: crea y escribe NARUTO4_DATA_sys); (4) オートセーブ
+# cambiada (abajo 2, derecha); (5) ロード → はい (estado 9: lee la partida; la opción vuelve a la guardada); (6) セーブ → はい → estado 18
+# «セーブデータが既に存在します / 上書きしますか？» → はい (sobrescribe); 戻る y B al menú principal. Anclado al estado de la máquina de la
+# tarjeta (mem=0x8020CD7C) y al menú (menu=1,29: メモリーカード). Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++96 SY+ 4               # ゲーム設定 (arriba 1)
++96 A 4
++576 SX+ 4              # メモリーカード (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # (1) ロード sin partida
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4               # はい
++60 A 4
+ancla mem=0x8020CD7C,21 tope=300
++120 A 4                # «セーブデータがありません»: A
+ancla mem=0x8020CD7C,24 tope=300
++200 SY+ 4              # (2) セーブ → いいえ
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 A 4
+ancla mem=0x8020CD7C,24 tope=300
++200 A 4                # (3) セーブ → はい → 作成: はい
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,17 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # (4) オートセーブ (abajo 2): derecha
++36 SY- 4
++56 SX+ 4
++100 SY+ 4              # (5) ロード (arriba 1) → はい
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY+ 4              # (6) セーブ (arriba 1) → はい → 上書き: はい
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,18 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # 戻る (abajo 3)
++36 SY- 4
++36 SY- 4
++56 A 4
++200 B 4                # menú principal
++400 -

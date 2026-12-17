@@ -1,0 +1,70 @@
+# IDE folders
+.idea/
+.vs/
+
+# Caches
+__pycache__
+.mypy_cache
+.cache/
+
+# Original files
+orig/*/*
+!orig/*/.gitkeep
+*.dol
+*.rel
+*.elf
+*.o
+*.map
+# RKO (24/10/26 18:54) — T7.9: el version-script del preset con ventana sí va al repo (CMakeLists lo usa con --version-script)
+!port/src/gfx/scon4-core-ventana.map
+*.MAP
+
+# Build files
+build/
+# RKO (26/09/26 09:15) — directorios de build alternativos (p.ej. build-shift de T2.6)
+build-*/
+.ninja_*
+build.ninja
+
+# decompctx output
+ctx.*
+*.ctx
+
+# Generated configs
+objdiff.json
+compile_commands.json
+
+# Miscellaneous
+/*.txt
+*.exe
+
+# RKO (25/09/26 20:34) — SCON4: nunca versionar datos del juego ni binarios
+# Imágenes de disco y contenedores
+*.iso
+*.gcm
+*.rvz
+*.wbfs
+*.ciso
+*.nkit.*
+*.7z
+*.zip
+*.xdelta
+# Ficheros del juego (GNT4/SCON4)
+*.fpk
+*.dat
+*.seq
+*.h4m
+*.trk
+*.txg
+*.jcv
+*.mot
+*.bnr
+*.gci
+*.raw
+*.sav
+# Compiladores y herramientas descargadas
+/tools/mwcc_compiler/
+/tools/bin/
+# Volcados y trazas grandes
+/dumps/
+/port/gen/

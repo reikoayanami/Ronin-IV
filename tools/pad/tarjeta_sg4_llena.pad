@@ -1,0 +1,7 @@
+# RKO (16/11/26 17:50) — T8.6 (C): SG4JDA con SCON4_TARJETA=raw:build/t86/c/img/llena.raw: en SCON4 los avisos del arranque no esperan (21 y 11 un frame cada uno, el
+# parche contesta solo) y el título llega sin pulsar nada.
+# La imagen la genera build/t86/c/imagenes.py en build/t86/c/img/ (no se versiona; las de la partida salen de la batería de
+# referencia). Escenario extra de la batería (build/t86/c/escenarios.tsv). Anclado al estado de la máquina de la tarjeta (mem=0x8020CD7C). Ritmo del port.
+ancla escena=3 tope=600
++112 START 5
++300 -

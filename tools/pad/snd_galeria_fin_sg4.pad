@@ -1,0 +1,24 @@
+# RKO (14/11/26 15:24) — T8.2 (B): SG4JDA (SCON4): una pista SIN bucle que acaba sola y el DTK la ve. El camino de sg4_modo_extra_galeria.pad
+# hasta Extra → Gallery (escena 8; el guion maki/m_gal.seq pide m021 con el bucle de la tabla: sin repetición, 313,9 s = 18 816
+# frames; apagado, en el 804) y 20 000 frames sin tocar nada en la galería. La galería vuelve a pedir m021 ella sola 19 599 frames
+# después (apagado, en el 20 403: un temporizador de su guion, no el DTK). Con SCON4_SONIDO=1 m021 acaba hacia el 19 620, el DTK lo ve
+# en la consulta siguiente (E2 00 = 0) y en la otra se para (estado 0, sin música hasta la nueva petición: lo que haría la consola);
+# la nueva petición ya no vacía el DTK: la parada (0x203, fn_800CEE30) sale en el acto y get_song hace DTKQueueTrack sobre la misma
+# DTKTrack, que sigue en la cola, y una preparación sin cancelar antes (apagado: DTKFlush, un DVDCancelStream y 4 frames de cola).
+# Después, B: fuera de la galería (escena 3, m000) y B: Extra → menú (otro 0x203, que para m000; igual que apagado).
+# Frames (ritmo del port, apagado, gdb en build/t82/b/gdb/): m021 en el 804 y en el 20 407, m000 en el 20 863. (La misma pista la
+# piden m_nfile, m_nsiki y m_viewer.)
+@200 START 5            # título → menú principal
+@300 SY- 4              # Extra: 4 abajo desde Battle Mode
++20 SY- 4
++20 SY- 4
++20 SY- 4
+@500 A 4
+@600 SX+ 4              # Gallery: derecha 2
++20 SX+ 4
+@700 A 4                # galería (escena 8): m021
++20000 -                # esperar: m021 acaba (≈ 18 816 frames) y la galería la vuelve a pedir (20 403)
++100 B 4                # fuera de la galería (escena 3): 0x203
++200 B 4                # Extra → menú: 0x203 (para m000)
++300 -
+tail 600

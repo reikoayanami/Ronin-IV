@@ -1,0 +1,471 @@
+# RKO (22/10/26 19:09) — T7.2: parche 1 de aurora (ADR 006, punto 7 de imagen.md §3.2): separar la API C de GX y de VI
+# del decodificador y el render, para enlazar aurora con el port, que define sus propios GX* y VI* (port/src/os/gx.c, vi.c).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 (20/10/26). Se aplica con patches/aurora/aplicar.cmake.
+#
+#  - aurora_gx_core (nuevo): decodificador de la FIFO (lib/gx), render (lib/gfx) y nada de lib/dolphin/gx.
+#    aurora_gx: la API C de GX (lib/dolphin/gx/*.cpp) encima de aurora_gx_core, como antes, para quien la use.
+#  - aurora::gx::copy_tex (la llama regs.cpp) sale de GXFrameBuffer.cpp, y el cuerpo de GXGetTexBufferSize (lo usa
+#    texture_replacement.cpp) pasa a aurora::gx::tex_buffer_size: los dos en lib/gx/gx_shared.cpp.
+#  - El estado de VI que usa el render (aurora::vi::configure, configured_fb_size...) sale de lib/dolphin/vi/vi.cpp
+#    a vi_state.cpp, dentro de aurora_core; aurora_vi queda solo con la API C (VIInit, VIConfigure...).
+#  - Pruebas: gx_fifo_tests compila gx_shared.cpp; el grupo RESCAN de pad_adapter_tests incluye aurora_gx_core.
+# Sin cambios de comportamiento: gx_fifo_tests 232/232 con y sin el parche.
+diff --git i/cmake/aurora_core.cmake w/cmake/aurora_core.cmake
+index a4e9720..1dda560 100644
+--- i/cmake/aurora_core.cmake
++++ w/cmake/aurora_core.cmake
+@@ -22,6 +22,7 @@ add_library(aurora_core STATIC
+         lib/time.cpp
+         lib/time_internal.hpp
+         lib/window.cpp
++        lib/dolphin/vi/vi_state.cpp
+ )
+ add_library(aurora::core ALIAS aurora_core)
+ set_target_properties(aurora_core PROPERTIES FOLDER "aurora")
+diff --git i/cmake/aurora_gx.cmake w/cmake/aurora_gx.cmake
+index 20511ec..ad9abb9 100644
+--- i/cmake/aurora_gx.cmake
++++ w/cmake/aurora_gx.cmake
+@@ -1,4 +1,7 @@
+-add_library(aurora_gx STATIC
++# SCON4 (T7.2): aurora_gx_core = decodificador de la FIFO y render, sin la API C de GX (lib/dolphin/gx), que el
++# port define por su cuenta (port/src/os/gx.c). aurora_gx = la API C encima, como antes, para quien la use.
++add_library(aurora_gx_core STATIC
++        lib/gx/gx_shared.cpp
+         lib/gfx/clear.cpp
+         lib/gfx/encoding.cpp
+         lib/gfx/frame.cpp
+@@ -28,6 +31,24 @@ add_library(aurora_gx STATIC
+         lib/gx/readback.cpp
+         lib/gx/shader.cpp
+         lib/gx/shader_info.cpp
++        lib/gfx/png_io.cpp
++        lib/gfx/png_io.hpp
++)
++add_library(aurora::gx_core ALIAS aurora_gx_core)
++set_target_properties(aurora_gx_core PROPERTIES FOLDER "aurora")
++
++target_link_libraries(aurora_gx_core PUBLIC aurora::core dawn::webgpu_dawn xxHash::xxhash)
++target_link_libraries(aurora_gx_core PRIVATE absl::btree absl::flat_hash_map sqlite3 Tracy::TracyClient PNG::PNG)
++target_compile_definitions(aurora_gx_core PRIVATE WEBGPU_DAWN)
++
++if (AURORA_ENABLE_RMLUI)
++    target_sources(aurora_gx_core PRIVATE
++        lib/rmlui/pipeline.cpp
++        lib/rmlui/pipeline.hpp
++    )
++endif ()
++
++add_library(aurora_gx STATIC
+         lib/dolphin/gx/GXBump.cpp
+         lib/dolphin/gx/GXCull.cpp
+         lib/dolphin/gx/GXCpu2Efb.cpp
+@@ -47,19 +68,9 @@ add_library(aurora_gx STATIC
+         lib/dolphin/gx/GXTransform.cpp
+         lib/dolphin/gx/GXVert.cpp
+         lib/dolphin/gx/GXAurora.cpp
+-        lib/gfx/png_io.cpp
+-        lib/gfx/png_io.hpp
+ )
+ add_library(aurora::gx ALIAS aurora_gx)
+ set_target_properties(aurora_gx PROPERTIES FOLDER "aurora")
+-
+-target_link_libraries(aurora_gx PUBLIC aurora::core dawn::webgpu_dawn xxHash::xxhash)
++target_link_libraries(aurora_gx PUBLIC aurora_gx_core aurora::core dawn::webgpu_dawn xxHash::xxhash)
+ target_link_libraries(aurora_gx PRIVATE absl::btree absl::flat_hash_map sqlite3 Tracy::TracyClient PNG::PNG)
+ target_compile_definitions(aurora_gx PRIVATE WEBGPU_DAWN)
+-
+-if (AURORA_ENABLE_RMLUI)
+-    target_sources(aurora_gx PRIVATE
+-        lib/rmlui/pipeline.cpp
+-        lib/rmlui/pipeline.hpp
+-    )
+-endif ()
+diff --git i/lib/dolphin/gx/GXFrameBuffer.cpp w/lib/dolphin/gx/GXFrameBuffer.cpp
+index 3460090..acee792 100644
+--- i/lib/dolphin/gx/GXFrameBuffer.cpp
++++ w/lib/dolphin/gx/GXFrameBuffer.cpp
+@@ -11,49 +11,6 @@
+ #include <algorithm>
+ #include <cmath>
+ 
+-namespace {
+-aurora::Vec2<uint32_t> scale_copy_dst(u32 logicalWidth, u32 logicalHeight) {
+-  if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
+-    return {logicalWidth, logicalHeight};
+-  }
+-
+-  const auto [logicalFbWidth, logicalFbHeight] = aurora::gx::logical_fb_size();
+-  const auto [targetWidth, targetHeight] = aurora::gfx::get_render_target_size();
+-  if (logicalFbWidth == 0 || logicalFbHeight == 0 || targetWidth == 0 || targetHeight == 0) {
+-    return {logicalWidth, logicalHeight};
+-  }
+-
+-  const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
+-  const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
+-  const auto scaledWidth = std::max<u32>(static_cast<u32>(std::lround(static_cast<float>(logicalWidth) * scaleX)), 1);
+-  const auto scaledHeight = std::max<u32>(static_cast<u32>(std::lround(static_cast<float>(logicalHeight) * scaleY)), 1);
+-  return {scaledWidth, scaledHeight};
+-}
+-} // namespace
+-
+-namespace aurora::gx {
+-void copy_tex(const void* dest, GXBool clear) noexcept {
+-  const auto rect = map_logical_scissor(g_gxState.texCopySrc);
+-  const auto [dstWidth, dstHeight] = scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
+-  const auto texCopyFmt = g_gxState.texCopyFmt;
+-  const auto copy = texture::resolve_copy_texture({
+-      .dest = dest,
+-      .width = dstWidth,
+-      .height = dstHeight,
+-      .format = texCopyFmt,
+-  });
+-  auto& current = g_gxState.copyTextures[dest];
+-  current.width = g_gxState.texCopyDstWidth;
+-  current.height = g_gxState.texCopyDstHeight;
+-  current.pixelFormat = g_gxState.pixelFmt;
+-
+-  const auto clearColor = clear && g_gxState.colorUpdate;
+-  const auto clearAlpha = clear && g_gxState.alphaUpdate && efb_has_alpha(g_gxState.pixelFmt);
+-  const auto clearDepth = clear && g_gxState.depthUpdate;
+-  gfx::resolve_pass_into(copy.handle, rect, clearColor, clearAlpha, clearDepth, g_gxState.clearColor,
+-                         clear_depth_value(), texCopyFmt, g_gxState.pixelFmt);
+-}
+-} // namespace aurora::gx
+ 
+ extern "C" {
+ GXRenderModeObj GXNtsc480IntDf = {
+diff --git i/lib/dolphin/gx/GXTexture.cpp w/lib/dolphin/gx/GXTexture.cpp
+index 7e31004..d9ce58e 100644
+--- i/lib/dolphin/gx/GXTexture.cpp
++++ w/lib/dolphin/gx/GXTexture.cpp
+@@ -239,71 +239,7 @@ void GXLoadTexObj(GXTexObj* obj_, GXTexMapID id) {
+ }
+ 
+ u32 GXGetTexBufferSize(u16 width, u16 height, u32 fmt, GXBool mips, u8 maxLod) {
+-  s32 shiftX = 0;
+-  s32 shiftY = 0;
+-  switch (fmt) {
+-  case GX_TF_I4:
+-  case GX_TF_C4:
+-  case GX_TF_CMPR:
+-  case GX_CTF_R4:
+-  case GX_CTF_Z4:
+-    shiftX = 3;
+-    shiftY = 3;
+-    break;
+-  case GX_TF_I8:
+-  case GX_TF_IA4:
+-  case GX_TF_C8:
+-  case GX_TF_Z8:
+-  case GX_CTF_RA4:
+-  case GX_CTF_A8:
+-  case GX_CTF_R8:
+-  case GX_CTF_G8:
+-  case GX_CTF_B8:
+-  case GX_CTF_Z8M:
+-  case GX_CTF_Z8L:
+-    shiftX = 3;
+-    shiftY = 2;
+-    break;
+-  case GX_TF_IA8:
+-  case GX_TF_RGB565:
+-  case GX_TF_RGB5A3:
+-  case GX_TF_RGBA8:
+-  case GX_TF_C14X2:
+-  case GX_TF_Z16:
+-  case GX_TF_Z24X8:
+-  case GX_CTF_RA8:
+-  case GX_CTF_RG8:
+-  case GX_CTF_GB8:
+-  case GX_CTF_Z16L:
+-    shiftX = 2;
+-    shiftY = 2;
+-    break;
+-  default:
+-    break;
+-  }
+-  u32 bitSize = fmt == GX_TF_RGBA8 || fmt == GX_TF_Z24X8 ? 64 : 32;
+-  u32 bufLen = 0;
+-  if (mips) {
+-    while (maxLod != 0) {
+-      const u32 tileX = ((width + (1 << shiftX) - 1) >> shiftX);
+-      const u32 tileY = ((height + (1 << shiftY) - 1) >> shiftY);
+-      bufLen += bitSize * tileX * tileY;
+-
+-      if (width == 1 && height == 1) {
+-        return bufLen;
+-      }
+-
+-      width = (width < 2) ? 1 : width / 2;
+-      height = (height < 2) ? 1 : height / 2;
+-      --maxLod;
+-    };
+-  } else {
+-    const u32 tileX = ((width + (1 << shiftX) - 1) >> shiftX);
+-    const u32 tileY = ((height + (1 << shiftY) - 1) >> shiftY);
+-    bufLen = bitSize * tileX * tileY;
+-  }
+-
+-  return bufLen;
++  return aurora::gx::tex_buffer_size(width, height, fmt, mips, maxLod);
+ }
+ 
+ void GXInitTlutObj(GXTlutObj* obj_, const void* data, GXTlutFmt format, u16 entries) {
+diff --git i/lib/dolphin/vi/vi.cpp w/lib/dolphin/vi/vi.cpp
+index 4c8dddc..ef27aad 100644
+--- i/lib/dolphin/vi/vi.cpp
++++ w/lib/dolphin/vi/vi.cpp
+@@ -6,32 +6,6 @@
+ 
+ #include <optional>
+ 
+-namespace aurora::vi {
+-std::optional<GXRenderModeObj> g_renderMode;
+-
+-Vec2<uint32_t> render_mode_size() noexcept {
+-  if (!g_renderMode) {
+-    return {640, 480};
+-  }
+-  return {g_renderMode->fbWidth, g_renderMode->efbHeight};
+-}
+-
+-void configure(const GXRenderModeObj* rm) noexcept {
+-  const auto oldSize = render_mode_size();
+-  if (rm == nullptr) {
+-    g_renderMode.reset();
+-  } else {
+-    g_renderMode = *rm;
+-  }
+-  if (render_mode_size() != oldSize) {
+-    window::request_frame_buffer_resize();
+-  }
+-}
+-
+-Vec2<uint32_t> configured_fb_size() noexcept {
+-  return render_mode_size();
+-}
+-} // namespace aurora::vi
+ 
+ extern "C" {
+ void VIInit() {}
+diff --git i/lib/dolphin/vi/vi_state.cpp w/lib/dolphin/vi/vi_state.cpp
+new file mode 100644
+index 0000000..0b461ba
+--- /dev/null
++++ w/lib/dolphin/vi/vi_state.cpp
+@@ -0,0 +1,36 @@
++// SCON4 (T7.2): el estado de VI que usa el render (modo de render y tamaño del framebuffer), separado de la API C
++// de VI (VIInit, VIConfigure...), que el port define por su cuenta. Va en aurora_core.
++#include <dolphin/gx/GXStruct.h>
++
++#include "../../window.hpp"
++#include "aurora/math.hpp"
++#include "vi_internal.hpp"
++
++#include <optional>
++
++namespace aurora::vi {
++std::optional<GXRenderModeObj> g_renderMode;
++
++Vec2<uint32_t> render_mode_size() noexcept {
++  if (!g_renderMode) {
++    return {640, 480};
++  }
++  return {g_renderMode->fbWidth, g_renderMode->efbHeight};
++}
++
++void configure(const GXRenderModeObj* rm) noexcept {
++  const auto oldSize = render_mode_size();
++  if (rm == nullptr) {
++    g_renderMode.reset();
++  } else {
++    g_renderMode = *rm;
++  }
++  if (render_mode_size() != oldSize) {
++    window::request_frame_buffer_resize();
++  }
++}
++
++Vec2<uint32_t> configured_fb_size() noexcept {
++  return render_mode_size();
++}
++} // namespace aurora::vi
+diff --git i/lib/gfx/texture_replacement.cpp w/lib/gfx/texture_replacement.cpp
+index 03dda46..5a93a4d 100644
+--- i/lib/gfx/texture_replacement.cpp
++++ w/lib/gfx/texture_replacement.cpp
+@@ -318,7 +318,7 @@ uint32_t texture_base_level_size(const GXTexObj_& obj) noexcept {
+   case GX_TF_BC1_PC:
+     return ((obj.width() + 3) / 4) * ((obj.height() + 3) / 4) * 8;
+   default:
+-    return GXGetTexBufferSize(obj.width(), obj.height(), obj.format(), false, 0);
++    return gx::tex_buffer_size(obj.width(), obj.height(), obj.format(), false, 0);
+   }
+ }
+ 
+diff --git i/lib/gx/gx.hpp w/lib/gx/gx.hpp
+index 77a821d..2275098 100644
+--- i/lib/gx/gx.hpp
++++ w/lib/gx/gx.hpp
+@@ -453,6 +453,7 @@ void set_render_viewport(const gfx::Viewport& viewport) noexcept;
+ void set_logical_scissor(const gfx::ClipRect& scissor) noexcept;
+ void set_render_scissor(const gfx::ClipRect& scissor) noexcept;
+ void copy_tex(const void* dest, GXBool clear) noexcept;
++u32 tex_buffer_size(u16 width, u16 height, u32 fmt, GXBool mips, u8 maxLod) noexcept;
+ const gfx::TextureBind& get_texture(GXTexMapID id) noexcept;
+ void resolve_sampled_textures(const ShaderInfo& info) noexcept;
+ 
+diff --git i/lib/gx/gx_shared.cpp w/lib/gx/gx_shared.cpp
+new file mode 100644
+index 0000000..50e70de
+--- /dev/null
++++ w/lib/gx/gx_shared.cpp
+@@ -0,0 +1,125 @@
++// SCON4 (T7.2): piezas que la API C de GX (lib/dolphin/gx) comparte con el decodificador y el render: copy_tex (la
++// llama regs.cpp) y tex_buffer_size (el cuerpo de GXGetTexBufferSize, que usa texture_replacement). Viven aquí para que
++// aurora_gx_core no arrastre la API C de GX (GXSetCopyClear, GXCopyDisp...), que el port define por su cuenta.
++#include "gx.hpp"
++#include "texture.hpp"
++
++#include "../gfx/recording.hpp"
++#include "../gfx/texture.hpp"
++
++#include <algorithm>
++#include <cmath>
++
++using aurora::gx::g_gxState;
++
++namespace {
++aurora::Vec2<uint32_t> scale_copy_dst(u32 logicalWidth, u32 logicalHeight) {
++  if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
++    return {logicalWidth, logicalHeight};
++  }
++
++  const auto [logicalFbWidth, logicalFbHeight] = aurora::gx::logical_fb_size();
++  const auto [targetWidth, targetHeight] = aurora::gfx::get_render_target_size();
++  if (logicalFbWidth == 0 || logicalFbHeight == 0 || targetWidth == 0 || targetHeight == 0) {
++    return {logicalWidth, logicalHeight};
++  }
++
++  const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
++  const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
++  const auto scaledWidth = std::max<u32>(static_cast<u32>(std::lround(static_cast<float>(logicalWidth) * scaleX)), 1);
++  const auto scaledHeight = std::max<u32>(static_cast<u32>(std::lround(static_cast<float>(logicalHeight) * scaleY)), 1);
++  return {scaledWidth, scaledHeight};
++}
++} // namespace
++
++namespace aurora::gx {
++void copy_tex(const void* dest, GXBool clear) noexcept {
++  const auto rect = map_logical_scissor(g_gxState.texCopySrc);
++  const auto [dstWidth, dstHeight] = scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
++  const auto texCopyFmt = g_gxState.texCopyFmt;
++  const auto copy = texture::resolve_copy_texture({
++      .dest = dest,
++      .width = dstWidth,
++      .height = dstHeight,
++      .format = texCopyFmt,
++  });
++  auto& current = g_gxState.copyTextures[dest];
++  current.width = g_gxState.texCopyDstWidth;
++  current.height = g_gxState.texCopyDstHeight;
++  current.pixelFormat = g_gxState.pixelFmt;
++
++  const auto clearColor = clear && g_gxState.colorUpdate;
++  const auto clearAlpha = clear && g_gxState.alphaUpdate && efb_has_alpha(g_gxState.pixelFmt);
++  const auto clearDepth = clear && g_gxState.depthUpdate;
++  gfx::resolve_pass_into(copy.handle, rect, clearColor, clearAlpha, clearDepth, g_gxState.clearColor,
++                         clear_depth_value(), texCopyFmt, g_gxState.pixelFmt);
++}
++
++u32 tex_buffer_size(u16 width, u16 height, u32 fmt, GXBool mips, u8 maxLod) noexcept {
++  s32 shiftX = 0;
++  s32 shiftY = 0;
++  switch (fmt) {
++  case GX_TF_I4:
++  case GX_TF_C4:
++  case GX_TF_CMPR:
++  case GX_CTF_R4:
++  case GX_CTF_Z4:
++    shiftX = 3;
++    shiftY = 3;
++    break;
++  case GX_TF_I8:
++  case GX_TF_IA4:
++  case GX_TF_C8:
++  case GX_TF_Z8:
++  case GX_CTF_RA4:
++  case GX_CTF_A8:
++  case GX_CTF_R8:
++  case GX_CTF_G8:
++  case GX_CTF_B8:
++  case GX_CTF_Z8M:
++  case GX_CTF_Z8L:
++    shiftX = 3;
++    shiftY = 2;
++    break;
++  case GX_TF_IA8:
++  case GX_TF_RGB565:
++  case GX_TF_RGB5A3:
++  case GX_TF_RGBA8:
++  case GX_TF_C14X2:
++  case GX_TF_Z16:
++  case GX_TF_Z24X8:
++  case GX_CTF_RA8:
++  case GX_CTF_RG8:
++  case GX_CTF_GB8:
++  case GX_CTF_Z16L:
++    shiftX = 2;
++    shiftY = 2;
++    break;
++  default:
++    break;
++  }
++  u32 bitSize = fmt == GX_TF_RGBA8 || fmt == GX_TF_Z24X8 ? 64 : 32;
++  u32 bufLen = 0;
++  if (mips) {
++    while (maxLod != 0) {
++      const u32 tileX = ((width + (1 << shiftX) - 1) >> shiftX);
++      const u32 tileY = ((height + (1 << shiftY) - 1) >> shiftY);
++      bufLen += bitSize * tileX * tileY;
++
++      if (width == 1 && height == 1) {
++        return bufLen;
++      }
++
++      width = (width < 2) ? 1 : width / 2;
++      height = (height < 2) ? 1 : height / 2;
++      --maxLod;
++    };
++  } else {
++    const u32 tileX = ((width + (1 << shiftX) - 1) >> shiftX);
++    const u32 tileY = ((height + (1 << shiftY) - 1) >> shiftY);
++    bufLen = bitSize * tileX * tileY;
++  }
++
++  return bufLen;
++}
++} // namespace aurora::gx
+diff --git i/tests/CMakeLists.txt w/tests/CMakeLists.txt
+index 0a9c58a..dac43a8 100644
+--- i/tests/CMakeLists.txt
++++ w/tests/CMakeLists.txt
+@@ -56,7 +56,7 @@ target_link_libraries(pad_adapter_tests PRIVATE aurora::pad gtest gtest_main)
+ if (AURORA_ENABLE_GX)
+   target_link_libraries(pad_adapter_tests PRIVATE aurora::gx aurora::vi)
+   if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+-    target_link_libraries(pad_adapter_tests PRIVATE $<LINK_GROUP:RESCAN,aurora::gx,aurora::vi,aurora::core>)
++    target_link_libraries(pad_adapter_tests PRIVATE $<LINK_GROUP:RESCAN,aurora::gx,aurora::gx_core,aurora::vi,aurora::core>)
+   endif ()
+ endif ()
+ aurora_copy_runtime_dlls(pad_adapter_tests)
+@@ -118,6 +118,7 @@ if (AURORA_ENABLE_GX)
+     ../lib/gx/command_processor.cpp
+     ../lib/gx/readback.cpp
+     ../lib/gx/regs.cpp
++    ../lib/gx/gx_shared.cpp
+     ../lib/gfx/readback/readback.cpp
+     ../lib/thread.cpp
+     # Display list reader/optimizer

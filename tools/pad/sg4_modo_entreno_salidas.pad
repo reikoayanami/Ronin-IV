@@ -1,0 +1,66 @@
+# RKO (29/10/26 08:57) — T5.76 (C): SCON4 (orig/SG4JDA/SG4JDA.iso), Practice (menú principal arriba 2; dos cartas: 1P Practice y, derecha 1,
+# Debug Practice, que recorre sg4_entreno.pad) → 1P Practice (la carta inicial: スリーマンセルでしゅぎょう convertido por SCON4 en 1
+# contra 1, modo 7, con la pausa normal; sg4_3mc.pad y fd_*_sg4.pad entran por aquí): la pausa entera. Equivalente de
+# modo_entreno_salidas.pad y modo_entreno_3mc.pad (G4NJDA): P1 abajo 12 contra el muñeco; combate; pausa: cada opción 2-8 cambiada
+# (derecha), el 技表 (opción 9: bajar, subir, B), cerrar con B; más combate → pausa → Quit (arriba 1, «はい/いいえ»: izquierda + A)
+# → título → START → menú principal. Ritmo del port. Character Select (arriba 2) se queda en negro para siempre en SCON4 (escena 6,
+# chr -1, sin stubs ni SEQ-UNIMPL, también en el híbrido; en G4NJDA funciona): va aparte, en sg4_modo_entreno_charsel.pad.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Practice = 2 abajo (antes 2 arriba) (mapa y comprobación: build/t577/p5/).
+@200 START 5
+repeat 2
++40 SY- 4               # 2 abajo desde Battle Mode: Practice
+end
++40 A 4                 # submenú: 1P Practice (la primera)
++60 A 4                 # escena 5
++200 -
+repeat 12
++30 SY- 4               # P1 (abajo en el anillo)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival
++150 A 4
++150 A 4
++150 A 4
++150 A 4
+@2800 -                 # combate
+repeat 4
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SY+,B 4
++10 Y 4
++4 B 4
++10 X 60
++4 B 4
++10 R 30
+end
++60 START 4             # pausa (cursor en 再開)
+repeat 7
++30 SY- 4               # opción siguiente
++30 SX+ 4               # cambiarla
+end
++30 SY- 4               # 技表
++30 A 4
++120 SY- 4
++30 SY- 4
++30 SY+ 4
++60 B 4                 # cierra el 技表
++60 B 4                 # cierra la pausa (aplica)
++120 -
+repeat 4
++10 SX+ 20
++4 A 4
++10 B 4
++10 X 40
++4 B 4
+end
++60 START 4             # pausa
++60 SY+ 4               # Quit
++30 A 4                 # «はい/いいえ»
++60 SX- 4
++30 A 4                 # → título
++400 START 4            # título → menú principal
++400 -
+tail 300

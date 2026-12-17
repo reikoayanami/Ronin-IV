@@ -1,0 +1,332 @@
+<!-- RKO (25/09/26 22:50) — generado por tools/import_gnt_map.py; editar el script, no a mano -->
+# Fronteras de unidades de compilación (TU)
+
+Fuente: `G4NJDA.map` (Naruto-GNT-Modding, GPL-3.0). Unidades importadas: **261**; funciones renombradas: **2328**.
+
+## Conflictos resueltos (anotaciones del mapa que se solapan)
+
+- `slib_ram.o` (.text) pierde 1 entrada(s) frente a `slib_file.o` (0x8000F514–0x8000F514)
+- `seq_cmdsub.o` (.text) pierde 5 entrada(s) frente a `seq.o` (0x800A6B1C–0x800AA9B8)
+
+## Huecos absorbidos (funciones sin anotar dentro de una unidad)
+
+- `game/m_game.c` .text: 2 función(es) sin anotar absorbidas
+- `game/slib_file.c` .text: 4 función(es) sin anotar absorbidas
+- `game/slib_ftask.c` .text: 5 función(es) sin anotar absorbidas
+- `game/slib_memory.c` .text: 8 función(es) sin anotar absorbidas
+- `game/tcg_cell.c` .text: 3 función(es) sin anotar absorbidas
+- `game/seq.c` .text: 6 función(es) sin anotar absorbidas
+
+## Candidatas a función propia (tras blr + puntero en datos; NO aplicadas, dtk las rechaza)
+
+- 0x8001B810 `fn_8001B810` (dentro de 0x8001B780)
+- 0x8001B8D0 `fn_8001B8D0` (dentro de 0x8001B888)
+- 0x8001B96C `fn_8001B96C` (dentro de 0x8001B924)
+- 0x8002A7F4 `fn_8002A7F4` (dentro de 0x8002A7BC)
+- 0x8002A80C `fn_8002A80C` (dentro de 0x8002A7BC)
+- 0x8002A824 `fn_8002A824` (dentro de 0x8002A7BC)
+- 0x8002A83C `fn_8002A83C` (dentro de 0x8002A7BC)
+- 0x800F7A18 `EFT_set_controllers` (dentro de 0x800F79E4)
+- 0x800F7A28 `EFT_set_primary_controller` (dentro de 0x800F79E4)
+- 0x800F7A38 `EFT_set_display` (dentro de 0x800F79E4)
+- 0x800F7A48 `EFT_set_save_data` (dentro de 0x800F79E4)
+- 0x800F7A58 `EFT_set_debug_mode` (dentro de 0x800F79E4)
+- 0x800F7A68 `EFT_set_pause_game` (dentro de 0x800F79E4)
+- 0x800F7A78 `EFT_set_game_info` (dentro de 0x800F79E4)
+
+## Correcciones manuales
+
+- `Runtime.PPCEABI.H/global_destructor_chain.c` + `.dtors 0x801FD820-0x801FD824`
+- eliminada la etiqueta `__OSSystemCallVectorStart` (= `SystemCallVector`, 0x8016BC98): un objeto que empieza con etiqueta+función cuelga el linker GC/1.x-2.6
+
+## Nombres repetidos marcados `scope:local`
+
+- `strcmp` @0x8006F57C
+- `strlen` @0x8006FBD8
+- `Callback` @0x80168174
+- `OnReset` @0x8016A3E8
+- `AlarmHandler` @0x8016E7A0
+- `AlarmHandler` @0x801709F4
+- `OnReset` @0x80176400
+- `OnReset` @0x8017AD68
+- `WriteCallback` @0x8017C2E4
+- `EraseCallback` @0x8017C3B8
+- `WriteCallback` @0x8017C6E8
+- `EraseCallback` @0x8017C7B8
+- `WriteCallback` @0x8017F744
+- `EraseCallback` @0x8017F8B4
+- `strcmp` @0x80192BDC
+- `strlen` @0x80192E2C
+- `AlarmHandler` @0x8019A11C
+- `HSD_JObjSetupMatrix` @0x8019F930
+- `HSD_JObjSetupMatrix` @0x801BCED4
+- `ResetFunctionInfo` @0x80214A00
+- `ResetFunctionInfo` @0x802160A0
+- `BootInfo` @0x80277438
+- `Callback` @0x80277520
+- `BootInfo` @0x80277560
+
+## Nombres de dtk conservados frente al mapa
+
+- 0x801676A0: dtk `OSSwitchFPUContext` / mapa `SwitchFPUContext`
+
+## Entradas del mapa sin función en dtk (258) — revisar en T2.5
+
+- 0x8000C028 `zz_8000c028_`
+- 0x8000EBF4 `zz_8000ebf4_`
+- 0x800159F8 `zz_800159f8_`
+- 0x8001777C `zz_8001777c_`
+- 0x8001B810 `zz_8001b810_`
+- 0x8001B8D0 `zz_8001b8d0_`
+- 0x8001B96C `zz_8001b96c_`
+- 0x8001C6FC `zz_8001c6fc_`
+- 0x8001DC8C `zz_8001dc8c_`
+- 0x8001E4B8 `zz_8001e4b8_`
+- 0x800221E8 `zz_800221e8_`
+- 0x800247E4 `zz_800247e4_`
+- 0x80025AF8 `zz_80025af8_`
+- 0x80026334 `zz_80026334_`
+- 0x8002637C `zz_8002637c_`
+- 0x80027654 `zz_80027654_`
+- 0x8002A5D0 `zz_8002a5d0_`
+- 0x8002A7F4 `zz_8002a7f4_`
+- 0x8002A80C `zz_8002a80c_`
+- 0x8002A824 `zz_8002a824_`
+- 0x8002A83C `zz_8002a83c_`
+- 0x8002B1F4 `zz_8002b1f4_`
+- 0x8002D868 `zz_8002d868_`
+- 0x80030798 `zz_80030798_`
+- 0x80032460 `zz_80032460_`
+- 0x80036770 `zz_80036770_`
+- 0x8003728C `zz_8003728c_`
+- 0x8003B024 `zz_8003b024_`
+- 0x8003BFA8 `zz_8003bfa8_`
+- 0x8003D478 `zz_8003d478_`
+- 0x8003DB24 `zz_8003db24_`
+- 0x80042204 `zz_80042204_`
+- 0x80043210 `zz_80043210_`
+- 0x8004ABB4 `zz_8004abb4_`
+- 0x8004AD0C `zz_8004ad0c_`
+- 0x8004C168 `zz_8004c168_`
+- 0x8004C830 `zz_8004c830_`
+- 0x8004C8B8 `zz_8004c8b8_`
+- 0x8004D3C0 `zz_8004d3c0_`
+- 0x8004DE60 `zz_8004de60_`
+- 0x800529C8 `zz_800529c8_`
+- 0x80052C14 `zz_80052c14_`
+- 0x80053F98 `zz_80053f98_`
+- 0x800558E0 `zz_800558e0_`
+- 0x800562C8 `zz_800562c8_`
+- 0x80056690 `zz_80056690_`
+- 0x80058EA8 `zz_80058ea8_`
+- 0x800595BC `zz_800595bc_`
+- 0x800599E4 `zz_800599e4_`
+- 0x8005A67C `zz_8005a67c_`
+- 0x8005CBCC `zz_8005cbcc_`
+- 0x8005F02C `zz_8005f02c_`
+- 0x8005F2A8 `zz_8005f2a8_`
+- 0x80060720 `zz_80060720_`
+- 0x800626A4 `zz_800626a4_`
+- 0x80064100 `zz_80064100_`
+- 0x800641EC `zz_800641ec_`
+- 0x80067220 `zz_80067220_`
+- 0x80067CE4 `zz_80067ce4_`
+- 0x800689E8 `zz_800689e8_`
+- 0x8006C920 `zz_8006c920_`
+- 0x8006E25C `zz_8006e25c_`
+- 0x8007002C `zz_8007002c_`
+- 0x80071788 `zz_80071788_`
+- 0x800750C8 `zz_800750c8_`
+- 0x80076EE4 `zz_80076ee4_`
+- 0x8007A9BC `zz_8007a9bc_`
+- 0x8007C388 `zz_8007c388_`
+- 0x8007C97C `zz_8007c97c_`
+- 0x8007CC44 `zz_8007cc44_`
+- 0x8007E36C `zz_8007e36c_`
+- 0x8007E6E8 `zz_8007e6e8_`
+- 0x8007EADC `zz_8007eadc_`
+- 0x8007EB20 `zz_8007eb20_`
+- 0x8007EB70 `zz_8007eb70_`
+- 0x8007F304 `zz_8007f304_`
+- 0x800805E8 `zz_800805e8_`
+- 0x8008358C `zz_8008358c_`
+- 0x80083860 `zz_80083860_`
+- 0x80084660 `zz_80084660_`
+- 0x80085CDC `zz_80085cdc_`
+- 0x800875B0 `zz_800875b0_`
+- 0x80087C58 `zz_80087c58_`
+- 0x8008B3CC `zz_8008b3cc_`
+- 0x8008BFE8 `zz_8008bfe8_`
+- 0x8009A584 `zz_8009a584_`
+- 0x8009A58C `zz_8009a58c_`
+- 0x8009B030 `zz_8009b030_`
+- 0x8009D080 `zz_8009d080_`
+- 0x8009DEBC `zz_8009debc_`
+- 0x8009EB38 `zz_8009eb38_`
+- 0x800A084C `zz_800a084c_`
+- 0x800A0C2C `zz_800a0c2c_`
+- 0x800CCE7C `zz_800cce7c_`
+- 0x800CD4CC `zz_800cd4cc_`
+- 0x800D1208 `zz_800d1208_`
+- 0x800D6D8C `zz_800d6d8c_`
+- 0x800D6F58 `zz_800d6f58_`
+- 0x800D7018 `zz_800d7018_`
+- 0x800D7788 `zz_800d7788_`
+- 0x800D7C60 `zz_800d7c60_`
+- 0x800D8208 `zz_800d8208_`
+- 0x800D84F4 `zz_800d84f4_`
+- 0x800D866C `zz_800d866c_`
+- 0x800DA3F8 `zz_800da3f8_`
+- 0x800DA4AC `zz_800da4ac_`
+- 0x800DA4BC `zz_800da4bc_`
+- 0x800DA758 `zz_800da758_`
+- 0x800DB11C `zz_800db11c_`
+- 0x800DB448 `zz_800db448_`
+- 0x800DB548 `zz_800db548_`
+- 0x800DB638 `zz_800db638_`
+- 0x800DCE4C `zz_800dce4c_`
+- 0x800DD5A4 `zz_800dd5a4_`
+- 0x800DE130 `zz_800de130_`
+- 0x800DF9F8 `zz_800df9f8_`
+- 0x800DFE00 `zz_800dfe00_`
+- 0x800E1AF8 `zz_800e1af8_`
+- 0x800E5114 `zz_800e5114_`
+- 0x800E58F4 `zz_800e58f4_`
+- 0x800E8FE8 `zz_800e8fe8_`
+- 0x800E99E4 `zz_800e99e4_`
+- 0x800E99EC `zz_800e99ec_`
+- 0x800E9A04 `zz_800e9a04_`
+- 0x800E9A0C `zz_800e9a0c_`
+- 0x800EA5A0 `zz_800ea5a0_`
+- 0x800EB6C8 `zz_800eb6c8_`
+- 0x800ED3C8 `zz_800ed3c8_`
+- 0x800EECEC `zz_800eecec_`
+- 0x800F05C4 `zz_800f05c4_`
+- 0x800F45D8 `zz_800f45d8_`
+- 0x800F7A18 `EFT_set_controllers`
+- 0x800F7A28 `EFT_set_primary_controller`
+- 0x800F7A38 `EFT_set_display`
+- 0x800F7A48 `EFT_set_save_data`
+- 0x800F7A58 `EFT_set_debug_mode`
+- 0x800F7A68 `EFT_set_pause_game`
+- 0x800F7A78 `EFT_set_game_info`
+- 0x800F9628 `zz_800f9628_`
+- 0x800FB73C `zz_800fb73c_`
+- 0x800FC020 `zz_800fc020_`
+- 0x800FC2A4 `zz_800fc2a4_`
+- 0x800FC330 `zz_800fc330_`
+- 0x800FDE6C `zz_800fde6c_`
+- 0x800FE5B4 `zz_800fe5b4_`
+- 0x800FED48 `zz_800fed48_`
+- 0x800FF384 `zz_800ff384_`
+- 0x801008C8 `zz_801008c8_`
+- 0x80100F78 `zz_80100f78_`
+- 0x80103E84 `zz_80103e84_`
+- 0x80104800 `zz_80104800_`
+- 0x80104C54 `zz_80104c54_`
+- 0x8010A81C `zz_8010a81c_`
+- 0x8010C558 `zz_8010c558_`
+- 0x8010EAF0 `zz_8010eaf0_`
+- 0x8010F1A4 `zz_8010f1a4_`
+- 0x80113748 `zz_80113748_`
+- 0x801155EC `zz_801155ec_`
+- 0x8011663C `zz_8011663c_`
+- 0x80118B00 `zz_80118b00_`
+- 0x80118D24 `zz_80118d24_`
+- 0x8011A400 `zz_8011a400_`
+- 0x8011ACF0 `zz_8011acf0_`
+- 0x8011C238 `zz_8011c238_`
+- 0x8011C7F4 `zz_8011c7f4_`
+- 0x8011DCDC `zz_8011dcdc_`
+- 0x8011E45C `zz_8011e45c_`
+- 0x8011F58C `zz_8011f58c_`
+- 0x8012089C `zz_8012089c_`
+- 0x80121D14 `zz_80121d14_`
+- 0x80122510 `zz_80122510_`
+- 0x801249DC `zz_801249dc_`
+- 0x80124DA4 `zz_80124da4_`
+- 0x80125204 `zz_80125204_`
+- 0x80125954 `zz_80125954_`
+- 0x80128AE4 `zz_80128ae4_`
+- 0x8012A818 `zz_8012a818_`
+- 0x8012C67C `zz_8012c67c_`
+- 0x8012F364 `zz_8012f364_`
+- 0x80130924 `zz_80130924_`
+- 0x80130BB0 `zz_80130bb0_`
+- 0x80131AB0 `zz_80131ab0_`
+- 0x801329F0 `zz_801329f0_`
+- 0x80133BE0 `zz_80133be0_`
+- 0x80134924 `zz_80134924_`
+- 0x80134BD0 `zz_80134bd0_`
+- 0x80135054 `zz_80135054_`
+- 0x80135330 `zz_80135330_`
+- 0x801359E4 `zz_801359e4_`
+- 0x801368E8 `zz_801368e8_`
+- 0x80137414 `zz_80137414_`
+- 0x801380D0 `zz_801380d0_`
+- 0x801381FC `zz_801381fc_`
+- 0x80138D5C `zz_80138d5c_`
+- 0x80139204 `zz_80139204_`
+- 0x80139670 `zz_80139670_`
+- 0x8013A1CC `zz_8013a1cc_`
+- 0x8013BC58 `zz_8013bc58_`
+- 0x8013C338 `zz_8013c338_`
+- 0x8013E840 `zz_8013e840_`
+- 0x801404F4 `zz_801404f4_`
+- 0x80140854 `zz_80140854_`
+- 0x80141CDC `zz_80141cdc_`
+- 0x801430BC `zz_801430bc_`
+- 0x80144924 `zz_80144924_`
+- 0x8014508C `zz_8014508c_`
+- 0x80145414 `zz_80145414_`
+- 0x80146A94 `zz_80146a94_`
+- 0x801491DC `zz_801491dc_`
+- 0x8014B7E4 `zz_8014b7e4_`
+- 0x8014C44C `zz_8014c44c_`
+- 0x80150F38 `zz_80150f38_`
+- 0x80150F64 `zz_80150f64_`
+- 0x80151B4C `zz_80151b4c_`
+- 0x80154CE4 `zz_80154ce4_`
+- 0x80154FBC `zz_80154fbc_`
+- 0x8015514C `zz_8015514c_`
+- 0x801577F8 `zz_801577f8_`
+- 0x80158F6C `zz_80158f6c_`
+- 0x8015AAF8 `zz_8015aaf8_`
+- 0x8015CBEC `zz_8015cbec_`
+- 0x8015E2C4 `zz_8015e2c4_`
+- 0x8015FA40 `zz_8015fa40_`
+- 0x801623E4 `zz_801623e4_`
+- 0x80163384 `zz_80163384_`
+- 0x80163C00 `zz_80163c00_`
+- 0x801828C8 `_GXSetMisc`
+- 0x80183F4C `__GXSetChanAmbColor`
+- 0x80184034 `__GXSetChanMatColor`
+- 0x8018E1DC `_savefpr_25`
+- 0x8018E228 `_restfpr_25`
+- 0x8018E24C `_savegpr_15`
+- 0x8018E254 `_savegpr_17`
+- 0x8018E258 `_savegpr_18`
+- 0x8018E25C `_savegpr_19`
+- 0x8018E260 `_savegpr_20`
+- 0x8018E264 `_savegpr_21`
+- 0x8018E268 `_savegpr_22`
+- 0x8018E26C `_savegpr_23`
+- 0x8018E270 `_savegpr_24`
+- 0x8018E274 `_savegpr_25`
+- 0x8018E278 `_savegpr_26`
+- 0x8018E27C `_savegpr_27`
+- 0x8018E298 `_restgpr_15`
+- 0x8018E2A0 `_restgpr_17`
+- 0x8018E2A4 `_restgpr_18`
+- 0x8018E2A8 `_restgpr_19`
+- 0x8018E2AC `_restgpr_20`
+- 0x8018E2B0 `_restgpr_21`
+- 0x8018E2B4 `_restgpr_22`
+- 0x8018E2B8 `_restgpr_23`
+- 0x8018E2BC `_restgpr_24`
+- 0x8018E2C0 `_restgpr_25`
+- 0x8018E2C4 `_restgpr_26`
+- 0x8018E2C8 `_restgpr_27`
+- 0x801F7FFC `_inpSetRPNHi`
+- 0x801F81FC `_inpSetRPNDec`
+- 0x801F8420 `_inpSetRPNInc`

@@ -1,0 +1,5 @@
+# RKO (16/11/26 17:31) — T8.6 (C): SG4JDA (SCON4) con SCON4_TARJETA=ref: como tarjeta_g4_arranque.pad (sin partida: NOFILE, sin mensajes; luego
+# «Slot A / Checking data / Don't remove…» en fn_8009B90C); el título en el frame 88. START al menú principal y reposo. Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++300 -

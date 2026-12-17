@@ -1,0 +1,28 @@
+# RKO (05/11/26 21:57) — T7.15 (C): estados 5 y 10 de docs/f7/verificacion.md §2.6, SG4JDA, dos mandos (ports 2). Battle Mode (la opción inicial
+# del menú de SCON4) → 1v1 Fight (la carta inicial, modo 5) → selección de 39 casillas con los dos cursores (salen los dos en el 8) →
+# P1 = 28 (Itachi, 3 arriba: casillas 38 Random Select, 37 Kisame, 36 Itachi) y P2 = 36 (Kisame, 2 arriba) → escenario → combate de
+# los dos personajes que solo tiene SCON4. Escenario: en SCON4 la lista gira sola hasta que se toca el stick (el que sale con la A
+# depende del momento: build/t715/c/x/sg4-2p); con un paso del stick se para siempre en el mismo (comprobado con dos ritmos:
+# build/t715/c/x/esc_sg4_v1, v2). Sin START en combate (en SCON4 la pausa es «Hold Start to Pause»).
+#   estado 5:  selección de SCON4 (39 casillas) con los dos cursores en Itachi y Kisame, sin confirmar = ancla 1 + 534
+#   estado 10: combate de Itachi contra Kisame, los dos en el escenario antes de su entrada = ancla 2 + k (estados.md)
+ports 2
+ancla escena=3 tope=3000         # 0: título
++400 START 5                     # título → menú principal (cursor en Battle Mode)
++150 A 4                         # Battle Mode → submenú
++80 A 4                          # 1v1 Fight (la carta inicial, modo 5)
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 3
++30 SY+ 4                        # P1: 3 arriba → Itachi (28)
+end
+repeat 2
++30 P2:SY+ 4                     # P2: 2 arriba → Kisame (36)
+end
++60 -                            # ESTADO 5 al principio de esta espera (ancla 1 + 534)
++340 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato)
++700 P2:A 4                      # P2 confirma (Dolphin carga tras cada confirmación)
++700 SY- 4                       # escenario: parar la lista (sale siempre el mismo)
++100 A,P2:A 4                    # escenario elegido
+ancla escena=6 tope=2000         # 2: combate
++1200 -

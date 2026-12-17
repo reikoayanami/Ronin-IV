@@ -1,0 +1,48 @@
+# RKO (29/10/26 09:14) — T5.76 (C): G4NJDA, 2人で遊ぶ (modo 3) con la CPU en むずかしさ 1 para intentar ganar y pasar a la siguiente pareja de la
+# CPU (con la de serie, P1 y P2 pierden y sale «コンティニュー？»: modo_4p_coop.pad). ゲーム設定 → ゲームオプション → むずかしさ izquierda 1
+# → 戻る + A → B al menú → 1人から4人 → derecha 1 → P1 abajo 1, P2 arriba 1, escenario → combate de 2 contra 2 con golpes
+# encadenados de los dos humanos sin parar (A A A A, B, saltos) y las A que contestan «はい» a la continuación. En el port real se cae
+# como modo_4p_coop.pad (fn_8005B2BC); sirve para el híbrido. Ritmo del port.
+ports 2
+@200 START 5
++60 SY+ 4               # arriba 1: ゲーム設定
++60 A 4
+@900 A 4                # ゲームオプション
+@1050 SX- 4             # むずかしさ: izquierda 1
+repeat 6
++30 SY- 4               # hasta 戻る
+end
++30 A 4
++120 B 4                # menú principal
++200 SY- 4              # abajo 3 = １人から４人
++40 SY- 4
++40 SY- 4
++40 A 4
++300 SX+ 4              # 2人で遊ぶ
++100 A 4
++300 SY- 4              # P1 abajo 1
++60 A 4
++60 P2:SY+ 4            # P2 arriba 1
++60 P2:A 4
++150 A,P2:A 4           # escenario
++150 A,P2:A 4
++150 A,P2:A 4
++400 -
+repeat 120
++6 SX+,P2:SX- 16
++4 A,P2:A 4
++4 A,P2:A 4
++4 A,P2:A 4
++4 A,P2:A 4
++6 B,P2:B 4
++6 SX-,P2:SX+ 12
++4 A,P2:A 4
++4 A,P2:A 4
++4 A,P2:A 4
++6 SY-,B,P2:SY-,P2:B 4
++6 Y,P2:Y 4
++4 A,P2:A 4
++10 X,P2:X 30
++4 B,P2:B 4
+end
+tail 300

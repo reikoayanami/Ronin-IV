@@ -1,0 +1,512 @@
+# RKO (07/11/26 08:10) — T7.19 (C): inventario del estado del host (tools/estado_host.py; borrador en build/t719/c/estado_host.md).
+# Una fila por variable con almacenamiento estático que el port define en la memoria del host, en los objetivos que acaban en scon4-core.
+# clase: juego (lo tendría la consola en su RAM o sus registros) | presentacion (ventana, aurora, mando en vivo, visor) | herramienta
+# (registros, volcados, diagnósticos, oráculos). l3 (qué hará el rollback): guardar | fijo (se fija al arrancar; igual en las dos
+# instancias) | no. juego → guardar|fijo; herramienta → no; presentacion → no, o guardar solo el estado de la «GPU» (GxDec/GxTrad).
+# simbolo: «nombre.%» = static de función de GCC (nombre.N), n = cuántos hay en el fichero. bytes = x86-64 (informativo).
+# Variable nueva: «tools/estado_host.py actualiza --build …» añade la fila con clase «?»; clasifícala a mano (comprueba falla hasta entonces).
+fichero	simbolo	n	bytes	clase	l3	porque
+<build>/gen/dolsyms.S	__gmem_ram	1	33554432	juego	guardar	T7.12b (A): la RAM de consola misma con base variable (SCON4_GMEM_BASE; la Vita), en gen/dolsyms.S con las variables del DOL relativas a ella: MEM1 + pilas de corrutina; es lo que guarda la instantánea de L3
+port/src/audio/mx_aux.c	aux_salto_env	1	4	presentacion	no	T9.14 (B, 06/12/26 17:38): SCON4_AUDIO_AUX_SALTO (el modo por defecto del salto de la reverb/eco sin envíos; se lee una vez; solo cambia cuánto cuesta, no lo que suena)
+port/src/audio/salida.c	abierta_ya	1	4	presentacion	no	T8.17 (B): au_abierta (la salida está abierta: el menú lo dice)
+port/src/audio/salida.c	abierto	1	4	presentacion	no	T8.3 (A): salida abierta (au_abrir arrancó el hilo)
+port/src/audio/salida.c	ai_bloques	1	8	presentacion	no	T8.24 (D): cuenta de bloques de la AI DMA leídos de la RAM (el vídeo; diagnóstico)
+port/src/audio/salida.c	ai_cabeza	1	8	presentacion	no	T8.24 (D): la cola de la AI DMA (el vídeo) hacia el hilo de audio: nodo de guarda del consumidor
+port/src/audio/salida.c	ai_cola	1	8	presentacion	no	T8.24 (D): la cola de la AI DMA (el vídeo): el último nodo del productor (gancho de os/ai.c)
+port/src/audio/salida.c	ai_fuera	1	8	presentacion	no	T8.24 (D): cuenta de bloques de la AI DMA descartados (fuera de MEM1, frecuencia rara, sin memoria; diagnóstico)
+port/src/audio/salida.c	cap_pend	1	8	presentacion	no	T8.3 (A): cola: capacidad de la lista privada del productor (cola llena)
+port/src/audio/salida.c	cb_esc_pausa	1	4	presentacion	no	T8.17 (B): callback: pcm_esc al salir de la pausa del port (espera a muestras nuevas)
+port/src/audio/salida.c	cb_espera	1	4	presentacion	no	T8.17 (B): callback: tras la pausa del port, en silencio hasta muestras nuevas y el objetivo
+port/src/audio/salida.c	cb_g	1	4	presentacion	no	T8.3 (A): callback de SDL: ganancia actual (rampas de 5 ms)
+port/src/audio/salida.c	cb_hambre	1	4	presentacion	no	T8.3 (A): callback de SDL: sin muestras, espera a rearrancar
+port/src/audio/salida.c	cb_mono	1	4	presentacion	no	T8.17 (B): callback: fundido hacia la salida mono del host
+port/src/audio/salida.c	cb_pausa_ant	1	4	presentacion	no	T8.17 (B): callback: la pausa del port en la vuelta anterior
+port/src/audio/salida.c	cociente_max	1	4	presentacion	no	T8.3 (A): diagnóstico: cociente de frecuencia máximo usado (SDL_SetAudioStreamFrequencyRatio)
+port/src/audio/salida.c	cociente_min	1	4	presentacion	no	T8.3 (A): diagnóstico: cociente de frecuencia mínimo usado
+port/src/audio/salida.c	cola	1	98304	presentacion	no	T8.3 (A): la cola numerada de fotos del DVD-stream (un productor, un consumidor; solo copias de lo que el juego ya tiene)
+port/src/audio/salida.c	cola_esc	1	4	presentacion	no	T8.3 (A): cola: índice del productor (atómico)
+port/src/audio/salida.c	cola_lec	1	4	presentacion	no	T8.3 (A): cola: índice del consumidor (atómico)
+port/src/audio/salida.c	con_flujo	1	4	presentacion	no	T8.16 (C): el flujo de la DSP está abierto (las fotos de la música llevan número de secuencia)
+port/src/audio/salida.c	consumidas	1	8	presentacion	no	T8.3 (A): diagnóstico: muestras que se ha llevado SDL
+port/src/audio/salida.c	diag	1	4	presentacion	no	T8.3 (A): SCON4_AUDIO_DIAG
+port/src/audio/salida.c	disp	1	123648	presentacion	no	T9.14 (A, 06/12/26 17:44; 18:16: 2 búferes de salida alternos + el volcado; T9.19 (C, 11/12/26 11:05): + el estirado del tiempo y el reloj del mezclador; 11:52: + los búferes de la búsqueda gruesa; 12:32: + margen, suelo y retraso real): el dispositivo propio (audio/salida_disp.h: ganchos de hilos, configuración, remuestreo 48043→48000, deriva, cuentas); en el PC solo lo abren el banco (pase «escucha», dispositivo nulo) y test_salida_disp; la Vita (sceAudioOut)
+port/src/audio/salida.c	efx	1	6856	presentacion	no	T8.16 (C): los efectos: la ARAM del host, el estado de A y B (mx_lista/mx_voz) y los bloques en espera; estado del host que solo sale de los eventos; T8.24 (D, 23/11/26 21:46): y lo que la AI DMA lee de la RAM (AuFxAi: el vídeo); T8.25 (B, 24/11/26 09:46): y la medida y las variantes reducidas del banco (a cero en el juego); T8.26 (B, 24/11/26 13:36): y las 2 últimas fotos y los 2 búferes viejos de la vuelta del vídeo
+port/src/audio/salida.c	efx_ok	1	4	presentacion	no	T8.16 (C): los efectos están en marcha
+port/src/audio/salida.c	fotos_render	1	4	presentacion	no	T8.3 (A): diagnóstico: fotos procesadas por el render
+port/src/audio/salida.c	g_efectos_sdl	1	4	presentacion	no	T8.17 (B): ganancia de los efectos para SDL (opción «efectos»), en rampa por trozo
+port/src/audio/salida.c	g_musica_sdl	1	4	presentacion	no	T8.16 (C): volumen de la música para SDL (rampa por trozo; solo el dispositivo)
+port/src/audio/salida.c	grabar	1	112	herramienta	no	T8.25 (B, 24/11/26 09:46): SCON4_AUDIO_GRABAR, la grabación MXG1 de lo que consume el hilo de audio (audio/grabacion.h; para el pase M del banco; solo escribe)
+port/src/audio/salida.c	hilo	1	8	presentacion	no	T8.3 (A): el hilo de audio (pthread)
+port/src/audio/salida.c	huecos_sec	1	4	presentacion	no	T8.16 (C): diagnóstico: saltos de numeración resueltos al cerrar
+port/src/audio/salida.c	integral	1	8	presentacion	no	T8.3 (A): sincronía con SDL: parte integral del control del cociente
+port/src/audio/salida.c	iso	1	40	presentacion	no	T8.3 (A): descriptor propio de la ISO (solo lectura) y su caché
+port/src/audio/salida.c	mix_pos	1	8	presentacion	no	T8.16 (C): la muestra de salida siguiente (la que va a mezclar la música con los efectos)
+port/src/audio/salida.c	n_foto	1	4	presentacion	no	T8.3 (A): número de la foto siguiente
+port/src/audio/salida.c	nf.%	1	4	presentacion	no	T8.3 (A): diagnóstico (SCON4_AUDIO_DIAG=2): cada cuántas fotos se escribe el nivel
+port/src/audio/salida.c	nivel_media	1	8	presentacion	no	T8.3 (A): sincronía con SDL: media móvil del nivel del anillo de PCM
+port/src/audio/salida.c	npend	1	8	presentacion	no	T8.3 (A): cola: fotos en la lista privada del productor
+port/src/audio/salida.c	op_efectos	1	4	presentacion	no	T8.17 (B): opción: volumen de los efectos (au_volumen_efectos; solo el dispositivo)
+port/src/audio/salida.c	op_general	1	4	presentacion	no	T8.3 (A): opción: volumen general (au_volumen; solo el dispositivo)
+port/src/audio/salida.c	op_lineal	1	4	presentacion	no	T8.17 (B): SCON4_AUDIO_REMUESTREO=lineal (el 2 → 3 de los efectos de T8.16)
+port/src/audio/salida.c	op_mono	1	4	presentacion	no	T8.17 (B): opción: salida mono del host (au_salida_mono; solo el dispositivo)
+port/src/audio/salida.c	op_musica	1	4	presentacion	no	T8.3 (A): opción: volumen de la música (au_volumen; solo el dispositivo)
+port/src/audio/salida.c	op_pausa	1	4	presentacion	no	T8.3 (A): la pausa del port (au_pausa; solo el dispositivo)
+port/src/audio/salida.c	op_reducido	1	4	presentacion	no	T9.14 (A, 06/12/26 17:44): «sonido reducido» pedido (au_sonido_reducido; SCON4_AUDIO_REDUCIDO=1 al abrir): sin aux + src lineal + 2→3 lineal; solo cambia lo que suena; apagado por defecto
+port/src/audio/salida.c	op_silencio	1	4	presentacion	no	T8.3 (A): opción: silencio (au_silencio; solo el dispositivo)
+port/src/audio/salida.c	op_sin_aux	1	4	presentacion	no	T8.17 (B): SCON4_AUDIO_AUX=0 (sin los auxiliares de A; opción de escucha)
+port/src/audio/salida.c	op_sin_efectos	1	4	presentacion	no	T8.16 (C): SCON4_AUDIO_EFECTOS=0 (solo cambia lo que suena)
+port/src/audio/salida.c	op_sin_hueco	1	4	presentacion	no	T8.3 (A): opción «sin hueco» (au_sin_hueco): va en cada foto y cambia lo que suena, nunca la simulación
+port/src/audio/salida.c	op_sin_musica	1	4	presentacion	no	T8.16 (C): SCON4_AUDIO_MUSICA=0 (solo cambia lo que suena)
+port/src/audio/salida.c	pcm_anillo	1	262144	presentacion	no	T8.3 (A): anillo de PCM del hilo de audio al callback de SDL
+port/src/audio/salida.c	pcm_esc	1	4	presentacion	no	T8.3 (A): anillo de PCM: índice del productor (atómico)
+port/src/audio/salida.c	pcm_lec	1	4	presentacion	no	T8.3 (A): anillo de PCM: índice del consumidor (atómico)
+port/src/audio/salida.c	pend	1	8	presentacion	no	T8.3 (A): cola: lista privada del productor si el anillo está lleno (no bloquea ni pierde fotos)
+port/src/audio/salida.c	real_fin	1	8	presentacion	no	T8.3 (A): diagnóstico (SCON4_AUDIO_DIAG): reloj de pared de la última foto; nada lo usa
+port/src/audio/salida.c	real_ini	1	8	presentacion	no	T8.3 (A): diagnóstico (SCON4_AUDIO_DIAG): reloj de pared de la primera foto; nada lo usa
+port/src/audio/salida.c	reducido_puesto	1	4	presentacion	no	T9.14 (A, 06/12/26 17:44): «sonido reducido» puesto en los efectos (solo el hilo de audio, antes de cada foto de la DSP)
+port/src/audio/salida.c	render	1	4792	presentacion	no	T8.3 (A): el render en tiempo virtual (voces ADP, «sin hueco», remuestreo 32→48 kHz); estado del host que solo sale de las fotos
+port/src/audio/salida.c	retener	1	4	presentacion	no	T8.3 (A): pruebas: el hilo de audio no saca fotos (test_audio)
+port/src/audio/salida.c	sdl_cociente	1	4	presentacion	no	T8.3 (A): sincronía con SDL: cociente de frecuencia actual
+port/src/audio/salida.c	sdl_st	1	8	presentacion	no	T8.3 (A): el AudioStream de SDL3
+port/src/audio/salida.c	sec_sig	1	8	presentacion	no	T8.16 (C): el número de secuencia que toca en el hilo de audio
+port/src/audio/salida.c	st_llamadas	1	4	presentacion	no	T8.3 (A): diagnóstico: llamadas del callback de SDL
+port/src/audio/salida.c	st_pedido_max	1	4	presentacion	no	T8.3 (A): lo más que ha pedido SDL de una vez (fija el objetivo del anillo)
+port/src/audio/salida.c	st_perdidas	1	4	presentacion	no	T8.3 (A): diagnóstico: muestras perdidas con el anillo de PCM lleno
+port/src/audio/salida.c	st_saltos	1	4	presentacion	no	T8.3 (A): diagnóstico: saltos del callback por retraso de más de 100 ms
+port/src/audio/salida.c	st_subflujos	1	4	presentacion	no	T8.3 (A): diagnóstico: veces que el callback se quedó sin muestras
+port/src/audio/salida.c	terminar	1	4	presentacion	no	T8.3 (A): au_cerrar pide al hilo que acabe
+port/src/audio/salida.c	usa_sdl	1	4	presentacion	no	T8.3 (A): hay dispositivo de SDL3
+port/src/audio/salida.c	virt_fin	1	8	presentacion	no	T8.3 (A): diagnóstico: hora virtual de la última foto procesada
+port/src/audio/salida.c	virt_ini	1	8	presentacion	no	T8.3 (A): diagnóstico: hora virtual de la primera foto procesada
+port/src/audio/salida.c	wav	1	8	presentacion	no	T8.3 (A): SCON4_AUDIO_WAV: el fichero
+port/src/audio/salida.c	wav_dtk	1	8	herramienta	no	T8.18 (C): SCON4_AUDIO_WAV_DTK: el fichero de la música sola (como dtkdump.wav de Dolphin)
+port/src/audio/salida.c	wav_dtk_muestras	1	8	herramienta	no	T8.18 (C): SCON4_AUDIO_WAV_DTK: muestras escritas (para la cabecera al cerrar)
+port/src/audio/salida.c	wav_muestras	1	8	presentacion	no	T8.3 (A): SCON4_AUDIO_WAV: muestras escritas (para la cabecera al cerrar)
+port/src/core/dibujo_copia.c	dc	1	8	herramienta	no	T9.12b-1 (B): SCON4_DIBUJO_COPIA (diagnóstico del plan B: el dibujo sobre una copia de la RAM); puntero a su estado en el montón, NULL apagado
+port/src/core/dibujo_copia.c	ruta.%	2	8192	herramienta	no	T9.12b-1 (B): SCON4_DIBUJO_COPIA_LOG=auto y SCON4_TIC_DIAG_LOG=auto: la ruta del registro (junto al SCON4_PAD_LOG)
+port/src/core/dibujo_copia.c	td	1	8	herramienta	no	T9.12b-1 (B): SCON4_TIC_DIAG (diagnóstico del tic de MusyX); puntero a su estado en el montón, NULL apagado
+port/src/core/dibujo_copia.c	visto.%	2	8	herramienta	no	T9.12b-1 (B): SCON4_DIBUJO_COPIA y SCON4_TIC_DIAG: la variable ya se leyó
+port/src/core/fpk_dump.c	fpk_armado	1	4	herramienta	no	`scon4-core fpk`: 1 solo mientras corre el C del juego (FPACK_OpenHead/FPACK_Load), para que fpk_salto no se use fuera de ahí (T7.24b, R); `boot` no la usa
+port/src/core/fpk_dump.c	fpk_salto	1	200	herramienta	no	`scon4-core fpk`: vuelta tras una caída del C del juego con un .fpk dañado (T7.24b); `boot` no la usa
+port/src/core/gxdff.c	cola_ant	1	16	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	en_escritor	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	err_gxdec	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	err_gxdec_grab	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	estado	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	fr_a	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	fr_b	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	grabados	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	junto	1	8	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	junto_cap	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	mem	1	16	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	n_cola_ant	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	previo	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	primer_err	1	256	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	primero	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	ruta	1	8	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	senal	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	sin_fin	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	ultimo	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	vistos	1	4	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdff.c	w	1	8	herramienta	no	SCON4_GXFIFO_DFF: volcado .dff de la FIFO del port (T7.10)
+port/src/core/gxdiag.c	bp_esc	1	256	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	cp_esc	1	256	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	dg	1	9112	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	dl_dir	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	dl_pos	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	est	1	1480	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	exp_h	1	8	herramienta	no	T9.3 (B): SCON4_GXFIFO_GXDEC=3, FNV de la FIFO expandida del frame (la prueba de O1 diferido)
+port/src/core/gxdiag.c	exp_n	1	4	herramienta	no	T9.3 (B): SCON4_GXFIFO_GXDEC=3, bytes de la FIFO expandida del frame
+port/src/core/gxdiag.c	modo_exp	1	4	herramienta	no	T9.3 (B): SCON4_GXFIFO_GXDEC=3
+port/src/core/gxdiag.c	modo_sombra	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	nsombra	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sb_cmp	1	640	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sb_copia_dif	1	32	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sb_dif	1	640	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sb_frames	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sb_nocmp	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sb_ok	1	4	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	sombra	1	3840	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/gxdiag.c	xf_esc	1	88	herramienta	no	SCON4_GXFIFO_GXDEC: diagnóstico de la FIFO con gxdec (T7.8)
+port/src/core/red_menu.c	M	1	2520	presentacion	no	T10.10 (12/12/26 13:07): la partida en red desde el menú: los argumentos del arranque y los del relanzamiento, si se relanza al salir, la grabación del arranque, las pruebas (SCON4_RED_MENU_PRUEBA, _CANCELAR, _ACEPTAR); nada de la partida
+port/src/core/scon4_core.c	alt.%	1	65536	herramienta	no	pila alternativa del manejador de señales (informe de UNIMPL al reventar)
+port/src/core/scon4_core.c	ro.%	1	104	presentacion	no	T10.10: las opciones de la red (RedOpciones de main, static para los ganchos de red_menu.c; antes, en la pila de main): puerto, retardo, ganchos
+port/src/core/scon4_core.c	sonido_en_pausa	1	4	presentacion	no	T8.3 (B): el port está en su pausa (oyente de entrada_sdl): au_pausa calla la salida de sonido del host; ni el juego ni el WAV lo ven
+port/src/core/video_repro.c	vr	1	8	herramienta	no	`scon4-core video reproductor`: el contexto de la herramienta para los callbacks sin contexto (AI DMA y retrace de VI) (T8.22, D); `boot` no la usa
+port/src/coro.c	actual	1	8	juego	guardar	corrutina en curso de este hilo del sistema (TLS): en la instantánea es siempre la del host de gos_host_call; se repone, no hace falta copiarla
+port/src/coro.c	used	1	31	juego	guardar	ranuras de pila de los hilos del juego (gstack_alloc, en la RAM de consola)
+port/src/d2_marca.c	cob	1	280	herramienta	no	T9.12b-3 (A): SCON4_D2_COB (solo con la opción de CMake SCON4_D2, en el PC): la cobertura de D2 (copia de MEM1, mapas de quién escribió, cuentas); solo lee la RAM de consola
+port/src/d2_marca.c	d2_e	1	393248	herramienta	no	T9.12b-3 (A): solo con SCON4_D2: la base, el límite y el mapa de bloques de 64 B de MEM1 que marcan las __asan_* de la instrumentación de stores (medida del plan B); no lo lee el juego
+port/src/d2_marca.c	d2_llamadas	1	8	herramienta	no	T9.12b-3 (A): solo con SCON4_D2, en el PC: la cuenta de llamadas a las __asan_* (en la Vita no se cuenta)
+port/src/gfx/aurora_comun.cpp	DW.ref.__gxx_personality_v0	1	8	presentacion	no	artefacto del compilador de C++ (excepciones)
+port/src/gfx/aurora_comun.cpp	SDL_ShowWindow::real	1	8	presentacion	no	SDL_ShowWindow interpuesto (ventana oculta)
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_cap_ancho	1	4	presentacion	no	T7.22b (A): ancho de la captura canónica (640 en 4:3, 853 en 16:9; lo pone ventana_aurora con el formato)
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_destino_captura	1	32	presentacion	no	destino de la copia de captura en aurora
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_destino_lectura	1	32	presentacion	no	T7.22b (A): destino de la copia de la pausa a 853×480 que leen las pruebas en 16:9 (clave de la copia en aurora)
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_destino_nativa	1	32	presentacion	no	destino de la copia nativa en aurora (T7.18)
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_espera_ns	1	8	presentacion	no	T7.20 (A): margen de la espera activa del limitador (SCON4_VENTANA_ESPERA; se fija al iniciar aurora)
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_hf	1	8	herramienta	no	T9.8 (B): SCON4_GXTRAD_HASH: el fichero del hash del flujo de gxtrad por frame (la red de T9.8); sin la variable, NULL
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_hf_h	1	8	herramienta	no	T9.8 (B): SCON4_GXTRAD_HASH: hash FNV-1a del flujo del frame en curso
+port/src/gfx/aurora_comun.cpp	ac::(anonymous namespace)::g_hf_n	1	8	herramienta	no	T9.8 (B): SCON4_GXTRAD_HASH: bytes del flujo del frame en curso
+port/src/gfx/aurora_comun.cpp	ac::g_avisos	1	80	presentacion	no	avisos de aurora por nivel
+port/src/gfx/aurora_comun.cpp	ac::g_destino_pausa	1	32	presentacion	no	T7.21a (B): destino de la copia de pantalla que la pausa del port vuelve a presentar (clave de la copia en aurora)
+port/src/gfx/aurora_comun.cpp	ac::g_destino_presentar	1	32	presentacion	no	destino de la copia que se presenta
+port/src/gfx/aurora_comun.cpp	g_sin_mostrar	1	1	presentacion	no	ventana oculta (SCON4_VENTANA_OCULTA / --oculta)
+port/src/gfx/aurora_comun.cpp	guard variable for SDL_ShowWindow::real	1	8	presentacion	no	SDL_ShowWindow interpuesto (guarda de C++)
+port/src/gfx/backend_aurora.cpp	(anonymous namespace)::g_iniciado	1	1	presentacion	no	backend de aurora iniciado
+port/src/gfx/backend_aurora.cpp	(anonymous namespace)::g_trad	1	14576	presentacion	guardar	GxTrad del backend de aurora: su registro de gxdec es estado de la «GPU» (API de estado de GX); las cachés del traductor se rehacen
+port/src/gfx/backend_null.c	nulo_dec	1	9112	presentacion	guardar	el GxDec del backend nulo: registro de gxdec (estado de la «GPU»), lo guarda la API de estado de GX
+port/src/gfx/backend_null.c	nulo_frames	1	4	herramienta	no	contador del backend nulo (registro)
+port/src/gfx/backend_null.c	nulo_hash	1	8	herramienta	no	hash del backend nulo (registro)
+port/src/gfx/backend_null.c	nulo_volcado	1	8	herramienta	no	volcado del backend nulo (FILE*)
+port/src/gfx/entreno_asistente.cpp	(anonymous namespace)::g	1	7256	presentacion	no	T7.21b (B): el asistente de asignar botones en pantalla (vista, mando elegido, la asignación en curso); nada del juego
+port/src/gfx/entreno_menu.cpp	(anonymous namespace)::M	1	4692	presentacion	no	T7.21b (A): el estado del menú de entrenamiento de la ventana (abierto, pestaña, fila elegida, color en edición; desde la sesión, si la ventana tiene franjas; T7.22b (C): el formato que se ve; T8.17 (C): «salir» armado y pedido); T10.10: la pestaña Red (Crear/Unirse armadas y pedidas, la IP en edición, la IP local)
+port/src/gfx/entreno_menu.cpp	(anonymous namespace)::filas_red((anonymous namespace)::Fila const**)::fs	1	56	presentacion	no	T10.11b (12/12/26 18:17): las filas de la pestaña Red (la lista de partidas de la LAN entre «Crear» y la IP); se rehacen en cada llamada
+port/src/gfx/entreno_menu.cpp	(anonymous namespace)::g_red	1	8	presentacion	no	T10.10: la pestaña Red del menú (em_red_registrar: la IP local y el relanzamiento)
+port/src/gfx/entreno_opciones.cpp	(anonymous namespace)::g	1	664	presentacion	no	T7.21b (A): las opciones del entrenamiento (entreno.ini y entorno): capas, colores, grosor… de lo que se pinta SOBRE la imagen y el formato 4:3/16:9 (T7.22b); nada del juego; T10.10: + [red] (puerto, retardo, última IP)
+port/src/gfx/entreno_opciones.cpp	DW.ref.__gxx_personality_v0	1	8	presentacion	no	artefacto del compilador de C++ (excepciones)
+port/src/gfx/gxdec.c	gxdec_expansor	1	8	presentacion	no	T9.3 (B): el gancho de la pseudo-orden de O1 diferido (gxfifo_expandir), se pone al arrancar
+port/src/gfx/gxdec.c	gxdec_sin_hash	1	4	presentacion	no	T9.19 (A): sin el hash FNV de la FIFO (solo la app de la Vita lo pone a 1; en el PC y el lockstep, 0 siempre)
+port/src/gfx/gxmtx.c	gxmtx_acum	1	48	presentacion	no	T9.3 (A): registro ACUMULADOR del ejecutor de matrices solo-GX (O1): lado de GX; cada Setup* lo escribe antes de leerlo (nada pasa de una llamada a otra)
+port/src/gfx/gxmtx.c	gxmtx_modo_v	1	4	presentacion	no	T9.3 (A): SCON4_O1 (inmediato/diferido), leído una vez; solo cambia cuándo se hace la cuenta de GX, no el estado
+port/src/gfx/gxmtx.c	gxmtx_nodo	1	48	presentacion	no	T9.3 (A): registro NODO del ejecutor de matrices solo-GX (O1): lado de GX; la orden NODO de la misma SetupSharedVtxModelMtx lo fija antes de usarlo
+port/src/gfx/gxsomb.c	gxsomb_descarte_trivial	1	4	presentacion	no	T9.19 (B): el discard de los sombreadores cuya comparación de alfa pasa siempre (1 = siempre, el texto de siempre; la app de la Vita lo puede quitar al arrancar); solo el texto de GL, nada del juego
+port/src/gfx/gxsomb.c	gxsomb_rapido	1	4	presentacion	no	T9.19 (B): sombreadores aproximados (0 = exactos; la app de la Vita, diagnóstico al arrancar); solo el texto de GL, nada del juego
+port/src/gfx/gxsomb.c	s_rap	1	4	presentacion	no	T9.19 (B): gxsomb_rapido del texto en curso (texto_frag/texto_vert); solo el texto de GL
+port/src/gfx/gxtrad.c	censo_dest	1	768	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/gxtrad.c	censo_frames	1	4	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/gxtrad.c	censo_lleno	1	4	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/gxtrad.c	censo_n	1	4	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/gxtrad.c	censo_nd	1	4	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/gxtrad.c	censo_reg	1	4	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/gxtrad.c	censo_t	1	262144	herramienta	no	censo de copias del EFB de T7.17 (solo con -DGXTRAD_CENSO)
+port/src/gfx/interfaz.cpp	(anonymous namespace)::g	1	880	presentacion	no	T7.21a (B): la capa de interfaz de la ventana (opciones del entorno, capas encendidas, marco, tarjetas del mando, composiciones de prueba, cifras)
+port/src/gfx/interfaz.cpp	(anonymous namespace)::g_vf	1	67356	presentacion	no	T7.21a (B): la instantánea del frame lógico para los paneles (visor_leer: copia de solo lectura del estado de los luchadores; se rehace entera cada frame lógico)
+port/src/gfx/interfaz.cpp	DW.ref.__gxx_personality_v0	1	8	presentacion	no	artefacto del compilador de C++ (excepciones)
+port/src/gfx/marcos.cpp	(anonymous namespace)::g	1	152	presentacion	no	T7.24a (B): los marcos decorativos de las bandas de la ventana (caché de texturas de ImGui por nombre, el de serie generado, el estado MENÚ ↔ escena del alfa de las bandas interiores y el registro de pruebas); nada del juego (solo lee GxTrad.st)
+port/src/gfx/marcos.cpp	DW.ref.__gxx_personality_v0	1	8	presentacion	no	artefacto del compilador de C++ (excepciones)
+port/src/gfx/monitor.c	g_activado	1	4	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): mon_activar ya llamada
+port/src/gfx/monitor.c	g_argv_rest	1	40	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): orden de restauración preparada para el guardián
+port/src/gfx/monitor.c	g_cambiado	1	4	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): hay un modo del monitor que devolver
+port/src/gfx/monitor.c	g_canal	1	4	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): socket con el guardián
+port/src/gfx/monitor.c	g_cerrojo	1	4	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): cerrojo del monitor (socket abstracto)
+port/src/gfx/monitor.c	g_guardian	1	4	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): pid del guardián
+port/src/gfx/monitor.c	g_hyprctl	1	1024	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): ruta de hyprctl (SCON4_HYPRCTL)
+port/src/gfx/monitor.c	g_info	1	608	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): monitor cambiado y sus reglas
+port/src/gfx/monitor.c	g_msg_fallo	1	512	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): mensaje del guardián, ya escrito
+port/src/gfx/monitor.c	g_msg_fallo_n	1	8	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): mensaje del guardián, ya escrito
+port/src/gfx/monitor.c	g_msg_muerto	1	512	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): mensaje del guardián, ya escrito
+port/src/gfx/monitor.c	g_msg_muerto_n	1	8	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): mensaje del guardián, ya escrito
+port/src/gfx/monitor.c	g_regla_antes	1	256	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): regla de la restauración
+port/src/gfx/monitor.c	g_term	1	4	presentacion	no	T7.20 (B): modo de 59,94 Hz del monitor (SCON4_VENTANA_MONITOR): SIGTERM en el guardián
+port/src/gfx/red_pantalla.cpp	(anonymous namespace)::md	1	80	presentacion	no	T10.10: los mandos que abren las pantallas de espera y de aviso de la red (SDL) y sus botones del frame anterior
+port/src/gfx/sobre_soft.cpp	(anonymous namespace)::g_atlas	1	16	herramienta	no	T7.21a (C): copia del atlas de fuentes de ImGui para componer por software lo que ImGui pinta sobre la imagen (SCON4_VENTANA_SOBRE_CAPTURAS; pruebas con la ventana oculta)
+port/src/gfx/sobre_soft.cpp	(anonymous namespace)::g_texturas	1	24	herramienta	no	T7.24a (B): copias de las texturas de ImGui que no son el atlas (los marcos, ss_textura) para componer por software lo que ImGui pinta (SCON4_VENTANA_SOBRE_CAPTURAS; pruebas con la ventana oculta)
+port/src/gfx/sobre_soft.cpp	DW.ref.__gxx_personality_v0	1	8	herramienta	no	artefacto del compilador de C++ (excepciones)
+port/src/gfx/sobre_soft.cpp	ss_rasterizar_tam::avisado	1	1	herramienta	no	T7.21a (C): aviso único de sobre_soft (órdenes de ImGui con una textura que no es el atlas); T7.22b (C): ahora en ss_rasterizar_tam
+port/src/gfx/textos.cpp	(anonymous namespace)::g_idioma	1	4	presentacion	no	T8.3b (A): el idioma de la interfaz del port (es / en; lo fijan entreno.ini y el menú); solo lo que la ventana dibuja, nada del juego
+port/src/gfx/vblank.c	g	1	272	presentacion	no	T7.20 (B): ritmo con vsync atado al vblank (ranuras, DRM, periodo medido); solo el reloj del host, nada del juego
+port/src/gfx/ventana.c	activa	1	4	presentacion	no	ventana abierta y enganchada
+port/src/gfx/ventana.c	cerrada	1	4	presentacion	no	ventana_cerrar ya hecho
+port/src/gfx/ventana.c	f.%	1	72	presentacion	no	VaFrame de paso del cierre (estático para no escribir en la pila del juego)
+port/src/gfx/ventana.c	monitor_hecho	1	4	presentacion	no	T7.20 (B): SCON4_VENTANA_MONITOR dejó el monitor a ≈HZ (comprobar la ventana a los 120 frames)
+port/src/gfx/ventana.c	n_llamadas	1	4	presentacion	no	frames entregados a la ventana
+port/src/gfx/ventana_aurora.cpp	(anonymous namespace)::g	1	34032	presentacion	guardar	la ventana con aurora: limitador, capturas, lote… y el GxTrad tr, cuyo registro de gxdec es estado de la «GPU» (API de estado de GX); lo demás es presentación
+port/src/gfx/ventana_aurora.cpp	DW.ref.__gxx_personality_v0	1	8	presentacion	no	artefacto del compilador de C++ (excepciones)
+port/src/gfx/ventana_aurora.cpp	raton::capa	1	8	presentacion	no	T8.27 (C): la capa de entrada de aurora que se come ratón y tacto (SCON4_VENTANA_RATON=0)
+port/src/gfx/visor_paneles.cpp	(anonymous namespace)::E	1	70640	presentacion	no	T7.21a (C): panel de frame data y estado e historial de entrada sobre la imagen (ImGui): copia del último VisorFrame, visor_fd y el historial; solo lee del juego
+port/src/gfx/visor_sobre.cpp	(anonymous namespace)::g	1	384296	presentacion	no	T7.21a (A): cajas de golpe y esferas de recepción sobre la imagen (ImGui): las dos instantáneas (el VisorFrame de la imagen que se ve y el pendiente para la siguiente, con sus esferas apagadas) y la cámara; solo lee del juego; T7.21b (C): + el rastro de los frames activos de cada hueco (30 frames × 8 cápsulas) y el menú de pausa del juego de los tres últimos cierres. T9.16b (A, 10/12/26 08:10): variable de pruebas SIN static propia (no tiene fila): SCON4_VISOR_ORACULO=<ruta> (solo scon4-banco, pase VV: banco_visor.c escribe ahí el oráculo del visor si no se pide oraculo=1); el PC no la lee
+port/src/guestfn.c	done.%	1	4	herramienta	no	aviso una sola vez
+port/src/guestfn.c	first	1	8	herramienta	no	informe de UNIMPL: orden de la primera llamada
+port/src/guestfn.c	gfn_cubo	1	8	juego	fijo	T9.5 (B): O5, la tabla de cubos de gfn_by_guest/gfn_host_of (malloc, ≈63 KiB), sacada de gfn_table (const) al arrancar: igual en las dos instancias
+port/src/guestfn.c	gfn_cubo_hecho	1	4	juego	fijo	T9.5 (B): O5, la tabla de cubos ya se intentó construir (al arrancar)
+port/src/guestfn.c	gfn_cubo_lo	1	4	juego	fijo	T9.5 (B): O5, dirección de la primera función de gfn_table (base del cubo 0)
+port/src/guestfn.c	gfn_ncubos	1	4	juego	fijo	T9.5 (B): O5, número de cubos de 64 B
+port/src/guestfn.c	gunimpl_any_hits	1	4	herramienta	no	llamadas a stubs UNIMPL; la guarda de pila de la VM solo mira si cambia dentro de un manejador (seq_handler_check: antes/después), no su valor
+port/src/guestfn.c	hits	1	8	herramienta	no	informe de UNIMPL (SCON4_UNIMPL)
+port/src/guestfn.c	max_calls	1	8	herramienta	no	SCON4_UNIMPL_MAX_CALLS
+port/src/guestfn.c	mode	1	4	herramienta	no	SCON4_UNIMPL (estricto o tolerante)
+port/src/guestfn.c	next_first	1	4	herramienta	no	informe de UNIMPL
+port/src/guestfn.c	nsynth	1	4	juego	guardar	cuántas hay en synth
+port/src/guestfn.c	nxunimpl	1	4	herramienta	no	informe de UNIMPL fuera de gfn_table (cueva de SCON4)
+port/src/guestfn.c	synth	1	2048	juego	guardar	direcciones de consola sintéticas de funciones del port sin dirección en el DOL (gfn_guest_of); se escriben en la RAM de consola. Solo crece y es idempotente, pero 2 KiB: guardar
+port/src/guestfn.c	total_calls	1	8	herramienta	no	SCON4_UNIMPL_MAX_CALLS
+port/src/guestfn.c	xunimpl	1	768	herramienta	no	informe de UNIMPL fuera de gfn_table (cueva de SCON4)
+port/src/guestmem.c	gmem_iniciada	1	4	juego	fijo	T7.12b (A): base variable: gmem_init ya hecho (se fija al arrancar)
+port/src/guestmem.c	gmem_pilas	1	8	juego	fijo	T7.12b (A): base variable: el bloque de la ventana de pilas de consola (0x81800000-0x82000000), fijado al arrancar (Vita: parte baja de la pila del hilo del juego; Linux: montón); su contenido es lo que guarda la instantánea
+port/src/guestmem.c	gmem_scon4	1	4	juego	fijo	1 si el DOL es SG4JDA (SCON4()): se fija al cargar el DOL
+port/src/guestmem.c	gmem_usada	1	4	juego	fijo	T7.12b (A): base variable: la RAM ya se usó (un gmem_init tras gmem_shutdown la pone a cero)
+port/src/guestmem.c	mem_fd	1	4	juego	fijo	memfd de la RAM de consola (32 MiB): la instantánea de L3 es su contenido, no el descriptor
+port/src/input/asignacion.c	cru.%	1	32	presentacion	no	tabla de literales de asig_perfil (T7.21b: antes en asistente.c; con -O2 va a .data.rel.ro)
+port/src/input/asignacion.c	pulsa	1	384	herramienta	no	T7.21b (B): SCON4_ASIGNAR_PULSA (pruebas): lo que pulsa el mando virtual en cada paso del asistente
+port/src/input/asignacion.c	pulsa_leido	1	4	herramienta	no	T7.21b (B): SCON4_ASIGNAR_PULSA (pruebas): leída
+port/src/input/asignacion.c	pulsa_propio	1	4	herramienta	no	T7.21b (B): SCON4_ASIGNAR_PULSA (pruebas): la lista es válida
+port/src/input/asistente.c	M	1	101304	presentacion	no	asistente de asignación de mandos (scon4-core mando …)
+port/src/input/asistente.c	n.%	1	80	presentacion	no	tabla de literales del asistente (con -O2 va a .data.rel.ro)
+port/src/input/asistente.c	ruta_m	1	1024	presentacion	no	asistente de asignación de mandos (scon4-core mando …)
+port/src/input/asistente.c	vjs	1	8	presentacion	no	asistente de asignación de mandos (scon4-core mando …)
+port/src/input/entrada.c	anclada	1	152	herramienta	no	tabla anclada (T7.15): su cursor avanza con las anclas del juego; en rollback la entrada la pone la capa de red, no esto
+port/src/input/entrada.c	backend	1	8	presentacion	no	la fuente viva (SDL3)
+port/src/input/entrada.c	grab	1	8	herramienta	no	SCON4_PAD_RECORD (FILE*)
+port/src/input/entrada.c	grab_n	1	4	herramienta	no	SCON4_PAD_RECORD
+port/src/input/entrada.c	grab_ruta	1	8	herramienta	no	SCON4_PAD_RECORD
+port/src/input/entrada.c	guardar_en	1	8	herramienta	no	atajo «grabar»
+port/src/input/entrada.c	guardar_pendiente	1	4	herramienta	no	atajo «grabar»
+port/src/input/entrada.c	guion	1	24	herramienta	no	SCON4_PAD_REPLAY (tabla por frames)
+port/src/input/entrada.c	guion_fin	1	4	herramienta	no	SCON4_PAD_REPLAY: último frame de la tabla
+port/src/input/entrada.c	guion_ruta	1	8	herramienta	no	SCON4_PAD_REPLAY
+port/src/input/entrada.c	hay_anclada	1	4	herramienta	no	tabla anclada
+port/src/input/entrada.c	hay_guion	1	4	herramienta	no	SCON4_PAD_REPLAY
+port/src/input/entrada.c	hay_semilla	1	4	herramienta	no	SCON4_SEED
+port/src/input/entrada.c	hecho.%	1	4	presentacion	no	una sola vez
+port/src/input/entrada.c	juego	1	8	herramienta	no	lector del estado del juego para las anclas (pad.c)
+port/src/input/entrada.c	l.%	3	196	presentacion	no	argumentos de paso de las llamadas al host (gos_host_call)
+port/src/input/entrada.c	opc	1	32	presentacion	no	opciones del módulo de entrada (entrada_init)
+port/src/input/entrada.c	partida	1	24	herramienta	no	todo lo inyectado con la fuente viva (atajo «grabar»)
+port/src/input/entrada.c	red	1	8	presentacion	no	T10.7 (12/12/26 06:18): la red registrada (entrada_registrar_red); fija desde el arranque. La entrada combinada sí es del juego, pero entra por la cola de HSD como cualquier fila
+port/src/input/entrada.c	semilla	1	4	herramienta	no	SCON4_SEED
+port/src/input/entrada.c	tj_clave	1	8	herramienta	no	T8.7 (A): la clave de la tarjeta para la cabecera de SCON4_PAD_RECORD y el aviso al reproducir (entrada_tarjeta)
+port/src/input/entrada.c	tj_desc	1	8	herramienta	no	T8.7 (A): la descripción de la tarjeta para esa cabecera
+port/src/input/entrada.c	usadas	1	4	herramienta	no	filas inyectadas (resumen)
+port/src/input/entrada.c	vacias	1	4	herramienta	no	filas con la cola vacía (resumen)
+port/src/input/entrada.c	vivo	1	4	presentacion	no	fuente viva activa (SCON4_PAD_LIVE / --mando)
+port/src/input/entrada_sdl.c	E	1	122760	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos); T10.10: SCON4_MANDO_SOLO (el único mando que usa este proceso)
+port/src/input/entrada_sdl.c	ag	1	2048	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	ag_leido	1	4	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	ag_nav	1	4	presentacion	no	T7.21b (A): la navegación del menú del guion SCON4_MANDO_ATAJOS (pruebas)
+port/src/input/entrada_sdl.c	fallidos	1	64	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	iag	1	4	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	menu	1	8	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	menu_pedido	1	4	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	mt_base	1	8	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	mt_ejes_base	1	4	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	mt_ejes_trag	1	4	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	mt_trag	1	8	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	nag	1	4	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	nav_prev	1	4	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	nav_repite	1	8	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	nav_viejo	1	4	presentacion	no	T7.21b (A): el menú de entrenamiento en la pausa del port (registro, navegación por mando y teclado, lo pulsado con él abierto que se traga hasta soltarlo); solo la ventana
+port/src/input/entrada_sdl.c	nfallidos	1	4	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	nombres.%	1	160	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	noyentes	1	4	presentacion	no	T7.21a (B): oyentes de los atajos y de la pausa (el visor 2D y la capa de interfaz de la ventana); se fijan al arrancar
+port/src/input/entrada_sdl.c	oyentes	1	32	presentacion	no	T7.21a (B): oyentes de los atajos y de la pausa (el visor 2D y la capa de interfaz de la ventana); se fijan al arrancar
+port/src/input/entrada_sdl.c	oyentes_suyos	1	16	presentacion	no	T7.21a (B): los atajos que atiende cada oyente (para el aviso «todavía no hace nada»); se fijan al arrancar
+port/src/input/entrada_sdl.c	perfil_virtual	1	3008	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	perfil_virtual_hecho	1	4	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	tmp_mandos	1	101304	presentacion	no	mando en vivo con SDL3 (dispositivos, perfiles, atajos)
+port/src/input/entrada_sdl.c	txt.%	1	8	presentacion	no	tabla de literales (con -O2 va a .data.rel.ro)
+port/src/input/gcpad.c	nm.%	1	104	herramienta	no	nombres de los botones (tabla de literales; con -O2 va a .data.rel.ro)
+port/src/input/gcpad.c	s.%	1	64	herramienta	no	texto de los botones (depuración)
+port/src/input/mandos.c	defecto_deck	1	3008	presentacion	no	T8.27 (C): perfil de serie del mando de la Steam Deck (mandos_perfil_deck; se fija la primera vez)
+port/src/input/mandos.c	defecto_gamepad	1	3008	presentacion	no	perfil por defecto de gamepad (mandos.ini)
+port/src/input/mandos.c	defecto_teclado	1	3008	presentacion	no	perfil por defecto de teclado
+port/src/input/mandos.c	defectos_hechos	1	4	presentacion	no	perfiles por defecto ya hechos
+port/src/input/mandos.c	dir.%	1	32	presentacion	no	nombres de direcciones (tabla de literales; con -O2 va a .data.rel.ro)
+port/src/musyx/aux_hilo.c	atexit_puesto	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX (los auxiliares de MusyX en el hilo «scon4-aux»): el atexit que para el hilo ya está puesto
+port/src/musyx/aux_hilo.c	cola	1	1088	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: la cola de trabajos del hilo (el plan de salHandleAuxProcessing de cada tic); vacía tras cada junta (tic, gancho del mando, ajustes de los auxiliares, OSResetSystem): una instantánea de L3 tiene que llamar antes a mx_aux_hilo_juntar
+port/src/musyx/aux_hilo.c	cu	1	48	herramienta	no	T9.12b-2 (B): SCON4_MUSYX_AUX: cuentas (tics apuntados, juntas, esperas) para el resumen y el banco
+port/src/musyx/aux_hilo.c	durmiendo	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: el hilo está (o va a estar) dormido: apuntar le avisa (atómica)
+port/src/musyx/aux_hilo.c	esperando	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: la junta está (o va a estar) dormida: el hilo le avisa (atómica)
+port/src/musyx/aux_hilo.c	estres	1	4	herramienta	no	T9.12b-2 (B): SCON4_MUSYX_AUX=hilo_estres: retrasos al azar en el hilo y sin espera activa (atómica)
+port/src/musyx/aux_hilo.c	fallo	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: no se pudo crear el hilo (los auxiliares siguen en el tic, con el mismo plan)
+port/src/musyx/aux_hilo.c	fp_juego	1	8	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: el entorno de coma flotante del hilo del juego (MXCSR/FPSCR) que se pone en el hilo al empezar
+port/src/musyx/aux_hilo.c	hechos	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: trabajos acabados (contador del hilo, atómico)
+port/src/musyx/aux_hilo.c	hilo_px	1	8	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: el hilo «scon4-aux» (pthread; en la Vita, plat_hilo_crear)
+port/src/musyx/aux_hilo.c	hilo_vita	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: el hilo «scon4-aux» en la Vita (SceUID de plat_hilo_crear; en Linux no sale)
+port/src/musyx/aux_hilo.c	metidos	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: trabajos metidos en la cola (contador del hilo del juego, atómico)
+port/src/musyx/aux_hilo.c	metidos_j	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: copia de «metidos» del hilo del juego
+port/src/musyx/aux_hilo.c	mx_aux_hilo_modo	1	4	herramienta	no	T9.12b-2 (B): SCON4_MUSYX_AUX (hilo/hilo_estres), leída una vez: solo elige quién corre los auxiliares; la RAM de consola, el sonido y la imagen salen iguales (lockstep --sonido, WAV, SCON4_DSP_VOLCAR)
+port/src/musyx/aux_hilo.c	mx_aux_hilo_pend	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: hay algo apuntado sin juntar (solo el hilo del juego); 0 tras cada junta
+port/src/musyx/aux_hilo.c	n_callbacks	1	4	herramienta	no	T9.12b-2 (B): SCON4_MUSYX_AUX: callbacks que ha corrido el hilo (cuenta atómica)
+port/src/musyx/aux_hilo.c	nucleos	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: núcleos del hilo en la Vita (mx_aux_hilo_nucleos; en Linux no sale)
+port/src/musyx/aux_hilo.c	parar	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: orden de parar el hilo (atexit; atómica)
+port/src/musyx/aux_hilo.c	s_hecho	1	32	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: semáforo «trabajo hecho» (la junta duerme en él; sem_t en Linux, SceKernelSema en la Vita)
+port/src/musyx/aux_hilo.c	s_trabajo	1	32	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: semáforo «hay trabajo» (el hilo duerme en él; sem_t en Linux, SceKernelSema en la Vita)
+port/src/musyx/aux_hilo.c	sems	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: los dos semáforos están creados
+port/src/musyx/aux_hilo.c	vivo	1	4	presentacion	no	T9.12b-2 (B): SCON4_MUSYX_AUX: el hilo está creado
+port/src/musyx/hw_dolphin.c	dsp_volcado	1	40	herramienta	no	T8.16 (A): SCON4_DSP_VOLCAR, volcado de las fotos de la cola de la DSP a un fichero para las pruebas del renderizador (solo lee la cola)
+port/src/musyx/reverb.c	mx_o7_cuenta	1	20	herramienta	no	T9.6 (A): contadores de diagnóstico de O7 (llamadas a HandleReverb, lote entero, guarda, caídas y muestras por la vía de siempre); no cambian nada del juego
+port/src/musyx/reverb.c	mx_o7_modo	1	4	herramienta	no	T9.6 (A): SCON4_O7 (rapido/lento), leído una vez: solo elige el camino de la cuenta, los bits del estado son los mismos (fuzz + regresión)
+port/src/os/ai.c	gos_ai_dma_gancho	1	8	presentacion	no	T8.24 (D): la salida de sonido del host ve cada bloque de la AI DMA al empezar (solo lee la RAM de consola; NULL sin salida abierta)
+port/src/os/ai.c	sontraza	1	8	herramienta	no	SCON4_SONIDO_TRAZA: fichero de la traza SV1 del sonido frente a Dolphin (T8.18, B; os/sontraza.h); sin la variable, NULL
+port/src/os/ai.c	sontraza_leida	1	4	herramienta	no	SCON4_SONIDO_TRAZA: la variable se lee una sola vez (T8.18, B)
+port/src/os/ai.c	traza	1	8	herramienta	no	SCON4_DTK_TRAZA: fichero de la traza del DVD-stream y del AI-stream (T8.2, A); sin la variable, NULL
+port/src/os/ai.c	traza_leida	1	4	herramienta	no	SCON4_DTK_TRAZA: la variable se lee una sola vez (T8.2, A)
+port/src/os/aram.c	aram	1	16777216	juego	guardar	los 16 MiB de ARAM (ARQ/ARAM del port): memoria de la consola fuera de MEM1
+port/src/os/dsp_cola.c	cola	1	8	presentacion	no	T8.14 (D): la cola numerada de la DSP para el renderizador del host (copias de la lista de órdenes y los PB de cada tic; la simulación solo escribe en ella, nunca la lee)
+port/src/os/dsp_cola.c	fl_abierto	1	4	presentacion	no	T8.16 (C): flujo sin pérdidas de la DSP para el host: abierto (lo abre au_abrir; la simulación solo mira si copiar)
+port/src/os/dsp_cola.c	fl_bytes_aram	1	8	presentacion	no	T8.16 (C): flujo de la DSP: cuenta de bytes de ARAM copiados (diagnóstico)
+port/src/os/dsp_cola.c	fl_escrituras	1	8	presentacion	no	T8.16 (C): flujo de la DSP: cuenta de escrituras en la ARAM copiadas (diagnóstico)
+port/src/os/dsp_cola.c	fl_eventos	1	8	presentacion	no	T8.16 (C): flujo de la DSP: cuenta de eventos metidos (diagnóstico)
+port/src/os/dsp_cola.c	fl_fin	1	8	presentacion	no	T8.16 (C): flujo de la DSP: último nodo enganchado (solo el productor)
+port/src/os/dsp_cola.c	fl_fotos	1	8	presentacion	no	T8.16 (C): flujo de la DSP: cuenta de fotos metidas (diagnóstico)
+port/src/os/dsp_cola.c	fl_guarda	1	8	presentacion	no	T8.16 (C): flujo de la DSP: nodo de guarda del consumidor (el hilo de audio)
+port/src/os/dsp_cola.c	fl_max_pend	1	8	presentacion	no	T8.16 (C): flujo de la DSP: máximo de bytes sin leer (diagnóstico)
+port/src/os/dsp_cola.c	fl_pend	1	8	presentacion	no	T8.16 (C): flujo de la DSP: bytes sin leer (atómico; el tope)
+port/src/os/dsp_cola.c	fl_perd_aram	1	4	presentacion	no	T8.16 (C): flujo de la DSP: escrituras perdidas por el tope (diagnóstico)
+port/src/os/dsp_cola.c	fl_perd_fotos	1	4	presentacion	no	T8.16 (C): flujo de la DSP: fotos perdidas por el tope (diagnóstico)
+port/src/os/dsp_cola.c	fl_sec	1	8	presentacion	no	T8.16 (C): flujo de la DSP: número de secuencia común con las fotos de la música (solo el productor; es del host)
+port/src/os/dsp_cola.c	fl_tope	1	8	presentacion	no	T8.16 (C): flujo de la DSP: tope de bytes sin leer (DSP_FLUJO_TOPE; solo las pruebas lo cambian)
+port/src/os/dsp_cola.c	publicadas	1	8	presentacion	no	T8.14 (D): cola de la DSP: número de la última foto entera (atómico; lo leen los lectores del host)
+port/src/os/dsp_cola.c	siguiente	1	8	presentacion	no	T8.14 (D): cola de la DSP: contador del productor (solo lo usa quien mete las fotos)
+port/src/os/dvd.c	entries	1	8	juego	fijo	la FST de la ISO en el host (rutas); se lee al arrancar
+port/src/os/dvd.c	iso_fd	1	4	juego	fijo	descriptor de la ISO (se abre al arrancar); el DVD es de solo lectura
+port/src/os/dvd.c	n_entries	1	4	juego	fijo	entradas de la FST
+port/src/os/framedata.c	done.%	1	4	herramienta	no	gos_framedata_init una sola vez
+port/src/os/framedata.c	f.%	1	67356	herramienta	no	SCON4_FRAMEDATA: VisorFrame de paso (lectura de la RAM de consola)
+port/src/os/framedata.c	fd_out	1	8	herramienta	no	SCON4_FRAMEDATA (volcado de frame data)
+port/src/os/framedata.c	fdx_out	1	8	herramienta	no	SCON4_FRAMEDATA_EXTRA (volcado de proyectiles y agarres, T7.23)
+port/src/os/framedata.c	x.%	1	57940	herramienta	no	SCON4_FRAMEDATA_EXTRA: VisorExtra de paso (lectura de la RAM de consola)
+port/src/os/gos.c	Reschedule	1	4	juego	guardar	planificador: OSDisableScheduler/OSEnableScheduler
+port/src/os/gos.c	RunQueue	1	8	juego	fijo	puntero del host a las 32 colas de listos, que viven en la RAM de consola (GOS_STATE); se fija en __OSThreadInit (con base de memoria variable: se recalcula, no se guarda)
+port/src/os/gos.c	RunQueueBits	1	4	juego	guardar	planificador del SO del port: bits de prioridades con hilos listos
+port/src/os/gos.c	RunQueueHint	1	4	juego	guardar	planificador: hay que replanificar
+port/src/os/gos.c	alarm_head	1	4	juego	guardar	cabeza de la lista de alarmas (dirección de consola)
+port/src/os/gos.c	alarm_tail	1	4	juego	guardar	cola de la lista de alarmas (dirección de consola)
+port/src/os/gos.c	busy_depth	1	4	juego	guardar	reentrada del avance por espera activa (0 en los límites de frame)
+port/src/os/gos.c	busy_ticks	1	8	juego	fijo	ticks por espera activa (gos_set_busy_ticks; scon4-core pone 1024 antes de gos_run_main)
+port/src/os/gos.c	default_thread	1	4	juego	guardar	el OSThread del hilo principal (dirección de consola); se fija en __OSThreadInit, pero OSInit lo rehace: guardar (4 B)
+port/src/os/gos.c	en_main	1	4	juego	fijo	T8.7 (C): main corre dentro de gos_run_main (solo entonces OSResetSystem puede volver al host); 1 mientras corre el juego
+port/src/os/gos.c	gos_fp_ni	1	4	juego	guardar	FPSCR.NI del juego (ppcfp.h; T7.1): estado del SO del port, como now
+port/src/os/gos.c	gos_idle_hook	1	8	herramienta	no	gancho del bucle ocioso para pruebas (test_gos); scon4-core no lo pone
+port/src/os/gos.c	hay_hora	1	4	juego	fijo	T8.7 (C): hay hora del reinicio para el gos_init siguiente (fuera del juego: entre gos_run_main y gos_init; mientras corre, 0: fijo)
+port/src/os/gos.c	hora_reinicio	1	8	juego	fijo	T8.7 (C): la hora virtual al reiniciar, que conserva el gos_init siguiente (fuera del juego; dentro ya es `now` y esta no se lee: fijo)
+port/src/os/gos.c	host_coro	1	64	juego	fijo	contexto del hilo del sistema dentro de gos_run_main; se fija al entrar y no cambia mientras corre el juego (la instantánea se toma dentro de gos_host_call, con el juego parado)
+port/src/os/gos.c	hosts	1	3072	juego	guardar	los 32 HostThread: OSThread ↔ corrutina (Coro: rsp guardado y pila en la RAM de consola). Contexto de CPU del host: la instantánea vale solo en el mismo proceso (manual, rollback)
+port/src/os/gos.c	in_interrupt	1	4	juego	guardar	planificador: dentro de un manejador de alarma
+port/src/os/gos.c	irq_enabled	1	4	juego	guardar	OSDisableInterrupts/OSRestoreInterrupts (MSR.EE)
+port/src/os/gos.c	main_done	1	4	juego	fijo	main del juego terminó: 0 mientras corre (solo sale en Debug: con -O2 el compilador la quita)
+port/src/os/gos.c	main_entry	1	8	juego	fijo	la función main del juego (gos_run_main)
+port/src/os/gos.c	now	1	8	juego	guardar	el tiempo virtual (OSGetTime/OSGetTick); el reloj de la consola
+port/src/os/gos.c	reinicio	1	4	juego	fijo	T8.7 (C): gos_run_main volvió por gos_reiniciar (OSResetSystem); el bucle de scon4_core.c lo lee y lo borra fuera del juego: mientras corre el juego vale 0 siempre (fijo)
+port/src/os/gos_host.c	lista	1	4	presentacion	no	la corrutina del host ya está creada
+port/src/os/gos_host.c	pedido_arg	1	8	presentacion	no	el pedido en curso del host (argumento)
+port/src/os/gos_host.c	pedido_fn	1	8	presentacion	no	el pedido en curso del host (función)
+port/src/os/gos_host.c	pila	1	64	presentacion	no	la corrutina del host de gos_host_call (pila en el montón del host)
+port/src/os/gos_host.c	pila_lo	1	8	herramienta	no	T9.15 (A, 08/12/26 11:31): Vita: el fondo de la pila del host pintada (gos_host_pila_usada, gos_host_guarda_ok); en el PC, NULL
+port/src/os/gos_host.c	pila_n	1	4	herramienta	no	T9.15 (A, 08/12/26 11:31): Vita: el tamaño de esa pila pintada
+port/src/os/gos_host.c	vuelta	1	8	juego	guardar	la corrutina del juego que espera el pedido en curso (apunta a un hosts[] de gos.c): si la instantánea se toma dentro de gos_host_call, al restaurar hay que volver al hilo restaurado
+port/src/os/gx/gx_framebuf.c	gxi_copy_clear_z	1	4	juego	guardar	z de borrado del EFB (GXSetCopyClear): la usa el modelo de GXPeekZ que el juego lee (T5.67)
+port/src/os/gx/gx_misc.c	drawdone_cb	1	8	juego	guardar	GXSetDrawDoneCallback: puntero a función del host que pone el juego (serializar como dirección de consola)
+port/src/os/gx/gx_misc.c	gxi_mmio	1	65536	juego	guardar	copia en el host de los registros de hardware que el juego relee (GXPoke*, GX_GET_PE_REG); 64 KiB, de los que se usan unos pocos (PE): en L3 basta guardar los usados
+port/src/os/gx/gx_misc.c	gxi_mmio_gancho	1	8	herramienta	no	ppcdiff --mmio registrar (NULL en el juego)
+port/src/os/gxfifo.c	cob_bit	1	640	herramienta	no	T9.3 (B): cobertura de las pseudo-órdenes de O1 expandidas, por tipo y bit (SCON4_GXFIFO_GXDEC=3)
+port/src/os/gxfifo.c	cob_ni	1	16	herramienta	no	T9.3 (B): cobertura: órdenes expandidas con NI 0 / 1
+port/src/os/gxfifo.c	cob_tipo	1	64	herramienta	no	T9.3 (B): cobertura: órdenes expandidas por tipo
+port/src/os/gxfifo.c	cob_w	1	16	herramienta	no	T9.3 (B): cobertura: MEZCLA_SUMA con peso < 1 / >= 1
+port/src/os/gxfifo.c	cola	1	4	herramienta	no	gxfifo_cola(): solo durante un límite de copia (dff, hsdview)
+port/src/os/gxfifo.c	cola_avisada	1	4	herramienta	no	aviso una sola vez
+port/src/os/gxfifo.c	contexto	1	8	herramienta	no	texto de contexto de la línea de SCON4_GXFIFO_LOG
+port/src/os/gxfifo.c	copias	1	4	herramienta	no	copias al XFB que cerraron un frame (número de frame del registro y del .dff)
+port/src/os/gxfifo.c	dentro.%	1	4	presentacion	no	T9.3 (B): gxfifo_expandir en curso (no reentrante); 0 fuera de la expansión
+port/src/os/gxfifo.c	diag	1	32	presentacion	no	diagnósticos por frame de gxfifo (la ventana, el .dff, SCON4_PAD_LOG)
+port/src/os/gxfifo.c	ebuf.%	1	8	presentacion	no	T9.3 (B): búfer de la expansión de una pseudo-orden de O1 (se reutiliza; vacío entre expansiones)
+port/src/os/gxfifo.c	ecap.%	1	4	presentacion	no	T9.3 (B): capacidad de ese búfer
+port/src/os/gxfifo.c	gx_fifo	1	48	presentacion	no	la FIFO de escritura de GX: el juego no lee nunca lo que escribe; el búfer está vacío en los límites de frame (imagen.md §3.6); total y frames son contadores de registro
+port/src/os/gxfifo.c	limite_modo	1	4	herramienta	no	SCON4_GXFIFO_LIMITE
+port/src/os/gxfifo.c	o.%	1	168	presentacion	no	T9.3 (B): la GxmtxOrden desempaquetada de la expansión (copia de la carga de la FIFO; se rehace en cada una)
+port/src/os/gxfifo.c	pseudo_escritas	1	8	herramienta	no	T9.3 (B): cuenta de pseudo-órdenes de O1 escritas (diagnóstico, banco)
+port/src/os/gxfifo.c	pseudo_expandidas	1	8	herramienta	no	T9.3 (B): cuenta de pseudo-órdenes de O1 expandidas (diagnóstico, banco)
+port/src/os/gxfifo.c	reg	1	8	herramienta	no	SCON4_GXFIFO_LOG (FILE*)
+port/src/os/gxfifo.c	reg_abierto	1	4	herramienta	no	SCON4_GXFIFO_LOG
+port/src/os/gxfifo.c	reg_frame	1	4	herramienta	no	SCON4_GXFIFO_LOG
+port/src/os/gxfifo.c	reg_total0	1	8	herramienta	no	SCON4_GXFIFO_LOG
+port/src/os/musyx_mem.c	sal_nota	1	8192	herramienta	no	T8.15 (B): bloques vivos de salMalloc/salMallocPhysical [dirección, bytes] para la columna «juego» de SCON4_PAD_LOG (SCON4_PAD_JUEGO); no se lee en el juego. Con rollback quedaría desfasada: la columna no vale tras resimular
+port/src/os/musyx_mem.c	sal_nota_desborde	1	4	herramienta	no	T8.15 (B): sal_nota llena (la columna dice «desborde»)
+port/src/os/musyx_mem.c	sal_nota_n	1	4	herramienta	no	T8.15 (B): filas de sal_nota
+port/src/os/musyx_shim.c	group_sp	1	2	juego	guardar	profundidad de la pila de grupos de MusyX (sndPushGroup/sndPopGroup; en MusyX, gsCurrent->sp)
+port/src/os/musyx_shim.c	reg.%	1	4	herramienta	no	atexit del recuento una sola vez (solo con -DSCON4_MUSYX_STATS)
+port/src/os/musyx_shim.c	st_count	1	48	herramienta	no	recuento de llamadas de MusyX (solo con -DSCON4_MUSYX_STATS)
+port/src/os/osinit.c	codigo_reinicio	1	4	juego	guardar	T8.7 (C): el «registro de PI» de OSGetResetCode: 0 en frío, resetCode | 0x80000000 tras un reinicio en caliente (lo fija OSResetSystem; lo lee el juego)
+port/src/os/osinit.c	initialized	1	4	juego	fijo	OSInit una sola vez
+port/src/os/osinit.c	n_reinicios	1	4	herramienta	no	T8.7 (C): número de reinicios en caliente, para la línea REINICIO de stderr
+port/src/os/osreport.c	on.%	1	4	herramienta	no	SCON4_OSREPORT (OSReport a stderr)
+port/src/os/pad.c	current	1	48	juego	guardar	PADStatus[4] que devuelve PADRead (gos_pad_set); 48 B
+port/src/os/pad.c	done.%	1	4	herramienta	no	padr_init una sola vez (lee el entorno)
+port/src/os/pad.c	fila.%	1	52	presentacion	no	búfer de paso de padr_consume (estático para no escribir en la pila del juego): se rellena y se consume en el mismo frame
+port/src/os/pad.c	gos_audio_frame	1	8	presentacion	no	T8.3 (A): la salida de sonido del host copia aquí su foto del DVD-stream una vez por frame lógico (solo lee la RAM de consola)
+port/src/os/pad.c	gos_pad_replay_hook	1	8	presentacion	no	gancho de HSD_PadRenewMasterStatus: por él entra el mando (tabla, vivo) y salen el registro y el visor; se fija en PADInit según el entorno
+port/src/os/pad.c	gos_seed_hook	1	8	herramienta	no	SCON4_SEED / tabla anclada: semilla forzada para los oráculos (T7.15)
+port/src/os/pad.c	gos_video_hook	1	8	herramienta	no	T8.23 (A): SCON4_PAD_VIDEO: el reproductor (fn_800CCC20, fn_800CC97C) le pasa las teselas mostradas y los búferes de AI DMA para la columna del vídeo (solo lee la RAM de consola)
+port/src/os/pad.c	gos_visor_despues	1	8	presentacion	no	T7.21a (B): la capa de interfaz de la ventana toma su instantánea por aquí, tras consumir la fila y la pausa (solo lee la RAM de consola)
+port/src/os/pad.c	gos_visor_frame	1	8	presentacion	no	el visor 2D toma su instantánea por aquí (solo lee la RAM de consola)
+port/src/os/pad.c	motor_state	1	16	juego	guardar	última orden de PADControlMotor por mando: la escribe el juego y va a la vibración (entrada_fila); 16 B: guardarla evita que la vibración se quede mal tras resimular
+port/src/os/pad.c	padr_base	1	4	herramienta	no	T8.7 (C): frame lógico continuo tras un reinicio en caliente (tabla, grabación, SCON4_PAD_LOG): el primero tras el reinicio
+port/src/os/pad.c	padr_bloq	1	145408	herramienta	no	T8.15 (B): búfer de paso de la columna juego_monton (bloques de MusyX del montón: sal_nota y ficheros de los grupos; B2: y la basura de OSAlloc); se rellena y se usa en el mismo frame
+port/src/os/pad.c	padr_cjuego	1	4	herramienta	no	T8.15 (B): SCON4_PAD_JUEGO (0 sin columnas; 1 juego y juego_monton; 2 además juego_sin_dtk)
+port/src/os/pad.c	padr_dump_at	1	8	herramienta	no	SCON4_PAD_DUMP
+port/src/os/pad.c	padr_fifo	1	4	herramienta	no	T7.19 (A): SCON4_PAD_FIFO, la columna del hash de la FIFO en SCON4_PAD_LOG
+port/src/os/pad.c	padr_fifo_h	1	8	herramienta	no	T7.19 (A): FNV-1a de la FIFO desde la fila anterior (columna de SCON4_PAD_LOG)
+port/src/os/pad.c	padr_fifo_pos	1	4	herramienta	no	T7.19 (A): bytes del búfer de la FIFO ya sumados al hash
+port/src/os/pad.c	padr_g0	1	4	herramienta	no	T8.7 (C): frame lógico continuo: el contador del juego en el primer frame tras el reinicio
+port/src/os/pad.c	padr_have_sig	1	4	herramienta	no	PAD-ESCENA: última firma escrita en stderr
+port/src/os/pad.c	padr_heap_every	1	4	herramienta	no	SCON4_PAD_HEAP
+port/src/os/pad.c	padr_last_sig	1	48	herramienta	no	PAD-ESCENA: última firma escrita en stderr
+port/src/os/pad.c	padr_log	1	8	herramienta	no	SCON4_PAD_LOG (FILE*)
+port/src/os/pad.c	padr_log_path	1	8	herramienta	no	SCON4_PAD_LOG
+port/src/os/pad.c	padr_tras_reinicio	1	4	herramienta	no	T8.7 (C): frame lógico continuo: falta tomar padr_g0
+port/src/os/pad.c	padr_ultimo	1	4	herramienta	no	T8.7 (C): frame lógico continuo: el último que vio el gancho
+port/src/os/pad.c	padr_vid_h	1	16	herramienta	no	T8.23 (A): SCON4_PAD_VIDEO: FNV-1a 64 de las teselas y de los búferes de AI desde la fila anterior
+port/src/os/pad.c	padr_vid_n	1	8	herramienta	no	T8.23 (A): SCON4_PAD_VIDEO: fotogramas mostrados y búferes de AI desde la fila anterior
+port/src/os/pad.c	padr_video	1	4	herramienta	no	T8.23 (A): SCON4_PAD_VIDEO, la columna del vídeo en SCON4_PAD_LOG
+port/src/os/pad.c	padr_visto	1	4	herramienta	no	T8.7 (C): frame lógico continuo: el gancho ya vio algún frame
+port/src/os/pad.c	padr_volcar_f	1	4	herramienta	no	T10.9 (12/12/26 09:47): SCON4_ESTADO_VOLCAR (el frame del volcado de la repetición sin red de red_desinc.sh)
+port/src/os/pad.c	padr_volcar_ruta	1	8	herramienta	no	T10.9 (12/12/26 09:47): SCON4_ESTADO_VOLCAR (la ruta del volcado)
+port/src/os/ppcfp_fma.c	ppcfp_o4_cuenta	1	20	herramienta	no	T9.5 (A): contadores de diagnóstico de O4 (llamadas a la fma soft de doble, camino rápido y caídas por causa); no cambian nada del juego
+port/src/os/ppcfp_fma.c	ppcfp_o4_modo	1	4	herramienta	no	T9.5 (A): SCON4_O4 (rapido/lento), leído una vez: solo elige el camino de la cuenta, los bits del estado son los mismos (fuzz + regresión)
+port/src/os/ppcfp_lote.c	ppcfp_lote_cuenta	1	48	herramienta	no	T9.4 (A): contadores de diagnóstico de O2 (lotes intentados y caídas a la vía lenta por función); no cambian nada del juego
+port/src/os/ppcfp_lote.c	ppcfp_lote_modo	1	4	herramienta	no	T9.4 (A): SCON4_O2 (rapido/lento), leído una vez: solo elige el camino de la cuenta, los bits del estado son los mismos (fuzz + regresión)
+port/src/os/seqtrace.c	nseen.%	3	12	herramienta	no	avisos SEQ-UNIMPL y SEQ-FUERA (T9.18b, seq_op_fuera) una sola vez (stderr); no cambian la simulación
+port/src/os/seqtrace.c	seen.%	3	768	herramienta	no	avisos SEQ-UNIMPL y SEQ-FUERA (T9.18b, seq_op_fuera) una sola vez (stderr); no cambian la simulación
+port/src/os/seqtrace.c	seq_r7_cur	1	4	juego	guardar	modelo del r7 de la VM SEQ (T5.71 s2): cruza cadenas y frames, lo lee el gancho «Random Select»
+port/src/os/seqtrace.c	seq_r7_prev	1	4	juego	guardar	r7 al entrar en el manejador (seq_cmdtcg.c lo lee)
+port/src/os/seqtrace.c	trace_left	1	8	herramienta	no	SCON4_SEQ_TRACE
+port/src/os/sonido.c	gos_musyx_tic_gancho	1	8	herramienta	no	T8.25 (A): gancho de medida del host alrededor del tic de MusyX (solo el banco de la Vita lo pone; mide tiempo de pared, NULL en scon4-core)
+port/src/os/sonido.c	musyx	1	4	juego	fijo	T8.9 (orq): el C de MusyX encendido; desde T8.14 (D) es una copia de `sonido` (SCON4_MUSYX ya no existe); se fija al arrancar y no cambia
+port/src/os/sonido.c	sonido	1	4	juego	fijo	T8.1 (orq): SCON4_SONIDO, el interruptor del sonido; se fija al arrancar y no cambia (igual en las dos instancias del rollback)
+port/src/os/sram.c	rtc	1	68	juego	guardar	T8.26 (A): el RTC del port (la SRAM que en la consola sobrevive a un reinicio en caliente; WriteSram la escribe, __OSInitSram la vuelve a leer); solo con el sonido encendido
+port/src/os/tarjeta.c	atexit_puesto.%	1	4	herramienta	no	T8.7 (A): el atexit que vuelca lo pendiente se pone una vez
+port/src/os/tarjeta.c	clave	1	40	herramienta	no	T8.7 (A): la clave de la imagen inicial («no», «ninguna», «fnv=…») para el registro y las grabaciones; la simulación no la ve
+port/src/os/tarjeta.c	corte_cuenta	1	8	herramienta	no	T9.15 (B, 08/12/26 11:32): pruebas: operaciones de E/S contadas desde gos_tarjeta_corte_es (solo con el corte armado)
+port/src/os/tarjeta.c	corte_n	1	8	herramienta	no	T9.15 (B, 08/12/26 11:32): pruebas: SCON4_TARJETA_CORTE=N / gos_tarjeta_corte_es: la N-ésima operación de E/S del volcado termina el proceso (_Exit(80 + etapa), cerrar la app); 0 = desarmado. T9.15 (B, 08/12/26 13:04): otra variable de pruebas de tarjeta.c SIN static propia (no tiene fila): SCON4_TARJETA_RAIZ_PRUEBA (solo __vita__, la pone el banco con TJ prod=1): tarjeta_carpeta_defecto da «<raíz>/A» en vez de ux0:data/scon4/tarjeta/A; se lee en cada llamada; el PC no la compila
+port/src/os/tarjeta.c	cuentas	1	20	herramienta	no	T9.15 (A, 08/12/26 11:31): cuentas de la tarjeta para el banco (operaciones del CARD acabadas, volcados, escritos, errores, .bak recuperados; gos_tarjeta_cuentas); el juego no las ve
+port/src/os/tarjeta.c	descripcion	1	1200	herramienta	no	T8.4 (B): la línea «scon4-core: tarjeta: …» del arranque (modo, bloques y FNV de la imagen inicial); con SCON4_TARJETA sin definir no se escribe
+port/src/os/tarjeta.c	destino	1	8	herramienta	no	T8.7 (A): carpeta (gci:) o ruta (raw:) a la que se vuelca; fuera de la simulación
+port/src/os/tarjeta.c	dif	1	120	herramienta	no	T9.19 (C, 11/12/26 11:05): el volcado diferido (gos_tarjeta_diferir; solo la app de la Vita lo enciende): la captura pendiente, el cerrojo de giro, «trabajando», «reintentar» y las cuentas; el juego no lo ve (la captura es de la imagen tras una operación completa; se vacía antes de todo volcado síncrono y al salir)
+port/src/os/tarjeta.c	en_curso	1	4	herramienta	no	T8.7 (R): hay una operación del CARD a medias (desde el último __CARDPutControlBlock): al salir no se vuelca una imagen a medias; el juego no lo ve
+port/src/os/tarjeta.c	fallar_etapa	1	4	herramienta	no	T8.7 (A): pruebas: fallos de E/S simulados
+port/src/os/tarjeta.c	fallar_n	1	4	herramienta	no	T8.7 (A): pruebas: fallos de E/S simulados
+port/src/os/tarjeta.c	gos_tarjeta_traza	1	8	herramienta	no	T9.15 (A, 08/12/26 11:31): pruebas: el gancho de traza de los pasos del volcado (pase TJ del banco); NULL fuera de él
+port/src/os/tarjeta.c	modo	1	4	juego	fijo	T8.4 (B): SCON4_TARJETA (no, ninguna, ref, gci, raw); se fija al arrancar y no cambia (igual en las dos instancias)
+port/src/os/tarjeta.c	nvolc	1	4	herramienta	no	T8.7 (A): cuántos ficheros de la carpeta GCI se siguen (volc)
+port/src/os/tarjeta.c	persiste	1	4	herramienta	no	T8.7 (A): 1 si gci:/raw: se vuelcan al host (con permiso de escritura); se fija al arrancar; el juego no lo ve
+port/src/os/tarjeta.c	ranura_img	1	16	juego	guardar	T8.4 (B): la imagen de la tarjeta de cada ranura (malloc, solo si SCON4_TARJETA ≠ no): memoria de la consola fuera de MEM1 como la ARAM; el SDK la cambia al escribir (rollback: diario de sectores o tarjeta de sesión, ADR 007)
+port/src/os/tarjeta.c	ranura_len	1	8	juego	fijo	T8.4 (B): tamaño de esa imagen; se fija al arrancar (las pruebas la cambian con gos_tarjeta_insertar)
+port/src/os/tarjeta.c	ranura_que	1	8	juego	fijo	T8.4 (B): qué hay en cada ranura (vacía, tarjeta, otro aparato); se fija al arrancar (las pruebas: gos_tarjeta_insertar)
+port/src/os/tarjeta.c	sucia	1	4	herramienta	no	T8.7 (A): la imagen ha cambiado desde el último volcado bueno (lo pone el dispositivo, lo baja el volcado); el juego no lo ve. En rollback la tarjeta de sesión no se vuelca (ADR 007)
+port/src/os/tarjeta.c	trozo_es	1	4	herramienta	no	T9.15 (A, 08/12/26 11:31): pruebas: escribir el .tmp de la secuencia .bak en trozos de N bytes (0 = de una vez)
+port/src/os/tarjeta.c	volc	1	7168	herramienta	no	T8.7 (A): lo volcado de cada fichero de la carpeta GCI (identidad, fichero del host, FNV del .gci): decide qué .gci reescribir o pasar a .deleted; fuera de la simulación
+port/src/os/vi.c	max_frames	1	4	herramienta	no	SCON4_MAX_FRAMES: tope de frames de tools/frontier.sh
+port/src/os/vi.c	next_fb	1	4	juego	guardar	VISetNextFrameBuffer: el XFB que pidió el juego (solo sale en Debug: hoy nadie lo lee)
+port/src/os/vi.c	post_cb	1	8	juego	guardar	VISetPostRetraceCallback: como pre_cb
+port/src/os/vi.c	pre_cb	1	8	juego	guardar	VISetPreRetraceCallback: puntero a función del host que pone el juego (serializar como dirección de consola con gfn_guest_of, como las alarmas)
+port/src/os/vi.c	retrace_count	1	4	juego	guardar	VIGetRetraceCount: el contador de retrace que el juego lee
+port/src/os/vi.c	retrace_total	1	4	herramienta	no	T8.7 (C): retrace de toda la ejecución para el tope SCON4_MAX_FRAMES (VIInit no lo pone a 0 en el reinicio en caliente)
+port/src/os/vi.c	vi_ready	1	4	juego	fijo	VIInit hecho (una vez al arrancar)
+port/src/os/videos.c	videos	1	4	juego	fijo	T8.19 (B): SCON4_VIDEOS, el interruptor de los vídeos (apagado por defecto en todo); se fija al arrancar y no cambia (igual en las dos instancias del rollback)
+port/src/red/red.c	R	1	168824	presentacion	no	T10.7 (12/12/26 06:18): la red local por retardo (socket, dirección del otro, anillos de entradas propias y ajenas, estadística; T10.9: los hashes del estado, la parada por desincronía, la carpeta y la copia de la tarjeta del principio). Es la «fuente» de la entrada, como el mando en vivo; en F11 el rollback llevará su propio historial; T10.10: los mensajes de la partida (red_mensajes, la pantalla de aviso) y el reloj del gancho de la espera
+port/src/red/red.c	host.%	1	256	presentacion	no	T10.7: el HOST de --red-unirse / SCON4_RED_UNIRSE (red_opciones)
+port/src/red/red.c	nombre.%	1	32	presentacion	no	T10.11b (12/12/26 18:17): el nombre de este PC de --red-nombre / SCON4_RED_NOMBRE (red_opciones; RedOpciones.nombre apunta aquí)
+port/src/red/red.c	p.%	1	4	herramienta	no	T10.7: SCON4_RED_PERDIDA (pérdida simulada de paquetes, solo pruebas)
+port/src/red/red.c	x.%	1	4	herramienta	no	T10.7: SCON4_RED_PERDIDA (estado del xorshift que decide qué paquete se tira)
+port/src/red/red_udp_posix.c	g_error	1	160	presentacion	no	T10.7: el texto del último error de los sockets (red_udp_error)
+port/src/visor/visor2d.c	V	1	129224	presentacion	no	visor 2D (SDL_Renderer): hitboxes, historial de entrada, frame data
+port/src/visor/visor2d.c	cap_R	1	8	presentacion	no	visor 2D (SDL_Renderer): hitboxes, historial de entrada, frame data
+port/src/visor/visor2d.c	cap_sup	1	8	presentacion	no	visor 2D (SDL_Renderer): hitboxes, historial de entrada, frame data
+port/src/visor/visor2d.c	circ_c	1	132	presentacion	no	visor 2D (SDL_Renderer): hitboxes, historial de entrada, frame data
+port/src/visor/visor2d.c	circ_listo	1	4	presentacion	no	visor 2D (SDL_Renderer): hitboxes, historial de entrada, frame data
+port/src/visor/visor2d.c	circ_s	1	132	presentacion	no	visor 2D (SDL_Renderer): hitboxes, historial de entrada, frame data
+src/game/code_800cf300.c	cf1754_r31	1	4	juego	guardar	modelo de un registro de la consola (r31 de fn_800D1754) que sobrevive a la llamada
+src/game/seq_main.c	seq_exec_r26	1	4	juego	guardar	modelo del r26 que deja la VM SEQ (T5.78 P5)
+src/game/tcg_upd.c	avisado.%	1	4	herramienta	no	aviso una sola vez (stderr)
+src/game/tcg_upd.c	tcg_upd_r29	1	4	juego	guardar	modelo del r29 de TCG_UpdateCellData (T5.79 P2)

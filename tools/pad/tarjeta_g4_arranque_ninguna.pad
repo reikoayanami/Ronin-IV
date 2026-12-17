@@ -1,0 +1,26 @@
+# RKO (16/11/26 17:30) — T8.6 (C): G4NJDA con SCON4_TARJETA=ninguna (ranura A vacía, como una consola sin tarjeta). El arranque sondea 30 veces y se
+# para en el estado 21 «メモリーカードが差さっていません» (G4NJDA espera un botón) → A → estado 11 «このまま進めた場合セーブできません / ゲームを
+# 進めますか？ はい いいえ» (el cursor empieza en いいえ) → A (いいえ: vuelve a sondear) → 21 otra vez → A → 11 → arriba + A (はい) → título.
+# Luego ゲーム設定 → メモリーカード → セーブ: sin tarjeta, otra vez el estado 21 (espera) → A → el menú. Anclado al estado de la máquina de
+# la tarjeta (mem=0x8020CD7C: lbl_8020CD78+4) y a la escena. Ritmo del port.
+ancla mem=0x8020CD7C,21 tope=400
++60 A 4
+ancla mem=0x8020CD7C,11 tope=300
++60 A 4                 # いいえ: vuelve a sondear
+ancla mem=0x8020CD7C,21 tope=400
++60 A 4
+ancla mem=0x8020CD7C,11 tope=300
++60 SY+ 4               # はい: seguir sin poder guardar
++60 A 4
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++96 SY+ 4               # ゲーム設定 (arriba 1)
++96 A 4
++576 SX+ 4              # メモリーカード (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 A 4                # セーブ
+ancla mem=0x8020CD7C,21 tope=300
++60 A 4                 # el aviso, otra vez
++600 -

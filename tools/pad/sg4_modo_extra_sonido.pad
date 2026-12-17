@@ -1,0 +1,22 @@
+# RKO (29/10/26 13:18) — T5.77 (P5): Extra (nuevo; abajo 4) → Sound Test (carta 0; escena 8): la lista de pistas: abajo, A (sonar), arriba, A, B; B al menú. Ritmo del port; medido con la build de P4 (los C2 en C) y en el híbrido, 3500 frames (build/t577/p5/modos_nuevos.tsv).
+# Menú principal real de SCON4 (anillo de 9, cursor inicial en Battle Mode; SY- = abajo): 0 Three Man Cell, 1 Single Player,
+# 2 Battle Mode, 3 Story Mode, 4 Practice, 5 Watch Mode, 6 Extra, 7 Options, 8 Missions (mapa con capturas de T5.77, P5).
+@200 START 5            # título → menú principal
+@300 SY- 4              # Extra: 4 abajo desde Battle Mode
++20 SY- 4
++20 SY- 4
++20 SY- 4
+@500 A 4
+@700 A 4                # Sound Test (la carta inicial)
+@1100 SY- 4
++60 SX+ 4
++60 A 4
++200 SY+ 4
++60 SX- 4
++60 A 4
++200 SY- 4
++300 B 4
++200 B 4
++200 B 4               # al menú principal
++300 -
+tail 300

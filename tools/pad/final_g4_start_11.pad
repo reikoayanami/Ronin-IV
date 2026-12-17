@@ -1,0 +1,9 @@
+# RKO (23/11/26 21:44) — T8.24 (C): START EN EL FINAL DE LA HISTORIA, fotograma 11 (decisión 17 de la ADR 007: a = 0 → START salta si el contador de
+# mostrados, lbl_80240358+0x44 = 0x8024039C, es > 10). SOLO con el gancho del final (tools/verify/final_port.sh en el port, tools/oracle/
+# final_dolphin.sh en Dolphin: h4m_play(1,0,0) → h4m_play(2,0,0)), que hace del 3.er vídeo de la escena 1 el final (ending.h4m, 3208).
+# Anclas como tools/pad/videos_g4_start_salta.pad de B («150» solo es Tomy, «80» solo es 8ing). START 2 frames desde que el contador vale 11.
+ancla escena=1 tope=400
+ancla mem=0x8024039C,150 tope=900     # Tomy
+ancla mem=0x8024039C,80 tope=900      # 8ing
+ancla mem=0x8024039C,11 tope=900      # final, fotograma 11
++0 START 2

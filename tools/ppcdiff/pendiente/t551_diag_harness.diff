@@ -1,0 +1,64 @@
+--- /tmp/claude-1000/-home-reiko-Claudia/63bf3120-0d90-4a3b-8b9a-a34d56a1f208/scratchpad/harness_t550.c	2026-10-03 17:26:55.177667966 +0200
++++ build/t551/diag/tools/ppcdiff/harness.c	2026-10-03 15:35:21.093508637 +0200
+@@ -1543,6 +1543,61 @@
+         if (opt_vm) make_vm(&in, cs);
+         else make_generic(&in);
+         if (opt_mode >= 0) mode_apply(&in);
++        { /* privado T5.50: PD_POKE=addr:val[:mod],… (con mod, solo en los casos cs % mod != 0) */
++            const char* e = getenv("PD_POKE");
++            while (e && *e) {
++                char* q;
++                uint32_t a = (uint32_t)strtoul(e, &q, 16), v = 0, md = 0;
++                if (*q == ':') v = (uint32_t)strtoul(q + 1, &q, 16);
++                int rs = -1;
++                if (*q == ':') md = (uint32_t)strtoul(q + 1, &q, 10);
++                if (*q == ':') rs = (int)strtoul(q + 1, &q, 10);   /* addr:val:mod:res → solo si cs % mod == res */
++                if (!md || (rs < 0 ? cs % (int)md != 0 : cs % (int)md == rs)) wr32(a, v);
++                e = (*q == ',') ? q + 1 : NULL;
++            }
++        }
++        { /* privado T5.50: PD_ARG=idx:val[:mod],… (argumento entero idx; con mod, solo en los casos cs % mod != 0) */
++            const char* e = getenv("PD_ARG");
++            while (e && *e) {
++                char* q;
++                uint32_t i = (uint32_t)strtoul(e, &q, 10), v = 0, md = 0;
++                if (*q == ':') v = (uint32_t)strtoul(q + 1, &q, 16);
++                if (*q == ':') md = (uint32_t)strtoul(q + 1, &q, 10);
++                if (i < PD_MAXARGS && (!md || cs % (int)md != 0)) in.iv[i] = v;
++                e = (*q == ',') ? q + 1 : NULL;
++            }
++        }
++        { /* RKO (03/10/26 14:58) — T5.51 (privado, diag): PD_TEAMS=1 → 4 listas de equipo coherentes en lbl_802261C8
++           * (centinela → nodos ChrNode con personaje e id en +0x1C), team y chr en los dos primeros argumentos */
++            const char* e = getenv("PD_TEAMS");
++            if (e && (*e == '1' || *e == '2')) {
++                /* RKO (03/10/26 15:35) — T5.51 (revisión de diag): PD_TEAMS=2 = como 1, pero los id (+0x1C y chr) llevan a veces los bits
++                 * 0x100, 0x10000 y 0x80000000; con ids 0-7 no se detectaban las mutaciones que comparan solo 8 o 16 bits. */
++                int wide = (*e == '2');
++#define pd_team_id() (wide ? (rn(8) | (rn(3) == 0 ? 0x100u : 0) | (rn(3) == 0 ? 0x10000u : 0) | (rn(4) == 0 ? 0x80000000u : 0)) : rn(8))
++                uint32_t at = 0x80D80000u;
++                for (int t = 0; t < 4; t++) {
++                    uint32_t head = at, prev;
++                    int n = (int)rn(4);
++                    at += 0x20;
++                    wr32(0x802261C8u + 4u * (uint32_t)t, head);
++                    wr32(head + 0xC, 0);
++                    prev = head;
++                    for (int k = 0; k < n; k++) {
++                        uint32_t node = at, chr = at + 0x20;
++                        at += 0x80;
++                        wr32(prev + 0xC, node);
++                        wr32(node + 0x0, chr);
++                        wr32(node + 0xC, 0);
++                        wr32(chr + 0x1C, pd_team_id());
++                        prev = node;
++                    }
++                }
++                static const int32_t teams[] = {-1, -5, 0, 1, 2, 3, 3, 0};
++                in.iv[0] = (uint32_t)teams[rn(8)];
++                in.iv[1] = pd_team_id();
++            }
++        }
+         memcpy(snap, mem(), MEM_SZ);
+         Out A, C;
+         run_asm(&in, &A);

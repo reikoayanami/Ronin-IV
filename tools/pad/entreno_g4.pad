@@ -1,0 +1,19 @@
+# RKO (25/10/26 09:00) — T7.12 (tools/jugar.sh): menús hasta el entrenamiento 1 contra 1 de G4NJDA (de tools/pad/fd_golpe.pad, sin los ataques); P1 = 9 (ino) y
+# el rival, el muñeco (8). tools/framedata/fd_pj.py cambia el personaje. Tras el guion manda el mando (libres desde el 1834).
+@200 START 5             # título → menú principal
+repeat 4
++40 SY- 4               # 4 abajo: 練習 (menú 4)
+end
++40 A 4
++60 SX- 4               # submenú 18: 技や連弾の練習 (modo 6, 1 contra 1)
++60 A 4                 # escena 5 (selección) hacia el frame 640
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en la lista → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8, nar)
++150 A 4
++150 A 4                # combate: escena 6 en el 1640, luchadores en el 1760, libres desde el 1834
+@1840 -
+tail 0

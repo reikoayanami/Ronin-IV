@@ -1,0 +1,47 @@
+# RKO (06/11/26 11:13) — T7.17 (A): parche 5 de aurora: la muestra del EFB en las copias a textura, truncada a 8 bits como Dolphin. Va encima
+# de 0001-0004 (no toca sus ficheros).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001 + 0002 + 0003 + 0004. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: SCON4 copia casi cada frame la pantalla entera a una textura de 320×240 RGB565 con la reducción a la mitad
+# (fn_80085B2C de code_800854d0.c: GXSetTexCopyDst(320, 240, GX_TF_RGB565, GX_TRUE), la caja de 2×2 del hardware) y la vuelve a
+# dibujar en la pantalla de carga congelada, en la estela del vuelo de cámara y en los efectos de refracción (anillos, discos y
+# cuerdas de chakra con la copia de pantalla). Dolphin, en sus dos caminos de copia (VideoCommon/TextureConverterShaderGen.cpp,
+# a la VRAM, y TextureConversionShader.cpp, a la RAM), toma la media bilineal de los 4 píxeles y la TRUNCA a 8 bits
+# (`uint4(tex_sample * 255.0)`); aurora escribía la media tal cual en una textura unorm. Medido con el mismo .dff (dffview frente al
+# FIFO Player con DumpEFBTarget): la copia de Dolphin es exactamente la caja de 2×2 truncada de su propia imagen del frame (0 de
+# 76 800 píxeles distintos); la de aurora, no (7 % a un paso de 565 frente a la caja truncada, 7,9 % frente a la redondeada). Con
+# el parche, 0 %. Las copias sin escala (las sombras R4 de HSD, 256×256) y las imágenes que no leen una copia escalada no cambian
+# (md5 iguales a escala 1). El + 0,001 solo protege un píxel exacto (k/255·255 = k en f32 para los 256 valores).
+# No se hace (SCON4 no lo usa; censo de T7.17 en los 75 escenarios): el filtro vertical de la copia (BP 0x53/0x54; el juego pone
+# el antiparpadeo 8,8,10,12,10,8,8, que suma 64, y Dolphin por defecto lo deja sin efecto, DisableCopyFilter), la gamma de la
+# copia a pantalla (siempre 1,0), la conversión entera de intensidad de Dolphin (aurora usa coeficientes en float) ni la
+# cuantización a 565 (Dolphin con ForceTrueColor, la referencia, tampoco cuantiza).
+diff --git a/lib/gfx/tex_copy_conv.cpp b/lib/gfx/tex_copy_conv.cpp
+index 2f626ff..c73dac8 100644
+--- a/lib/gfx/tex_copy_conv.cpp
++++ b/lib/gfx/tex_copy_conv.cpp
+@@ -21,6 +21,13 @@ static Module Log("aurora::gfx::tex_copy_conv");
+ 
+ using webgpu::g_device;
+ 
++// SCON4 (T7.17): sample_efb trunca la muestra a 8 bits, como los dos caminos de copia de Dolphin (TextureConverterShaderGen y
++// TextureConversionShader: `uint4(tex_sample * 255.0)`). Con la reducción a la mitad (GXSetTexCopyDst con mipmap: la caja de 2×2)
++// o con la escala del EFB, la muestra es la media bilineal de varios píxeles; aurora la escribía tal cual en una textura unorm
++// (redondeo del filtro y de la escritura) y no casaba: en la copia de pantalla de SCON4 (640×480 → 320×240 RGB565 con la caja,
++// fn_80085B2C), frente a la caja de 2×2 truncada de la imagen del mismo frame, el 7 % de los píxeles salía a un paso de 565 (y el
++// 7,9 % frente a la caja redondeada); en Dolphin, el 0 %. Con esto, el 0 % también aquí. Con un píxel exacto (k/255) no cambia
++// nada: k/255·255 vuelve a k en f32 para los 256 valores (el + 0,001 solo guarda de un error de redondeo de la conversión unorm).
+ static constexpr std::string_view ShaderPreamble = R"(
+ @group(0) @binding(0) var src_samp: sampler;
+ @group(0) @binding(1) var src: texture_2d<f32>;
+@@ -56,7 +63,8 @@ var<private> uvs: array<vec2f, 3> = array(
+ }
+ 
+ fn sample_efb(uv: vec2f) -> vec4f {
+-    let c = textureSample(src, src_samp, uv);
++    // SCON4 (T7.17): 8 bits truncated, as Dolphin's copy shaders (uint4(tex_sample * 255.0))
++    let c = floor(textureSample(src, src_samp, uv) * 255.0 + 0.001) / 255.0;
+     return vec4f(c.rgb, select(c.a, 1.0, ubuf.opaqueAlpha != 0u));
+ }
+ 

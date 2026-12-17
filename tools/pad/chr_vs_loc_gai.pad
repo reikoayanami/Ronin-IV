@@ -1,0 +1,109 @@
+# RKO (16/10/26 18:39) — T5.68 (personajes): VS COM, P1 = 4 (loc) contra la CPU 13 (gai), escenario 0x1B: Rock Lee contra Gai.
+# Ritmo del port CON la corrección de handle_stick_movement (pad0.c, T5.68): el stick da una sola dirección.
+# Menú principal: abajo 1 = １人でプレイ, arriba 2 = 練習; submenú: izquierda 1 = VS COM / 技や連弾.
+# Selección: anillo vertical de 20 (abajo desde 8: 8 1 7 3 11 4 25 13 10 24 9 27 16 12 18 14 26 23 32 33);
+# escenario: anillo vertical [al azar, 0x18, 0x08, 0x10, 0x19, 0x1B, 0x1D, 0x20] (abajo desde «al azar»).
+@200 START 5            # título → menú principal
++40 SY- 4               # 1 abajo: １人でプレイ
++40 A 4
++60 SX- 4               # VS COM (コンピュータの使う相手キャラクターを決めて対戦)
++60 A 4                 # selección (escena 5)
++200 -
+repeat 5
++30 SY- 4               # P1: 8 → 4 (abajo 5)
+end
++100 A 4                # P1 confirma
++200 -
+repeat 7
++30 SY- 4               # rival: 8 → 13 (abajo 7)
+end
++100 A 4                # confirma
++250 -
+repeat 3
++80 SY+ 4               # escenario: al azar → 0x1B (arriba 3)
+end
++80 A 4                 # escenario
++500 -                  # combate (escena 6 unos 60 frames después del escenario; personajes ~180)
+repeat 9                 # 713 frames por vuelta (~6417)
++8 SY-,B 4              # abajo + B
++10 B 4                 # B → A (técnica)
++3 A 4
++10 B 4                 # B B → A (técnica secreta)
++3 B 4
++3 A 4
++10 X 4                 # X, X + A
++6 A 4
++10 Y 4                 # Y, Y + A
++6 A 4
++10 X,A 4               # X y A a la vez
++10 Y,B 4               # Y y B a la vez
++10 SX+ 4               # carrera: doble toque adelante
++3 SX+ 20
++4 A 4
++10 SX-,R 24            # guardia retrocediendo
++6 R,A 4                # R + A
++6 R,B 4                # R + B
++10 L 6                 # sustitución
++10 Z 4                 # Z
++10 SY+ 20              # moverse en profundidad
++6 SY- 20
++10 SX+,SY+ 10          # diagonales
++6 SX-,SY- 10
++10 SY- 20              # agachado + A
++0 SY-,A 4
++10 X 60                # cargar chakra y técnica
++4 B 4
++4 A 4
++10 SX+,B 4             # adelante + B → A
++3 A 4
++10 UP 4                # cruceta
++6 DOWN 4
++6 LEFT 4
++6 RIGHT 4
++10 SX+ 30              # avanzar
++4 A 4                  # combo A A A A
++4 A 4
++4 A 4
++4 A 4
++8 SX+,A 4              # adelante + A
++8 SX-,A 4              # atrás + A
++8 SY+,A 4              # arriba + A
++8 SY-,A 4              # abajo + A
++10 B 4                 # B
++8 SX+,B 4              # adelante + B
++8 SX-,B 4              # atrás + B
++8 SY+,B 4              # arriba + B
+end
+repeat 43                # sin A: 548 frames por vuelta, hasta el final
++8 SY-,B 4              # abajo + B
++10 B 4                 # B (sin A)
++10 B 4                 # B B (sin A)
++3 B 4
++10 X 4                 # X
++10 Y 4                 # Y
++10 Y,B 4               # Y y B a la vez
++10 SX+ 4               # carrera: doble toque adelante
++3 SX+ 20
++10 SX-,R 24            # guardia retrocediendo
++6 R,B 4                # R + B
++10 L 6                 # sustitución
++10 Z 4                 # Z
++10 SY+ 20              # moverse en profundidad
++6 SY- 20
++10 SX+,SY+ 10          # diagonales
++6 SX-,SY- 10
++10 SY- 20              # agachado + A
++10 X 60                # cargar chakra y técnica
++4 B 4
++10 SX+,B 4             # adelante + B → A
++10 UP 4                # cruceta
++6 DOWN 4
++6 LEFT 4
++6 RIGHT 4
++10 SX+ 30              # avanzar
++10 B 4                 # B
++8 SX+,B 4              # adelante + B
++8 SX-,B 4              # atrás + B
++8 SY+,B 4              # arriba + B
+end
+tail 3000

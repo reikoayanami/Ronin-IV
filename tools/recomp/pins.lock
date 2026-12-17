@@ -1,0 +1,15 @@
+# RKO (25/09/26 20:51) — Versiones fijadas del andamio recomp (~/Projects/scon4-recomp, fuera del repo, GPL).
+# Reproducir: ver docs/adr/001-recomp.md ("Cómo reproducir"); el lanzador es tools/recomp/run.sh.
+# componente	commit	fecha	nota
+template	c2553a99584b2045dbe46a70e1570994dae8beef	2026-09-16	ExpansionPak/ModernGekko-Template
+DolRecomp	1bec3554ecc4817cf78319ca3d8a0669477f29fa	2026-08-23	lib/DolRecomp (mismo pin dentro de RecompCore)
+ModernGekko	edd460adad0e82b56909af1d793642c83b6d31c8	2026-09-16	lib/ModernGekko
+RecompCore	10f7ac4fe48f74485fbc161ebf4d67242e11e671	2026-09-16	lib/ModernGekko/vendor/dolphin, rama moderngekko-vendor (Dolphin 2606 + StaticRecomp)
+# CPU ABI: MODERNGEKKO_CPU_ABI_VERSION 4u (include/moderngekko/cpu_abi_version.h); MODULE_ABI_VERSION 3u (module_abi.h)
+# Backend: c (NUNCA llvm: DolRecomp issues #27 #30 #33)
+# Externals de Dolphin: 35 submódulos a los commits que fija RecompCore @10f7ac4fe4
+# Parches locales sobre los pines (aplicar con: git -C <submódulo> apply tools/recomp/patches/<fichero>):
+#   ModernGekko-0001-headless-no-wait-shaders.patch -> lib/ModernGekko: --headless abortaba (ImGui sin contexto en
+#   WaitForAsyncCompiler); solo se espera a los shaders con ventana. Hallado en T1.2.
+# Ajuste por juego (no es parche): tools/recomp/GameSettings/SG4JDA.ini -> ~/.local/share/moderngekko/GameSettings/
+#   [Core] StaticRecompIdlePC = 0x800119B4  => 33 -> 59,9 FPS en título/attract (T1.3). 0x800119B0 NO sirve (nunca es sitio de dispatch).

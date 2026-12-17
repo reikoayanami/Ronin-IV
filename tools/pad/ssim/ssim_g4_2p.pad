@@ -1,0 +1,32 @@
+# RKO (05/11/26 21:56) — T7.15 (C): estados 4 y 6 de docs/f7/verificacion.md §2.6, G4NJDA, dos mandos (ports 2). Camino de modo_4p_2p.pad:
+# título → 1人から4人 (2 abajo) → 2人で対戦 (izquierda 1, modo 5) → selección con los dos cursores (salen los dos en el 8) → P1 = 3
+# (Kakashi, 3 abajo) y P2 = 32 (2 arriba) → escenario → combate con la presentación entera (SIN las A de más de modo_4p_2p, que se
+# saltan la entrada de los personajes). Escenario: la lista se para en 三竦み (menu 2,10,3,18) con la A sola o con un paso del stick
+# antes (comprobado en el port con dos ritmos: build/t715/c/x/esc_g4_v1, v2); se deja el paso del stick por si la ruleta va por azar.
+#   estado 4: selección con los dos cursores (P1 en Kakashi, P2 en el 32), sin confirmar = ancla 1 + 534
+#   estado 6: presentación del escenario con los dos luchadores, antes de la entrada y de «いざ尋常に» = ancla 2 + k (estados.md)
+ports 2
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal
++120 -                           # margen: el menú se carga
+repeat 2
++40 SY- 4                        # 2 abajo: 1人から4人
+end
++60 A 4
++80 SX- 4                        # izquierda 1: 2人で対戦 (modo 5)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 3
++30 SY- 4                        # P1: 8 → 1 → 7 → 3
+end
+repeat 2
++30 P2:SY+ 4                     # P2: 8 → 33 → 32
+end
++60 -                            # ESTADO 4 al principio de esta espera (ancla 1 + 534)
++340 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato)
++700 P2:A 4                      # P2 confirma (Dolphin carga tras cada confirmación)
++700 SY- 4                       # escenario: un paso (la lista acaba en 三竦み)
++100 A,P2:A 4                    # escenario elegido
+ancla escena=6 tope=2000         # 2: combate (対戦, carga, presentación)
++1200 -

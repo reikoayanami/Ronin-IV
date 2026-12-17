@@ -1,0 +1,6 @@
+# RKO (16/11/26 17:30) — T8.6 (C): G4NJDA con SCON4_TARJETA=ref (la tarjeta de referencia, vacía): el arranque comprueba la tarjeta (fn_8009BA2C,
+# estados 0 1 2 4 5 6 23: sin partida, NOFILE, sin mensajes) y fn_8009B90C («スロットＡ / チェック中です…», estados 0 1 2 4 5 23), y el título
+# llega en el frame 88 (73 con la bomba nula). START al menú principal y reposo. Anclado (tools/pad/ANCLAS.md). Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++300 -

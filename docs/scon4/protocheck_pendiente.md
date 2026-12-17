@@ -1,0 +1,67 @@
+<!-- RKO (30/09/26 21:46) — T5.44b: generado con tools/callgraph.py protocheck sobre src/game/*.c -->
+# Prototipos del port que no cuadran con el asm (pendientes)
+
+Solo avisos firmes: FALTA ARG en funciones que se llaman en el fichero, y RETORNO sin «comprobar». Los SOBRA ARG leves y las funciones que solo se usan por dirección se omiten. Revisar cada uno contra el asm antes de cambiarlo; regenerar tras arreglar.
+
+- `src/game/chr_act.c` — sound_queue_add (0x800CE4A8, C) — RETORNO
+  - **RETORNO: void pero 1/191 llamadores leen r3 tras la llamada (seq_opcode_group_16@800A740C)**
+- `src/game/chr_phys.c` — fn_80042B30 (0x80042B30, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r3 (0x80042B34 `sth r0, 0x3bc(r3)`)**
+- `src/game/chr_upd.c` — fn_80053584 (0x80053584, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r5 (0x800535C0 `cmpwi r5, 0x0`)**
+- `src/game/chr_util.c` — sound_queue_add (0x800CE4A8, C) — RETORNO
+  - **RETORNO: void pero 1/191 llamadores leen r3 tras la llamada (seq_opcode_group_16@800A740C)**
+- `src/game/eft_fam.c` — psRestartFamily (0x8019BD9C, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r4 (0x8019BDB0 `mr r3, r4`)**
+- `src/game/fade.c` — fn_80085B2C (0x80085B2C, UNIMPL) — RETORNO
+  - **RETORNO: void pero 12/22 llamadores leen r3 tras la llamada (fn_80085D44@800861B8, fn_80085D44@80086228, fn_801475D4@801476D0)**
+- `src/game/gfx2d.c` — fn_8007B80C (0x8007B80C, UNIMPL) — RETORNO
+  - **RETORNO: void pero 1/4 llamadores leen r3 tras la llamada (read_text_opcode@80081568)**
+- `src/game/gfx2d.c` — fn_80085B2C (0x80085B2C, UNIMPL) — RETORNO
+  - **RETORNO: void pero 12/22 llamadores leen r3 tras la llamada (fn_80085D44@800861B8, fn_80085D44@80086228, fn_801475D4@801476D0)**
+- `src/game/initialize.c` — GXLoadLightObjImm (0x80183E1C, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r6 (0x80183E44 `xor r6, r6, r6`)**
+- `src/game/initialize.c` — HSD_Panic (0x801D5E40, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r6 (0x801D5E70 `bl HSD_SaveContext`); r7 (0x801D5E70 `bl HSD_SaveContext`); r8 (0x801D5E70 `bl HSD_SaveContext`); r9 (0x801D5E70 `bl HSD_SaveContext`); r10 (0x801D5E70 `bl HSD_SaveContext`); f1 (0x801D5E70 `bl HSD_SaveContext`); f2 (0x801D5E70 `bl HSD_SaveContext`); f3 (0x801D5E70 `bl HSD_SaveContext`); f4 (0x801D5E70 `bl HSD_SaveContext`); f5 (0x801D5E70 `bl HSD_SaveContext`); f6 (0x801D5E70 `bl HSD_SaveContext`); f7 (0x801D5E70 `bl HSD_SaveContext`); f8 (0x801D5E70 `bl HSD_SaveContext`)**
+- `src/game/m_boot.c` — fn_800710B0 (0x800710B0, C) — RETORNO
+  - **RETORNO: void pero 62/64 llamadores leen r3 tras la llamada (fn_8000C794@8000C838 (a bl load_texture), fn_80086ABC@80086C3C, seq_opcode_group_36@80096450 (a bl load_texture))**
+- `src/game/m_boot.c` — fn_8007B80C (0x8007B80C, UNIMPL) — RETORNO
+  - **RETORNO: void pero 1/4 llamadores leen r3 tras la llamada (read_text_opcode@80081568)**
+- `src/game/m_boot.c` — fn_80099350 (0x80099350, C) — RETORNO
+  - **RETORNO: void pero 1/2 llamadores leen r3 tras la llamada (seq_opcode_group_36@80096594)**
+- `src/game/m_boot.c` — sound_queue_add (0x800CE4A8, C) — RETORNO
+  - **RETORNO: void pero 1/191 llamadores leen r3 tras la llamada (seq_opcode_group_16@800A740C)**
+- `src/game/m_frame.c` — fn_8000EF78 (0x8000EF78, C) — FALTA ARG
+  - **FALTA ARG: el asm lee r3 (0x8000EF7C `addi r0, r3, 0x1`)**
+- `src/game/m_game2.c` — sound_queue_add (0x800CE4A8, C) — RETORNO
+  - **RETORNO: void pero 1/191 llamadores leen r3 tras la llamada (seq_opcode_group_16@800A740C)**
+- `src/game/m_game.c` — Debug_PadPollRawQueueCount (0x80011978, C) — RETORNO
+  - **RETORNO: void pero 1/12 llamadores leen r3 tras la llamada (fn_80011608@80011674)**
+- `src/game/m_game.c` — DeleteAllObj (0x80070348, C) — RETORNO
+  - **RETORNO: void pero 3/8 llamadores leen r3 tras la llamada (seq_opcode_group_13@800A8A88, seq_opcode_group_12@800A8FBC, SEQ_CmdOBJ__FP6_SEQ_TP6SREG_TPUi@800A9BD0)**
+- `src/game/mobj4.c` — HSD_TExpFreeList (0x801CF7BC, UNIMPL) — RETORNO
+  - **RETORNO: void pero 2/4 llamadores leen r3 tras la llamada (HSD_TExpCompile@801D22C0, HSD_TExpCompile@801D22D4)**
+- `src/game/model2.c` — fn_8006EA0C (0x8006EA0C, C) — RETORNO
+  - **RETORNO: void pero 1/11 llamadores leen r3 tras la llamada (seq_opcode_group_13@800A8A28)**
+- `src/game/m_sys.c` — Debug_PadPollRawQueueCount (0x80011978, C) — RETORNO
+  - **RETORNO: void pero 1/12 llamadores leen r3 tras la llamada (fn_80011608@80011674)**
+- `src/game/pobj2.c` — HSD_Panic (0x801D5E40, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r6 (0x801D5E70 `bl HSD_SaveContext`); r7 (0x801D5E70 `bl HSD_SaveContext`); r8 (0x801D5E70 `bl HSD_SaveContext`); r9 (0x801D5E70 `bl HSD_SaveContext`); r10 (0x801D5E70 `bl HSD_SaveContext`); f1 (0x801D5E70 `bl HSD_SaveContext`); f2 (0x801D5E70 `bl HSD_SaveContext`); f3 (0x801D5E70 `bl HSD_SaveContext`); f4 (0x801D5E70 `bl HSD_SaveContext`); f5 (0x801D5E70 `bl HSD_SaveContext`); f6 (0x801D5E70 `bl HSD_SaveContext`); f7 (0x801D5E70 `bl HSD_SaveContext`); f8 (0x801D5E70 `bl HSD_SaveContext`)**
+- `src/game/seq2.c` — fn_80085B2C (0x80085B2C, UNIMPL) — RETORNO
+  - **RETORNO: void pero 12/22 llamadores leen r3 tras la llamada (fn_80085D44@800861B8, fn_80085D44@80086228, fn_801475D4@801476D0)**
+- `src/game/seq8.c` — fn_800D5C3C (0x800D5C3C, C) — FALTA ARG
+  - **FALTA ARG: el asm lee r3 (0x800D5C40 `slwi r0, r3, 2`)**
+- `src/game/seq8.c` — fn_800D5C54 (0x800D5C54, C) — FALTA ARG
+  - **FALTA ARG: el asm lee r3 (0x800D5C54 `mulli r4, r3, 0x18`)**
+- `src/game/seq8.c` — fn_800E2354 (0x800E2354, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r3 (0x800E235C `mulli r4, r3, 0x7c`)**
+- `src/game/seq_cmdtcg2.c` — fn_800704A4 (0x800704A4, C) — RETORNO
+  - **RETORNO: void pero 1/4 llamadores leen r3 tras la llamada (seq_opcode_group_13@800A8A50)**
+- `src/game/slib_msg.c` — fn_80080740 (0x80080740, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r4 (0x80080748 `cmplwi r4, 0x2`)**
+- `src/game/slib_msg.c` — fn_801D8E20 (0x801D8E20, C) — RETORNO
+  - **RETORNO: void pero 9/9 llamadores leen r3 tras la llamada (fn_8000EF48@8000EF64 (a bl fn_80080740), fn_8001D71C@8001D730, fn_8003FA7C@8003FACC)**
+- `src/game/txtscr.c` — fn_8007FE1C (0x8007FE1C, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r5 (0x8007FE1C `stw r5, 0x0(r3)`)**
+- `src/game/video.c` — HSD_Panic (0x801D5E40, UNIMPL) — FALTA ARG
+  - **FALTA ARG: el asm lee r6 (0x801D5E70 `bl HSD_SaveContext`); r7 (0x801D5E70 `bl HSD_SaveContext`); r8 (0x801D5E70 `bl HSD_SaveContext`); r9 (0x801D5E70 `bl HSD_SaveContext`); r10 (0x801D5E70 `bl HSD_SaveContext`); f1 (0x801D5E70 `bl HSD_SaveContext`); f2 (0x801D5E70 `bl HSD_SaveContext`); f3 (0x801D5E70 `bl HSD_SaveContext`); f4 (0x801D5E70 `bl HSD_SaveContext`); f5 (0x801D5E70 `bl HSD_SaveContext`); f6 (0x801D5E70 `bl HSD_SaveContext`); f7 (0x801D5E70 `bl HSD_SaveContext`); f8 (0x801D5E70 `bl HSD_SaveContext`)**

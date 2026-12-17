@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- RKO (15/10/26 17:09) — T5.65: subpágina 3 del scripting del Manual del port: el script de un personaje explicado para programadores -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El script de un luchador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Maquetación: la misma del manual (columna de lectura con índice fijo a la izquierda); los diagramas de palabras y el
+   código anotado son los únicos bloques que pueden desplazarse en horizontal. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #1b2130;
+  --muted: #576173;
+  --line: #dce0e8;
+  --accent: #c7470c;
+  --accent-soft: #fbe9df;
+  --ok: #2f7d3b;
+  --ok-soft: #e3f2e5;
+  --todo: #6b7483;
+  --todo-soft: #eceef2;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d6;
+  --code-bg: #eceef3;
+  --b-grp: #c7470c;
+  --b-sub: #2f6fb3;
+  --b-op1: #2f7d3b;
+  --b-op2: #8a5a00;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+    --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+    --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+    --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+  --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+  --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+  --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+.page { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+@media (min-width: 980px) { .page { grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; } }
+main { min-width: 0; max-width: 780px; }
+nav.toc { min-width: 0; }
+@media (min-width: 980px) { nav.toc .inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); max-height: calc(100vh - 48px); overflow-y: auto; } }
+nav.toc details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; }
+@media (min-width: 980px) { nav.toc details { border: 0; background: transparent; padding: 0; } nav.toc summary { display: none; } }
+nav.toc summary { cursor: pointer; font-weight: 600; }
+nav.toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+nav.toc li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+nav.toc li a:hover, nav.toc li a:focus-visible { color: var(--ink); background: var(--todo-soft); }
+nav.toc .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; font-size: 1.05rem; margin: 0 0 6px 8px; display: none; }
+@media (min-width: 980px) { nav.toc .brand { display: block; } }
+nav.toc .back { display: inline-block; margin: 0 0 10px 8px; font-size: 0.88rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.hero { padding-block: 8px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; scroll-margin-top: 16px; }
+h3 { font-size: 1.12rem; font-weight: 600; margin: 1.8rem 0 0.5rem; text-wrap: balance; scroll-margin-top: 16px; }
+p { margin: 0.6rem 0; }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 64ch; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.25rem 0; }
+code, kbd { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 1rem 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.cmt { color: var(--muted); }
+.kw { color: var(--accent); font-weight: 500; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--todo-soft); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.analogy { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 1rem 0; padding: 0; list-style: none; }
+.analogy li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.analogy b { display: block; font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; color: var(--accent); }
+/* diagrama de una palabra de bytecode: 4 bytes big-endian */
+.word { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; margin: 1rem 0 0.4rem; min-width: 300px; }
+.wordwrap { overflow-x: auto; }
+.byte { border: 2px solid currentColor; border-radius: 6px; padding: 8px 6px; text-align: center; background: var(--surface); }
+.byte .hex { display: block; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 500; }
+.byte .lab { display: block; font-size: 0.78rem; color: var(--muted); }
+.byte.g { color: var(--b-grp); } .byte.s { color: var(--b-sub); } .byte.a { color: var(--b-op1); } .byte.b { color: var(--b-op2); }
+.bits { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; min-width: 300px; }
+.bits span { text-align: center; }
+.frame { counter-reset: paso; list-style: none; padding: 0; display: grid; gap: 8px; margin: 1rem 0; }
+.frame li { counter-increment: paso; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; margin: 0; align-items: start; }
+.frame li::before { content: counter(paso); font-family: var(--font-display); font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; text-align: center; line-height: 2rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="toc" aria-label="Índice">
+  <div class="inner">
+    <p class="brand">Scripting · 3</p>
+    <a class="back" href="../manual.html">← Manual del port</a>
+    <details open>
+      <summary>Índice</summary>
+      <ol>
+        <li><a href="#idea">La idea</a></li>
+        <li><a href="#ficheros">Los scripts de un luchador</a></li>
+        <li><a href="#global">La zona global es el luchador</a></li>
+        <li><a href="#tabla">La tabla de acciones</a></li>
+        <li><a href="#elegir">Cómo se elige una acción</a></li>
+        <li><a href="#accion">Qué hace una acción</a></li>
+        <li><a href="#golpe">Cuando el golpe conecta</a></li>
+        <li><a href="#leer">Leer el de un personaje</a></li>
+        <li><a href="#falta">Lo que aún no sabemos</a></li>
+      </ol>
+    </details>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Manual del port SCON4 · Scripting 3 de 3</div>
+  <h1>El script de un personaje</h1>
+  <p class="lede">Cada luchador es un programa de la <a href="scripting-vm.html">VM SEQ</a>: un script con su tabla de acciones, cuyas
+  variables globales son el propio estado del personaje. Los golpes, sus frames y sus cajas de impacto están escritos ahí, no en el
+  ejecutable. Esta página explica cómo está organizado y cómo leerlo.</p>
+</header>
+
+<h2 id="idea">La idea</h2>
+<p>En un juego de lucha escrito a mano en C, cada golpe sería una función con su tabla de frames. En GNT4 el ejecutable solo pone
+las piezas comunes: elegir la acción siguiente, reproducir movimientos, comprobar cajas de golpe y aplicar daño. Lo específico de
+cada personaje (qué acciones tiene, cuántos frames dura cada una, cuándo sale la caja de golpe y cuánto quita) está en su script.
+Por eso un mod como SCON4 puede cambiar a fondo cómo se juega un personaje sin tocar el DOL.</p>
+
+<h2 id="ficheros">Los scripts de un luchador</h2>
+<p>Los scripts de todos los personajes van en <code>fpack/seq0000.fpk</code> (231 ficheros). Cada luchador tiene tres, con su
+nombre corto (<code>nar</code> es Naruto):</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Fichero</th><th class="num">Tamaño</th><th class="num">Hilos</th><th class="num">Globales</th><th>Papel</th></tr></thead>
+  <tbody>
+    <tr><td><code>chr/nar/0000.seq</code></td><td class="num">0x31CE0 B</td><td class="num">18</td><td class="num">2632</td><td>El script principal: la tabla de acciones y el código de cada una</td></tr>
+    <tr><td><code>chr/nar/0010.seq</code></td><td class="num">0x12F20 B</td><td class="num">8</td><td class="num">40</td><td>Sin documentar aún</td></tr>
+    <tr><td><code>chr/nar/1000.seq</code></td><td class="num">0x6430 B</td><td class="num">2</td><td class="num">46</td><td>Sin documentar aún</td></tr>
+  </tbody>
+</table></div>
+<p>Hay además un <code>chr/cmn/1000.seq</code> común a todos. El modelo, las texturas y los movimientos van en otros paquetes:
+<code>fpack/chr/nar0000.fpk</code> lleva el modelo (<code>.dat</code>) y <code>fpack/chr/nar1000.fpk</code> los movimientos
+(<code>0000.mot</code>, 388 KB) y los modelos de sus efectos.</p>
+
+<h2 id="global">La zona global es el luchador</h2>
+<p>Cuando <code>chr_init</code> carga el script del personaje, la zona global del script (las 2632 palabras de la cabecera) empieza
+con la estructura del luchador en memoria: en el port, <code>ChrP</code>, de 0xA08 bytes (<code>include/game/chr.h</code>); el resto
+son variables propias del script. Las «variables globales» del script son, literalmente, sus puntos de vida, su acción en curso o sus
+contadores, y el C del juego lee y escribe esos mismos campos.</p>
+<p>Campos con papel conocido:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Desplaz.</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td class="num">+0x1C</td><td>Personaje (índice en la tabla de 42 nombres).</td></tr>
+    <tr><td class="num">+0x30</td><td>Puntos de vida.</td></tr>
+    <tr><td class="num">+0x34</td><td>Su entrada de jugador en <code>GameCfg</code>.</td></tr>
+    <tr><td class="num">+0x38</td><td>La tarea que ejecuta su script.</td></tr>
+    <tr><td class="num">+0x23C / +0x240 / +0x248</td><td>Acción pedida, acción en curso y acción por defecto.</td></tr>
+    <tr><td class="num">+0x2EC</td><td>Contador de frames en reposo.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="tabla">La tabla de acciones</h2>
+<p>El script principal no empieza con código útil sino con un salto por encima de sus datos. Así son sus primeras palabras, según
+<code>tools/seq_dump.py</code>:</p>
+<pre><code>+0x10  01320000   <span class="kw">SEQ2.b</span> +0x315B4        <span class="cmt">; salta por encima de la tabla</span>
++0x14  000315B4
++0x18  6368725F   "chr_"                <span class="cmt">; marca «chr_tbl» en ASCII</span>
++0x1C  74626C0A   "tbl\n"
++0x20…+0x2C  0                          <span class="cmt">; relleno</span>
++0x30  0000A248                         <span class="cmt">; acción 0 → código en +0xA248</span>
++0x34  0001A93C                         <span class="cmt">; acción 1 → +0x1A93C</span>
++0x38  0001AB54                         <span class="cmt">; acción 2 → +0x1AB54</span>
+…</code></pre>
+<p>Desde +0x30 hay una tabla de desplazamientos: la entrada <em>n</em> dice dónde empieza el código de la acción <em>n</em> dentro
+del propio script. Pedir una acción es, en el fondo, mover el pc de un hilo del personaje a esa dirección.</p>
+
+<h2 id="elegir">Cómo se elige una acción</h2>
+<p>Cada frame, el C del juego decide la acción siguiente en dos piezas:</p>
+<ol class="frame">
+  <li><div><strong><code>get_chr_action</code></strong> (<code>code_800180e8.c</code>) recorre una serie de pasos. Cada paso devuelve
+  una acción (≥ 0), −1 («ninguna», y se devuelve tal cual) o −2 («sigue con el paso siguiente»). En reposo el personaje pide la acción
+  1; si pasan 30 frames sin nada (el contador de +0x2EC), pide la de la tabla de entrada.</div></li>
+  <li><div><strong><code>check_new_action</code></strong> (<code>chr_act.c</code>) compara la acción pedida (+0x23C) con la que está en
+  curso (+0x240). Si son distintas, limpia los flags de la acción anterior y la nueva empieza: el hilo salta a su entrada de
+  <code>chr_tbl</code>.</div></li>
+</ol>
+<div class="note">Un ejemplo de por qué importa: en T5.53 el port se colgaba en el frame 80 del primer combate. Los pasos de
+<code>get_chr_action</code> estaban en stub y devolvían 0, así que el personaje pedía la acción 0. En el script de Itachi
+(<code>chr/ita/0000.seq</code>, +0xA118) la acción 0 es un bucle que nunca cede, porque el juego real nunca la pide. Portar los pasos
+lo arregló.</div>
+
+<h2 id="accion">Qué hace una acción</h2>
+<p>El código de una acción es una secuencia de instrucciones de la VM SEQ que se va ejecutando frame a frame. Las piezas que más
+aparecen:</p>
+<ul>
+  <li><strong>Reproducir un movimiento</strong> del <code>.mot</code> del personaje: grupo 0x24, subopcode 0x15 (el reproductor de
+  animación). El movimiento lo interpreta <code>model2.c</code> (<code>animation_parse</code>, <code>handle_mot_flags</code>), con
+  claves en medios floats.</li>
+  <li><strong>Esperar frames.</strong> La duración de cada fase de un golpe (arranque, activo, recuperación) son, literalmente, las
+  instrucciones de dormir del script entre una cosa y otra.</li>
+  <li><strong>Activar cajas de golpe</strong> con su temporizador, ángulo, potencia, daño y guardia (<code>chr_act.c</code>), y
+  cambiar los flags del personaje (grupo 0x24, subopcode 0x1A).</li>
+  <li><strong>Crear efectos y proyectiles</strong> (grupos 0x2A, 0x46-0x4D), que siguen su vida por su cuenta: ver la
+  <a href="scripting-efectos.html">subpágina 2</a>.</li>
+</ul>
+<p>Si lees una acción con esto en mente, el frame data de un golpe sale directamente del script: cuántos frames pasan desde el
+inicio hasta que se activa la caja, cuántos dura y cuántos faltan para volver al reposo.</p>
+
+<h2 id="golpe">Cuando el golpe conecta</h2>
+<ul>
+  <li><code>damage_stuff</code> (<code>battle.c</code>) aplica el daño con los parámetros de la caja. Aquí están varios ganchos de
+  SCON4 que cambian el cálculo.</li>
+  <li>El retroceso y la caída (<code>rev2_knockback_modify</code>, <code>set_knockback_function_curve</code>) siguen curvas de
+  función que el script puede fijar.</li>
+</ul>
+<p>SCON4 cambia sobre todo estos scripts. Sus pocos parches en el DOL tocan primitivas concretas: por ejemplo, el grupo 0x24 para no
+romper agarres mientras dura una defensa (DEF o SDEF).</p>
+
+<h2 id="leer">Leer el de un personaje</h2>
+<ol class="frame">
+  <li><div><strong>Volcarlo:</strong> <code>python3 tools/seq_dump.py orig/G4NJDA/G4NJDA.iso fpack/seq0000.fpk chr/nar/0000.seq</code>
+  (la salida a la terminal o a <code>build/</code>, nunca al repo).</div></li>
+  <li><div><strong>Encontrar una acción:</strong> la palabra en +0x30 + 4·<em>n</em> es el desplazamiento de su código. Vuelca a
+  partir de ahí con los dos argumentos opcionales de desde y hasta.</div></li>
+  <li><div><strong>Verla correr:</strong> <code>SCON4_SEQ_TRACE=1</code> traza cada instrucción con su hilo y su desplazamiento en el
+  script; filtra por el desplazamiento de la acción. Con el mapa de grupos de la <a href="scripting-vm.html#grupos">subpágina 1</a>
+  sabes qué hace cada una.</div></li>
+  <li><div><strong>Comparar con SCON4:</strong> el mismo fichero de la ISO de SCON4 muestra qué ha cambiado el mod en ese
+  personaje.</div></li>
+</ol>
+
+<h2 id="falta">Lo que aún no sabemos</h2>
+<ul>
+  <li>El nombre de la mayoría de los campos de <code>ChrP</code>: hoy casi todos son <code>unkXX</code>.</li>
+  <li>Qué número corresponde a cada movimiento (reposo, andar, cada golpe) y cómo se traduce la entrada del mando en la «tabla de
+  entrada». Para eso hace falta inyectar mando en el port, que es uno de los objetivos siguientes.</li>
+  <li>El papel exacto de <code>0010.seq</code> y <code>1000.seq</code>.</li>
+</ul>
+<p>Esta página se irá completando con lo que salga en cada tramo.</p>
+
+<footer>
+  <p>Subpágina 3 del scripting, escrita en T5.65 (15/10/26). Anteriores: <a href="scripting-vm.html">1 · La VM SEQ</a> y
+  <a href="scripting-efectos.html">2 · La VM de efectos</a>. <a href="../manual.html">Volver al manual</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

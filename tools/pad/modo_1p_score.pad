@@ -1,0 +1,43 @@
+# RKO (29/10/26 09:42) — T5.76 (B): G4NJDA: シングルプレイ/Single Player (1 abajo) → スコアアタック (1.ª tarjeta) → P1 → rivales de la CPU en serie. Antes, ゲームオプション: むずかしさ 1, ラウンド数 1, 試合時間 30, 攻撃力 3 (una pulsación por fila: los valores dan la vuelta)
+# RKO (29/10/26 09:57) — T5.76 (B): medido (v7) en 36 000 frames (historia 50 000) con build/t576/b/esc.sh: real: llega; 9 rivales (18 33 30 26 19 34 23 10 28; fn_80072D00) y al perder con 28 (fn_8002D8A0/DDD8 en stub) el KO se queda en el suelo y repite el combate; híbrido: fin de partida y menú
+@200 START 5            # título → menú principal
+@300 SY+ 4              # ゲーム設定 (arriba 1)
+@400 A 4
+@600 A 4                # ゲームオプション
+@800 SX- 4              # むずかしさ: 2 → 1 (una sola vez: da la vuelta)
+@880 SY- 4              # ラウンド数: 2 → 1
+@920 SX- 4
+@1000 SY- 4             # 試合時間: 60 → 30
+@1040 SX- 4
+@1120 SY- 4             # 試合時間(3vs3): sin cambiar
+@1200 SY- 4             # 攻撃力: 2 → 3
+@1240 SX+ 4
+@1320 SY- 4             # 振動: sin tocar (cambiarlo da SEQ-UNIMPL 61/3C, aviso de C)
+@1400 SY- 4             # 戻る
+@1480 A 4
+@1700 B 4               # menú principal, cursor en ゲーム設定
+@1900 -
+repeat 2
++40 SY- 4
+end
++40 A 4                 # entrar en el modo
++60 A 4                 # submodo → selección (escena 5)
++200 -
++100 A 4                # P1 confirma (lo que tenga el cursor)
++200 A 4
++150 A 4
++150 A 4
+repeat 52
+repeat 8
++6 SX+ 12              # acercarse
++2 X 4                  # técnica (X, B)
++2 B 4
++4 A 3                  # A A
++3 A 3
++4 R 20                 # guardia
++10 -
+end
++10 START 4             # ネームエントリー → 終了
++40 A 4
+end
+tail 600

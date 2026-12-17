@@ -1,0 +1,15 @@
+diff --git i/src/runtime/dolphin_runtime.cpp w/src/runtime/dolphin_runtime.cpp
+index f9b5405..f89fb6b 100644
+--- i/src/runtime/dolphin_runtime.cpp
++++ w/src/runtime/dolphin_runtime.cpp
+@@ -668,7 +668,9 @@ RuntimeCreateResult Runtime::Create(RuntimeConfig config) {
+   Config::SetBase(Config::GFX_SHADER_CACHE, true);
+   Config::SetBase(Config::GFX_SHADER_COMPILATION_MODE,
+                   ShaderCompilationMode::AsynchronousUberShaders);
+-  Config::SetBase(Config::GFX_WAIT_FOR_SHADERS_BEFORE_STARTING, true);
++  // RKO (25/09/26 21:05) — scon4: en headless no hay contexto ImGui y la barra de progreso de
++  // WaitForAsyncCompiler aborta (ImGui::GetIO sin contexto). Solo esperar a shaders con ventana.
++  Config::SetBase(Config::GFX_WAIT_FOR_SHADERS_BEFORE_STARTING, !impl->config.headless);
+   const std::vector<std::string> audio_backends =
+       AudioCommon::GetSoundBackends();
+   if (impl->config.headless) {

@@ -1,0 +1,62 @@
+# RKO (16/11/26 17:30) — T8.6 (C): G4NJDA con SCON4_TARJETA=ref: un combate con オートセーブ. ゲーム設定 → ゲームオプション como snd_vscom_fin.pad
+# (むずかしさ 1, ラウンド数 1, 試合時間 30, 攻撃力 3) → メモリーカード: オートセーブ (por defecto なし) a あり y セーブ (crea la partida; sin ella
+# lbl_80224B58+0x20 queda a 0 y no hay autoguardado) → 戻る, B → １人でプレイ → VS COM, 25 contra la CPU (8), sin tocar nada en el combate
+# (gana la CPU) → de vuelta en la selección, B: al salir de GAME_Battle (m_game.c) llama a fn_8009B7DC(0x10) = el autoguardado (estados
+# 0 1 2 4 5 7 18 10 23: sobrescribe sin preguntar). Anclado al estado de la máquina de la tarjeta y al menú. Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++96 SY+ 4               # ゲーム設定 (arriba 1)
++96 A 4
++196 A 4                # ゲームオプション
++196 SX- 4              # むずかしさ: 2 → 1
++76 SY- 4               # ラウンド数: 2 → 1
++36 SX- 4
++76 SY- 4               # 試合時間: 60 → 30
++36 SX- 4
++76 SY- 4               # 試合時間(3vs3)
++76 SY- 4               # 攻撃力: 2 → 3
++36 SX+ 4
++76 SY- 4               # 振動
++76 SY- 4               # 戻る
++76 A 4                 # vuelve a las cartas
++200 SX+ 4              # メモリーカード (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # オートセーブ (abajo 2): なし → あり
++36 SY- 4
++56 SX+ 4
++56 SY+ 4               # セーブ (arriba 2) → はい → 作成: はい
++36 SY+ 4
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,17 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # 戻る (abajo 3)
++36 SY- 4
++36 SY- 4
++56 A 4
++200 B 4                # menú principal (cursor en ゲーム設定)
++200 SY- 4              # １人でプレイ (abajo 2)
++36 SY- 4
++36 A 4
++56 SX- 4               # VS COM
++56 A 4
++196 -
+repeat 6
++26 SY- 4               # P1: 8 → 25
+end
++96 A 4
++196 -
++96 A 4                 # rival 8
++246 -
++76 SY- 4               # escenario
++76 SY- 4
++76 A 4
++4100 B 4               # el combate acaba (gana la CPU) y vuelve la selección: B sale de GAME_Battle → autoguardado
+ancla mem=0x8020CD7C,18 tope=600
++400 -

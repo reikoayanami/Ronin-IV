@@ -1,0 +1,34 @@
+# RKO (19/11/26 17:24) — T8.15 (C): la batería AMPLIADA del oráculo de MusyX (bateria.sh --amplia; referencia build/musyx_ref_t815). Las 11 primeras filas son las
+# de escenarios.tsv tal cual (mismos frames: salen iguales a build/musyx_ref_t814); las 19 siguientes, de los 75 de T5.80 (build/t580/rev/lote_real.txt) con su
+# longitud ENTERA, elegidas para cubrir lo que las 11 no: más combates 1v1 y de 3 contra 3, supervivencia y 3mc largos, historia por capítulos,
+# misiones, el Sound Test de extras, opciones/cartas/tarjeta, el modo de 4 (cooperativo, 3mc y con 2 CPU), entrenamiento con salidas y con grabación.
+vscom	G4NJDA	t580	3000	arranque, título, menú, selección y un combate 1v1 contra la CPU (gruñidos, +0x840)
+sg4_vscom	SG4JDA	t580	3000	lo mismo en SCON4
+chr_vs_kak_nej	G4NJDA	t580	3000	combate 1v1 (Kakashi/Neji): gruñidos y efectos de golpes
+entreno	G4NJDA	t580	3000	entrenamiento
+sg4_entreno	SG4JDA	t580	3000	entrenamiento de SCON4
+sg4_4p	SG4JDA	t580	3000	combate de 4
+modo_4p_4p	G4NJDA	t580	6000	menús del modo de 4 y un combate de 4
+modo_historia	G4NJDA	t580	6000	la historia (escenas, grupos de story)
+sg4_modo_historia	SG4JDA	t580	6000	la historia de SCON4
+sg4_modo_entreno_charsel	SG4JDA	t580	5040	selección de personaje (carga y descarga de grupos)
+modo_reglas_opciones	G4NJDA	t580	5000	menús de opciones con efectos (sndOutputMode)
+fd_golpe	G4NJDA	t580	3000	combate 1v1 con golpes continuos (frame data: golpe)
+chr_vs_gar_jir	G4NJDA	t580	3000	combate 1v1 (Gaara/Jiroubou)
+modo_1p_superv	G4NJDA	t580	36000	supervivencia de 1 jugador, larga (muchos combates seguidos)
+modo_3mc_vscom	G4NJDA	t580	36000	3 contra 3 (3mc) contra la CPU, largo (relevos)
+modo_4p_3mc	G4NJDA	t580	18976	modo de 4 con 3 contra 3 (3mc), selección de varios y relevos
+modo_4p_coop	G4NJDA	t580	30264	modo de 4 en cooperativo, largo
+modo_entreno_salidas	G4NJDA	t580	7884	entrenamiento con entradas y salidas del menú (carga y descarga)
+modo_reglas_cartas	G4NJDA	t580	5304	menú de reglas: cartas
+modo_reglas_tarjeta	G4NJDA	t580	4756	menú de reglas: tarjeta de memoria (sin SCON4_TARJETA)
+fd_aire_sg4	SG4JDA	t580	3000	combate 1v1 en el aire (SCON4)
+sg4_3mc	SG4JDA	t580	3000	3 contra 3 de SCON4
+sg4_modo_extra_sonido	SG4JDA	t580	3500	extras: Sound Test (la lista de pistas; suena una a mano)
+sg4_modo_misiones	SG4JDA	t580	21000	misiones de SCON4, largo
+sg4_modo_misiones_pausa	SG4JDA	t580	3600	misiones con pausa (sonido en pausa)
+sg4_modo_reglas_opciones	SG4JDA	t580	12504	opciones de SCON4 (modo de sonido, volúmenes)
+sg4_modo_historia_capitulo	SG4JDA	t580	14000	historia de SCON4 por capítulos
+sg4_modo_4p_2cpu	SG4JDA	t580	19632	modo de 4 de SCON4 con 2 CPU
+sg4_modo_entreno_grabar	SG4JDA	t580	6070	entrenamiento de SCON4 grabando y reproduciendo
+sg4_modo_3mc_superv	SG4JDA	t580	36000	3mc supervivencia de SCON4, largo

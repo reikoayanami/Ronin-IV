@@ -1,0 +1,34 @@
+# RKO (29/10/26 13:18) — T5.77 (P5): Single Player (arriba 1) → Kumite (carta nueva, derecha 1; modo 22, «Fight a gauntlet of rogue ninja»): P1 = 8 contra Oboro (20) → combate con entrada variada. Ritmo del port; medido con la build de P4 (los C2 en C) y en el híbrido, 12000 frames (build/t577/p5/modos_nuevos.tsv).
+# Menú principal real de SCON4 (anillo de 9, cursor inicial en Battle Mode; SY- = abajo): 0 Three Man Cell, 1 Single Player,
+# 2 Battle Mode, 3 Story Mode, 4 Practice, 5 Watch Mode, 6 Extra, 7 Options, 8 Missions (mapa con capturas de T5.77, P5).
+@200 START 5            # título → menú principal
+@300 SY+ 4              # Single Player: 1 arriba desde Battle Mode
+@500 A 4
+@600 SX+ 4              # Kumite: derecha 1
+@700 A 4
++100 A 4                # P1 confirma (8)
++150 A 4
++150 A 4
+@1300 -
+repeat 30
++10 SX+ 30              # se acerca
++4 A 4
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SX+,B 4
++8 SY-,B 4
++10 Y 4                 # salto y golpe en el aire
++6 A 4
++10 SX-,R 24            # guardia
++10 X 40                # chakra y técnica
++4 B 4
++4 B 4
++10 Z 4                 # sustitución
++10 SY+ 20
++6 SY- 20
++10 A,B 4
++20 X,A 4
+end
+tail 300

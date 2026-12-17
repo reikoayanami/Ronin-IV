@@ -1,0 +1,25 @@
+# RKO (06/11/26 07:56) — T7.16 (C): SESIÓN del usuario para la pausa del entrenamiento (G4NJDA; tools/verify/grabacion.py): el camino de
+# ssim_g4_entreno.pad (Ino contra el muñeco, 三竦み) hasta el entrenamiento y el ancla de los luchadores libres (mem=0x80243A20,1, el
+# primer combate desde el arranque); desde ahí manda el mando del usuario. Se juega con --mando --grabar.
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal
++120 -                           # margen: el menú se carga
+repeat 4
++40 SY- 4                        # 4 abajo: しゅぎょう (練習)
+end
++60 -                            # ESTADO 3 al principio de esta espera (ancla 0 + 765)
++0 A 4                           # submenú
++80 SX- 4                        # izquierda 1: 1人でしゅぎょう (技や連弾, modo 6)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 10
++30 SY- 4                        # P1: 10 abajo en el anillo → 9 (Ino)
+end
++400 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato: antes, la A se perdía)
++700 A 4                         # rival: el muñeco (8); en Dolphin su cursor sale ≈ 420 tras confirmar a P1
++700 SY- 4                       # escenario: la lista gira (también en G4NJDA) hasta tocar el stick; se para en 三竦み
++100 A 4                         # (en Dolphin la lista sale ≈ 120 frames después de confirmar al rival)
+ancla escena=6 tope=2000         # 2: entrenamiento
+ancla mem=0x80243A20,1 tope=3000 # 3: luchadores libres
++1 -                             # fin de la tabla: desde aquí, el mando en vivo

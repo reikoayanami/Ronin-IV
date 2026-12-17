@@ -1,0 +1,39 @@
+# RKO (06/11/26 21:31) — T7.18 (C): ssim_g4_entreno.pad con el ancla «luchadores libres» (mem=0x80243A20,1) que probó B en T7.16
+# (build/t716/b/pad/entreno_libres.pad): las acciones del entreno caen en la misma fase de la escena en el port y en Dolphin. Estados de
+# imagen 3 (ancla 0 + 765), 7 (el B de Ino conectando) y 8 (la pausa abierta), estos dos desde el ancla 3: tools/verify/estados.tsv.
+# RKO (05/11/26 21:54) — T7.15 (C): estados 3, 7 y 8 de docs/f7/verificacion.md §2.6, G4NJDA. Camino de fd_golpe.pad (título → しゅぎょう/練習 →
+# 1人でしゅぎょう (技や連弾, modo 6) → P1 = 9 (Ino) contra el muñeco (8) → entrenamiento) con márgenes para las cargas de Dolphin (el port
+# no cuenta frames al cargar; Dolphin sí) y anclas en cada cambio de escena:
+#   estado 3: menú principal con el cursor en しゅぎょう (練習), quieto      = ancla 0 + 765  (60 tras el último paso del stick)
+#   estado 7: golpe conectando (el B de Ino contra el muñeco en la esquina) = ancla 2 + golpe (ver estados.md: frame exacto)
+#   estado 8: pausa del entrenamiento abierta (START 4 frames), congelada   = ancla 2 + 1476 (30 tras soltar START)
+# Ritmo: el título acepta START en el port desde ≈ +30 de la escena 3 y en Dolphin hacia +270 (carga): START en +400 (la demo
+# empieza en +707 en el port y en +865 en Dolphin). Tras cada pantalla nueva, esperas largas: lo que sobra en el port no cambia nada.
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal
++120 -                           # margen: el menú se carga
+repeat 4
++40 SY- 4                        # 4 abajo: しゅぎょう (練習)
+end
++60 -                            # ESTADO 3 al principio de esta espera (ancla 0 + 765)
++0 A 4                           # submenú
++80 SX- 4                        # izquierda 1: 1人でしゅぎょう (技や連弾, modo 6)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 10
++30 SY- 4                        # P1: 10 abajo en el anillo → 9 (Ino)
+end
++400 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato: antes, la A se perdía)
++700 A 4                         # rival: el muñeco (8); en Dolphin su cursor sale ≈ 420 tras confirmar a P1
++700 SY- 4                       # escenario: la lista gira (también en G4NJDA) hasta tocar el stick; se para en 三竦み
++100 A 4                         # (en Dolphin la lista sale ≈ 120 frames después de confirmar al rival)
+ancla escena=6 tope=2000         # 2: entrenamiento
+ancla mem=0x80243A20,1 tope=3000 # 3: luchadores libres (T7.16, B: la misma fase en los dos lados)
++706 -                           # = escena 6 + 900 del guion original en el port (libres en +194)
++60 SX+ 200                      # adelante hasta pegarse al muñeco en la esquina
++30 B 4                          # B: ESTADO 7 = el golpe conectando (frame exacto en estados.md)
++240 -                           # la acción y la reacción del muñeco terminan
++0 START 4                       # pausa del entrenamiento
++30 -                            # ESTADO 8 al principio de esta espera (ancla 2 + 1476)
++300 -

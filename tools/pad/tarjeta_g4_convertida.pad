@@ -1,0 +1,24 @@
+# RKO (17/11/26 14:51) — T8.7 (B): G4NJDA con una partida de SCON4 pasada por `scon4-core tarjeta convertir` (gci:CARPETA). La partida de SCON4 trae
+# todo desbloqueado (sus banderas de partida+0x70… a 0xFF; es lo único de los datos que difiere de la de G4NJDA en estos escenarios), así que
+# el menú principal de G4NJDA tiene más filas y ゲーム設定 queda a 2 hacia arriba (medido: con 1, el ancla del menú no llega; con 3 y 4 se
+# entra en otros modos; con 2, menu=7,29 en vez de 5,29). Por lo demás, como tarjeta_g4_cargar.pad: el arranque lee la partida (9); ゲーム設定 → メモリーカード → ロード → はい (7 → 9 → 24).
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++40 SY+ 4               # ゲーム設定: arriba 2 (todo desbloqueado)
++16 SY+ 4
++56 A 4
++576 SX+ 4              # メモリーカード (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # ロード (abajo 1) → はい
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # 戻る (abajo 2)
++36 SY- 4
++56 A 4
++200 B 4                # menú principal
++400 -

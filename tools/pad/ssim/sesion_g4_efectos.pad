@@ -1,0 +1,25 @@
+# RKO (06/11/26 11:48) — T7.17 (C): SESIÓN del usuario en G4NJDA (tools/verify/grabacion.py): el camino de combate_g4_efectos.pad (三竦み, P1 = Rock Lee,
+# P2 = Naruto) hasta el ancla 3 (personajes cargados) y desde ahí el mando del usuario. --mando --grabar con DOS mandos.
+ports 2
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal (fundido)
++120 -                           # margen: el menú se carga
+repeat 2
++40 SY- 4                        # 2 abajo: 1人から4人
+end
++60 A 4
++80 SX- 4                        # izquierda 1: 2人で対戦 (modo 5)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 5
++30 SY- 4                        # P1: 8 → 1 → 7 → 3 → 11 → 4 (Rock Lee)
+end
++400 -                           # P2 se queda en Naruto (8)
++340 A 4                         # P1 confirma
++700 P2:A 4                      # P2 confirma
++700 SY- 4                       # escenario: un paso (la lista acaba en 三竦み)
++100 A,P2:A 4                    # escenario elegido
+ancla escena=6 tope=2000         # 2: combate (carga, presentación)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados
++1 -                             # fin de la tabla: desde aquí, el mando en vivo

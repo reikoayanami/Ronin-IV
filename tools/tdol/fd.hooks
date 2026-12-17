@@ -1,0 +1,29 @@
+# RKO (12/11/26 21:31) — T7.22 (A): lectura de los luchadores en el T-DOL para el L2 de combate (formato FD1, v1). Uso:
+#   tools/oracle/tdol_anclado.sh --seed 0x00C0FFEE --hooks tools/tdol/fd.hooks G4NJDA TABLA.bin SALIDA --video OGL …
+#   python3 -I tools/tdol/fd_tdol.py --version G4NJDA SALIDA/run/osreport.log -o SALIDA/fd.tsv
+# El gancho va al ENTRAR en HSD_PadRenewMasterStatus, encadenado DETRÁS del @pad_replay anclado (hookpatch.py pone siempre
+# primero el @pad_replay de la función): el mismo punto que el gancho del port (port/src/os/pad.c, padr_hook → framedata.c),
+# una vez por frame lógico (lo llama solo handle_controller_inputs), con la fila del mando ya inyectada. El estado es el que dejó
+# la lógica del frame N−1 (N = GameState+0x34 ya sumado): la fila lleva N−1, como el TSV del port.
+# Solo en escena 6/7 y por cada hueco i de GameCfg.chr[0..11] (0x802283F8) cuyo ChrP pase vd_ok(c, 0xA08), como visor_leer.
+# Todo puntero se comprueba contra MEM1 (0x80000000 ≤ a y a + n ≤ 0x81800000) antes de seguirlo, como vd_ok del port.
+#
+# FORMATO v1 (OSReport → UART de EXI → log de Dolphin; todos los números en hexadecimal sin ceros a la izquierda, %x):
+#   FD1L frame escena hueco <45 palabras>       una línea por luchador; las 45 en el orden de FD1L_CAMPOS (hookpatch.py):
+#        pj cpu vmax dano_acum ult_dano guardia gmax chakra pedida curso defecto mov fa vel anim x y z suelo ang w3bc w3c0
+#        f0 f128 f12c f130 f138 f140 f148 f87c g_espera g_dur g_fin w15c g_num g_dano g_aturd g_guardia g_ang g_dir w950
+#        golpe_recib hitstun blockstun suelo_espera
+#        (desplazamientos del ChrP en FD1L_CAMPOS; anim = la palabra (+0x114)+0xC, 0 si el MotPlayer no vale; golpe_recib =
+#        +0x8D0 + 4·((w950 − 1) & 0x1F); los floats (anim, x, y, z, suelo) van como sus bits IEEE; el conversor deriva vida =
+#        vmax − dano_acum, ent = w3bc & 0xFFFF, ent_nueva = w3c0 >> 16, libre, g_activo = (w15c ≠ −1), g_nuevo, n_recib,
+#        guard12c, guard87c y el nombre (tabla 0x80208800 del main.dol de la versión), y escribe anim = f32(anim·60))
+#   FD1C hueco i flags hueso radio p0x p0y p0z p1x p1y p1z      (=cajas) caja de golpe ocupada i del nodo c+0x168 (p0/p1 por
+#        la matriz +0x4 con fmuls/fadds en el orden del port si vd_ok(m, 0x30); si no, tal cual)
+#   FD1E hueco i flags hueso radio capsula c0x c0y c0z c1x c1y c1z   (=esferas) esfera activa i del nodo c+0x16C (c1 = 0 si
+#        no es cápsula)
+#   FD1N hueco cajas_nodo n_cajas esferas_nodo n_activas n_desactivadas     (con =cajas o =esferas) cierre del luchador;
+#        nodo = ffffffff (−1) si esa parte no se extrae, 0 si el nodo no vale, 1 si vale
+# Coste (medido en T7.22, ver el informe de A): una línea de ~400 caracteres por luchador y frame; con =esferas, una más por
+# esfera activa (~11 por luchador en los personajes medidos). Las referencias que se comparen entre sí tienen que salir del
+# MISMO juego de ganchos (T4.7).
+HSD_PadRenewMasterStatus@fd

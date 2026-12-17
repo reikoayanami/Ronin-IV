@@ -1,0 +1,77 @@
+# RKO (30/10/26 08:19) — T5.79 (P4): SCON4 (orig/SG4JDA/SG4JDA.iso): grabación y reproducción de la entrada del entrenamiento (Practice →
+# スリーマンセル, que SCON4 convierte en 1 contra 1 con la pausa normal; apertura de fd_golpe_sg4.pad, P1 = 10 shi, el muñeco 8).
+# Pausa → «2P Action» = Record (cpu 0x11: SCON4 cambia en los hr/<pj>/0010.seq las entradas 0x11/0x12 de la tabla del hilo del
+# muñeco a los bloques de grabación, que en G4NJDA solo tienen los valores 0x1C/0x1D, que el menú no da: en G4NJDA no se llega).
+# Mandos del guion (palanca C del mando 1): C↓ en reposo = grabar (el muñeco lo maneja P1 y la grabación empieza con la primera
+# entrada con botón o dirección, handle_record); C↑ grabando = cancelar; C↓ grabando = terminar (finish_recording, «RECORDING
+# FINISHED»); C↓ otra vez = reproducir en bucle (handle_playback; al acabar, «LOOP» y logical_and_flags); C↑ reproduciendo =
+# volver al principio tras 60 frames; C↓ reproduciendo = «END» (vuelve al reposo). get_recording_percent da el % de la pantalla.
+# Tramos: grabar, cancelar, grabar 11 cambios de entrada, reproducir (dos vueltas), C↑, END; grabar hasta llenar el búfer (0x400 B
+# = 256 palabras: «FULL», handle_record devuelve -1), terminar, reproducir y END; Record:Counter (cpu 0x12): grabar, terminar,
+# armar y golpear al muñeco (contesta con lo grabado). Comprobado con SCON4_FRAMEDATA (build/t579/p4/sonda/cmp_rep.py): la entrada
+# del muñeco (+0x3BE) en cada reproducción es la grabada frame a frame. «ports 2»: el mando 2 conectado (2P Control, el valor por
+# defecto de SCON4, lo usa hasta que se cambia a Record). Ritmo del port.
+ports 2
+@200 START 5             # título → menú principal
+repeat 2
++40 SY- 4               # 2 abajo desde Battle Mode: Practice (練習, menú 4)
+end
++84 -
++40 A 4
++60 A 4                 # submenú en スリーマンセル (modo 7): 1 contra 1 con la pausa normal
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en la lista de SCON4 → 10 (shi)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8, nar)
++150 A 4
++150 A 4                # combate (escena 6 hacia el 1576; libres hacia el 1800)
+@2300 START 4           # pausa normal del entrenamiento
++20 SY- 4               # 2: 2P Action
++20 SX- 4
++20 SX- 4               # 2P Control → Record:Counter → Record (cpu 0x11)
++20 START 4             # cerrar y aplicar
+@2500 CY- 4             # C↓: grabar (espera la primera entrada)
++60 SX+ 20              # el muñeco anda (lo maneja P1): empieza la grabación
++30 CY+ 4               # C↑: cancelar
++60 CY- 4               # C↓: grabar otra vez
++40 SX+ 30              # 11 cambios de entrada: andar, A, B, atrás, saltar, adelante+A
++10 A 4
++30 B 4
++30 SX- 20
++20 SY+ 8
++40 SX+,A 4
++40 -
++30 CY- 4               # C↓: terminar
++90 CY- 4               # C↓: reproducir (en bucle: dos vueltas enteras)
++520 CY+ 4              # C↑: parar y volver a empezar tras 60 frames
++200 -
++30 CY- 4               # C↓: END
+@3900 CY- 4             # C↓: grabar hasta llenar el búfer (256 palabras): la entrada cambia en cada frame
++30 -
+repeat 140
++1 SX+ 1
+end
++60 CY- 4               # C↓: terminar (ya estaba cerrada por FULL)
++60 CY- 4               # C↓: reproducir
++300 CY- 4              # C↓: END
+@4800 START 4           # pausa
++20 SY- 4               # 2: 2P Action
++20 SX+ 4               # Record → Record:Counter (cpu 0x12)
++20 START 4
++60 CY- 4               # C↓: grabar
++60 SX+ 20              # andar, B, A
++10 B 4
++20 A 4
++40 -
++30 CY- 4               # C↓: terminar
++60 CY- 4               # C↓: armar el contraataque
++60 SX+ 60              # P1 se acerca y golpea: el muñeco contesta con lo grabado
++10 A 4
++20 A 4
++20 A 4
++60 B 4
++20 B 4
++300 -
+tail 300

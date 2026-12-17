@@ -1,0 +1,48 @@
+# RKO (25/10/26 08:49) — T7.12: técnicas de chakra en el aire (j.X, ↑X y j.X tarde, pegado al muñeco; y j.X al aire), que las pasadas
+# de frame data no tenían; a petición del usuario, para buscar atascos como el de Temari en todos los personajes. Los menús
+# y las opciones son los de tools/pad/fd_bloqueo.pad (copiados hasta «@2300 -»); fd_todos.sh: ESCENARIOS="jx_bloqueo".
+# fd_golpe.pad, pero antes se abre la pausa del entrenamiento y se cambia la opción 6 (相手のガード, +0x30 del bloque;
+# se dibuja al revés: 1 = OFF) a ON; al cerrar, training_mode_menu_handler la aplica (GameState+0x68) y el muñeco
+# guarda. Necesita además training_mode_option con C (code_80042de8.c, trabajo «escenarios» de T5.68): con el stub, la
+# opción no cambia y todos los golpes conectan.
+# otra vez. La dirección va 6 frames antes que X y se mantiene (la cadena de la tabla de entrada del script pide X
+# pulsado sin dirección nueva; con la dirección y X a la vez no sale). ←X va al final porque en Sasuke, Kakashi y
+# Naruto cambia de modo (bit 2 de +0x854) y la X de después sale en ese modo. Pausas de 600 tras cada técnica: la
+# técnica final que sigue a X cuando conecta dura hasta ~530 frames.
+@200 START 5             # título → menú principal
+repeat 4
++40 SY- 4               # 4 abajo: 練習 (menú 4)
+end
++40 A 4
++60 SX- 4               # submenú 18: 技や連弾の練習 (modo 6, 1 contra 1)
++60 A 4                 # escena 5 (selección) hacia el frame 640
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en la lista → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8, nar)
++150 A 4
++150 A 4                # combate: escena 6 en el 1640, luchadores en el 1760, libres desde el 1834
+@2100 START 4           # pausa del entrenamiento (cursor en la opción 1, 再開)
+repeat 5
++20 SY- 4               # bajar hasta la 6: 相手のガード
+end
++20 SX+ 4               # OFF → ON
++20 START 4             # cerrar y aplicar las opciones
+@2300 -
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4               # j.X: salto…
++6 X 4                  # …y X en el aire
++600 -                  # pausa: la técnica (y la final que sigue si conecta) terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+,X 4             # ↑X (salto y X a la vez)
++600 -
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4               # j.X tarde: salto…
++16 X 4                 # …y X en la caída
++600 -
++60 SX- 200   # atrás hasta la pared izquierda: j.X al aire
++30 SY+ 4
++6 X 4
++400 -

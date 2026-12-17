@@ -1,0 +1,9 @@
+# RKO (23/11/26 21:31) — T8.24 (B): START EN LA APERTURA ANTES DE 10 FOTOGRAMAS (h4m_play(1,0,0): a = 0, pero fn_800CC43C pide mostrados > 10):
+# START 2 frames en el fotograma 5 de la apertura (suelta antes del 7; START es el disparo 0x1000 de lbl_80222E70+0x28). Esperado: no
+# salta; la escena 1 dura lo mismo que sin mando. Anclas al contador del vídeo en curso (0x8024039C, ver videos_g4_start_logos.pad):
+# «150» solo es Tomy, «80» solo es 8ing (tiene 90) y el «5» siguiente es la apertura. Escenario de build/ref_videos.
+ancla escena=1 tope=400
+ancla mem=0x8024039C,150 tope=900     # Tomy
+ancla mem=0x8024039C,80 tope=900      # 8ing
+ancla mem=0x8024039C,5 tope=900       # apertura, fotograma 5
++0 START 2

@@ -1,0 +1,20 @@
+--- a/port/src/hyb.c	2026-10-16 19:45:33.070165180 +0200
++++ b/port/src/hyb.c	2026-10-16 19:36:58.213239344 +0200
+@@ -20,6 +20,7 @@
+ #include "hyb_deny.h"
+ 
+ static int denied(uint32_t a) {
++    if (a >= 0x80196824u && a < 0x801972DCu) return 0; /* T5.68 scon4 (solo árbol privado): la cueva EXI2 de SG4JDA se interpreta (EXI2_ReadN = gancho de start_menu_debug+0x428) */
+     for (unsigned i = 0; i < sizeof(hyb_deny) / sizeof(hyb_deny[0]); i++)
+         if (a >= hyb_deny[i][0] && a < hyb_deny[i][1]) return 1;
+     return 0;
+@@ -156,6 +157,9 @@
+         const GuestFn* g = gfn_by_guest(t);
+         if (!g) return PPC_CALL_FOLLOW;          /* no es el inicio de una función */
+         name = g->name;
++        /* T5.68 scon4 (solo árbol privado): los operandos de la VM se interpretan (su C escribe punteros del host de 8 B en
++         * los huecos de 4 B de la pila del asm) */
++        if (!strncmp(name, "SEQ_RegCMD", 10) || !strncmp(name, "SEQ_RegGP", 9) || (getenv("HYB_FOLLOW_FREE") && !strcmp(name, "SLIB_M_Free__FUlPv"))) { count_fn(g); return PPC_CALL_FOLLOW; }
+         if (!strcmp(name, "print_shift_jis")) text_spy(c->r[9]);
+         if (!strcmp(name, "__assert")) {  /* fichero, línea y expresión del assert del juego (HSD) */
+             const char* fl = c->r[3] >= 0x80000000u && c->r[3] < 0x81800000u ? (const char*)gmem_host(c->r[3]) : "?";

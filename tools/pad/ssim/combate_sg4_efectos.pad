@@ -1,0 +1,64 @@
+# RKO (06/11/26 11:06) — T7.17 (C): efectos con copias del EFB en combate (SG4JDA, 1v1 Fight, dos mandos, sin CPU). Konoha Gates - Night (la
+# ruleta de escenarios parada en Aquarium y 17 SY-, como combate_sg4_cerezos.pad), P1 = Rock Lee (4, 7 abajo) y P2 = Naruto (8): la pareja
+# de la captura del usuario de T7.16 (build/t717/orq/manchas_usuario.png). Reconocimiento en build/t717/c/recon/ (r1-r8, con SCON4_FRAMEDATA).
+# Tras el ancla 3 (personajes cargados, contrato v2): Naruto 4X (292: su modo, el aura naranja); Lee agarra 5 veces (5Y = 400, +1800 de
+# chakra cada uno) hasta el chakra lleno (0x3C00) y hace su 5X (289 → 403, la técnica final: destello, corte con fondo negro, estela
+# oscura, líneas de velocidad, explosión con desenfoque radial y destello blanco); 4 agarres y 3 A más (Naruto con el chakra lleno y
+# ~20 de vida, pegados a la valla: el encuadre de la captura del usuario) y Naruto hace su 5X en el modo (291 → 408: destello, primer plano
+# con fondo negro, la estela roja del Kyuubi); Lee agarra otra vez → KO («Point!», pose de victoria, fundido cruzado a la 2.ª ronda y
+# «Get Ready»); en la 2.ª ronda, la pausa de P1 (START mantenido 40) y se cierra con A; luego otra pausa con la cámara en otro sitio.
+# Estados: build/t717/c/efectos.md. (La sustitución, kawarimi, no sale con Z, L, R, X, Y ni L+R al recibir el golpe: recon/r4-r6.)
+ports 2
+ancla escena=3 tope=3000         # 0: título
++400 START 5                     # título → menú principal (fundido)
++150 A 4                         # Battle Mode → submenú
++80 A 4                          # 1v1 Fight (la carta inicial, modo 5)
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 7
++30 SY- 4                        # P1: 7 abajo → Rock Lee (4)
+end
++400 -                           # (en Dolphin, P2 pierde pasos si se mueve mientras cargan los retratos de P1)
++30 -                            # P2: se queda en Naruto (8)
++60 -
++340 A 4                         # P1 confirma
++700 P2:A 4                      # P2 confirma
++700 SY- 4                       # escenario: parar la ruleta (Aquarium)
+repeat 17
++150 SY- 4                       # un escenario más
+end
++150 A,P2:A 4                    # escenario elegido: Konoha Gates - Night
+ancla escena=6 tope=2000         # 2: combate (carga)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados (empieza el vuelo de cámara)
++700 P2:SX+ 6                    # Naruto 4X (292, el modo): atrás (está a la derecha)…
++0 P2:SX+,P2:X 4                 # …y X con la dirección mantenida
++100 -
+repeat 5
++0 SX+ 90                        # Lee se acerca…
++0 Y 4                           # …y agarra (5Y)
++150 -
+end
++0 SX+ 90
++0 X 4                           # Lee 5X con el chakra lleno: la técnica final (403)
++700 -
+repeat 4
++0 SX+ 90
++0 Y 4
++150 -
+end
+repeat 3
++0 SX+ 90
++0 A 4                           # A: +360 de chakra para Naruto
++100 -
+end
++0 P2:X 4                        # Naruto 5X en el modo (291 → 408)
++600 -
++0 SX+ 300                       # Lee se acerca (la 408 deja a Naruto lejos, ~70)
++0 Y 4                           # agarre de Lee: KO
++900 -                           # «Point!», victoria, fundido a la 2.ª ronda, «Get Ready»
++300 START 40                    # 2.ª ronda: pausa de P1 («Hold Start to Pause»: START mantenido > 20 frames)
++180 A 4                         # Resume
++200 SX+ 90                      # Lee se acerca
++0 START 40                      # otra pausa
++180 A 4
++300 -

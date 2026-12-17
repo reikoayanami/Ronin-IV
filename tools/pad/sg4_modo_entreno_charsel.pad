@@ -1,0 +1,27 @@
+# RKO (29/10/26 09:03) — T5.76 (C): SCON4, Practice → 1P Practice → P1 abajo 12 contra el muñeco → combate → en la 1.ª pausa, Character Select
+# (arriba 2) → en el port (real e híbrido, HEAD c43c611) la pantalla se queda en negro para siempre (escena 6, GameCfg.chr a -1 desde
+# el frame ~2944), sin stubs, sin SEQ-UNIMPL y sin interpretar nada en el híbrido. En G4NJDA (modo_entreno_salidas.pad) el mismo
+# camino vuelve a la selección. Reproductor corto (5000 frames) para quien lo investigue: ¿del mod o de un C ya portado bajo SCON4()?
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Practice = 2 abajo (antes 2 arriba) (mapa y comprobación: build/t577/p5/).
+@200 START 5
+repeat 2
++40 SY- 4               # 2 abajo desde Battle Mode: Practice
+end
++40 A 4                 # submenú: 1P Practice (la primera)
++60 A 4                 # escena 5
++200 -
+repeat 12
++30 SY- 4               # P1 (abajo en el anillo)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival
++150 A 4
++150 A 4
++150 A 4
++150 A 4
+@2800 START 4           # pausa (cursor en Resume)
++60 SY+ 4               # Quit
++30 SY+ 4               # Character Select
++30 A 4
++2000 -
+tail 100

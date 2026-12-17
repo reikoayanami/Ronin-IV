@@ -1,0 +1,94 @@
+# RKO (06/11/26 07:46) — T7.16 (A): parche 4 de aurora: el centro de píxel de la GC (7/12). Va encima de 0001-0003 (toca
+# lib/gx/gx_shared.cpp, que crea el 0001 y cambia el 0002).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001 + 0002 + 0003. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: la GC muestrea cada píxel en 7/12 (sin antialiasing) y WebGPU/Vulkan en 1/2. Dolphin lo compensa moviendo la
+# geometría 1/12 de píxel arriba y a la izquierda (VideoCommon/VertexShaderManager.cpp: pixel_center_correction = 7/12 − 1/2,
+# restado de o.pos.xy en VertexShaderGen.cpp). aurora no lo hacía: en el suelo, el agua, la valla y la hierba reducidos sin mips
+# (cada píxel toma un texel casi al azar) 1/12 de píxel cambia el texel, y salía otro moiré que el de Dolphin; los bordes de
+# personajes y sprites cambiaban de píxel. Aquí se resta kPixelCenterOffset = 1/12 de píxel LÓGICO del origen del viewport
+# (map_logical_viewport) y del rectángulo de las copias del EFB (map_logical_copy_rect, el del 0002): así una copia toma justo
+# los píxeles que pinta un dibujo que cubre su región también a escala no entera (con solo el viewport, a 1,4708 el borde
+# derecho de la región de sombra, 256 × 1,4708 = 376,52 → 376,40, dejaba fuera el píxel 376 y volvía la cuña negra de T7.14).
+# A escala 1 es lo mismo que Dolphin; a escala K mueve K/12 píxeles del host (Dolphin, 1/12 del host), lo que deja las muestras
+# de cada píxel lógico centradas en su 7/12. El scissor no se mueve (Dolphin tampoco).
+# Medido (dffview frente al FIFO Player de Dolphin, OGL, escala 1, mismo .dff; con el 0003): estado 6 de T7.15 SSIM 0,9693 →
+# 0,9989; estado 10 0,9600 → 0,9985; estado 9 0,9559 → 0,9984; combate de la cascada del usuario (T7.6), frame 30, 0,9691 →
+# 0,9988. Sombras (% de píxeles casi negros) iguales con y sin el parche a 1,2, 1,25, 1,4708, 1,5, 2, 2,1458 y 3.
+# RKO (06/11/26 09:27) — T7.16 (R): límite. El desfase es K/12 píxeles del host: «a escala entera da lo mismo que antes» (comentario de
+# map_logical_copy_rect) vale para K ≤ 5 (K/12 + 0,5 < 1); a K ≥ 6 el rectángulo de copia empieza un píxel del host antes y el
+# borde derecho/inferior de un dibujo que llena el viewport queda K/12 ≥ 0,5 píxeles dentro (lo recorta el volumen de clip),
+# coherente entre dibujo y copia. Las ventanas de hoy van hasta ~4,5 (2160/480). Dolphin, a su resolución interna, mueve 1/12 de
+# píxel del HOST (VertexShaderManager.cpp: pixel_size = 2 / (EFBToScaledXf(2·wd))), no 1/12 lógico: a escala ≠ 1 no es lo mismo
+# que Dolphin a esa escala (sí que la consola a 1×, que es la referencia).
+--- a/lib/gx/gx.cpp
++++ b/lib/gx/gx.cpp
+@@ -236,21 +236,25 @@ Vec2<uint32_t> logical_fb_size() noexcept {
+ }
+ 
+ gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcept {
++  // SCON4 (T7.16): centro de píxel de la GC en 7/12 (kPixelCenterOffset, gx.hpp): el origen, 1/12 de píxel lógico antes
++  gfx::Viewport centered = logicalViewport;
++  centered.left -= kPixelCenterOffset;
++  centered.top -= kPixelCenterOffset;
+   if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
+-    return logicalViewport;
++    return centered;
+   }
+ 
+   const auto [logicalFbWidth, logicalFbHeight] = logical_fb_size();
+   const auto [targetWidth, targetHeight] = gfx::get_render_target_size();
+   if (logicalFbWidth == 0 || logicalFbHeight == 0 || targetWidth == 0 || targetHeight == 0) {
+-    return logicalViewport;
++    return centered;
+   }
+ 
+   const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
+   const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
+   return {
+-      .left = logicalViewport.left * scaleX,
+-      .top = logicalViewport.top * scaleY,
++      .left = centered.left * scaleX,
++      .top = centered.top * scaleY,
+       .width = logicalViewport.width * scaleX,
+       .height = logicalViewport.height * scaleY,
+       .znear = logicalViewport.znear,
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -446,6 +446,12 @@ void evict_copy_texture(const void* dest) noexcept;
+ void evict_texture_object(u32 texObjId) noexcept;
+ void evict_tlut_object(u32 tlutObjId) noexcept;
+ Vec2<uint32_t> logical_fb_size() noexcept;
++// SCON4 (T7.16): la GC muestrea cada píxel en 7/12 (sin antialiasing) y WebGPU en 1/2. Como Dolphin
++// (VideoCommon/VertexShaderManager.cpp, pixel_center_correction = 7/12 − 1/2), la geometría se dibuja 1/12 de píxel LÓGICO
++// arriba y a la izquierda: map_logical_viewport lo resta del origen del viewport y map_logical_copy_rect (gx_shared.cpp) del
++// rectángulo de las copias del EFB, para que una copia tome exactamente los píxeles que pinta un dibujo que cubre su región
++// también a escala no entera. El scissor no se mueve (Dolphin tampoco).
++constexpr float kPixelCenterOffset = 1.f / 12.f;
+ gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcept;
+ gfx::ClipRect map_logical_scissor(const gfx::ClipRect& logicalScissor) noexcept;
+ void set_logical_viewport(const gfx::Viewport& viewport) noexcept;
+--- a/lib/gx/gx_shared.cpp
++++ b/lib/gx/gx_shared.cpp
+@@ -53,10 +53,16 @@ aurora::gfx::ClipRect map_logical_copy_rect(const aurora::gfx::ClipRect& logical
+   const auto pixel = [](float v, uint32_t max) {
+     return std::clamp(static_cast<int32_t>(std::ceil(v - 0.5f)), 0, static_cast<int32_t>(max));
+   };
+-  const int32_t left = pixel(static_cast<float>(logicalRect.x) * scaleX, targetWidth);
+-  const int32_t top = pixel(static_cast<float>(logicalRect.y) * scaleY, targetHeight);
+-  int32_t right = pixel(static_cast<float>(logicalRect.x + logicalRect.width) * scaleX, targetWidth);
+-  int32_t bottom = pixel(static_cast<float>(logicalRect.y + logicalRect.height) * scaleY, targetHeight);
++  // SCON4 (T7.16): con la geometría 1/12 de píxel lógico arriba y a la izquierda (centro de píxel en 7/12,
++  // kPixelCenterOffset en gx.hpp), el rectángulo se mueve igual: sin esto, a 1,4708 el borde derecho de la región de sombra
++  // (256 × 1,4708 = 376,52 → 376,40) dejaba fuera el centro del píxel 376 y volvía la cuña negra de T7.14. A escala entera da
++  // lo mismo que antes (ceil(a − 1/12 − 0,5) = a con a entero).
++  const float ox = static_cast<float>(logicalRect.x) - aurora::gx::kPixelCenterOffset;
++  const float oy = static_cast<float>(logicalRect.y) - aurora::gx::kPixelCenterOffset;
++  const int32_t left = pixel(ox * scaleX, targetWidth);
++  const int32_t top = pixel(oy * scaleY, targetHeight);
++  int32_t right = pixel((ox + static_cast<float>(logicalRect.width)) * scaleX, targetWidth);
++  int32_t bottom = pixel((oy + static_cast<float>(logicalRect.height)) * scaleY, targetHeight);
+   if (logicalRect.width > 0 && right <= left) {
+     right = std::min(left + 1, static_cast<int32_t>(targetWidth));
+   }

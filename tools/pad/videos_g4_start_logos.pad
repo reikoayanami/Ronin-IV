@@ -1,0 +1,11 @@
+# RKO (23/11/26 21:31) — T8.24 (B): START DURANTE LOS LOGOTIPOS (h4m_play(0,1,0) Tomy y h4m_play(3,1,0) 8ing: a = 1, fn_800CC43C no deja saltar
+# aunque haya más de 10 fotogramas mostrados): START 4 frames en el fotograma 20 de Tomy y en el 20 de 8ing. Esperado: ninguno salta; la
+# escena 1 dura lo mismo que sin mando (5034 frames, como Dolphin). Anclas al contador de fotogramas mostrados del vídeo en curso
+# (lbl_80240358+0x44 = 0x8024039C; fn_800CD17C lo pone a 0 en cada h4m_play): Tomy tiene 182, 8ing 90 y la apertura 2190, así que
+# «150» solo puede ser Tomy y el «20» siguiente ya es 8ing. Escenario de build/ref_videos (tools/verify/lockstep.sh --videos).
+ancla escena=1 tope=400
+ancla mem=0x8024039C,20 tope=900      # Tomy, fotograma 20
++0 START 4
+ancla mem=0x8024039C,150 tope=900     # Tomy todavía
+ancla mem=0x8024039C,20 tope=900      # 8ing, fotograma 20
++0 START 4

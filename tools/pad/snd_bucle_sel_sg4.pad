@@ -1,0 +1,31 @@
+# RKO (14/11/26 15:17) — T8.2 (B): SG4JDA (SCON4): una pista EN BUCLE que se repite. El camino de sg4_vscom.pad hasta la selección de VS COM
+# (m001 pedida hacia el 828: en SCON4 dura 161,7 s = 9694 frames, en G4NJDA 278,7 s; get_song la pone con repetición 2, la misma
+# pista) y 10 500 frames sin tocar nada en la selección: con SCON4_SONIDO=1 la pista llega al final y el DTK la vuelve a preparar
+# desde el principio (consola: hueco de 1-2 s hasta la consulta que lo ve, estado 3 durante la preparación, luego 1). Después, la
+# misma selección que sg4_vscom (P1 = 10 contra la CPU 8), el combate (m002 y la del escenario) y reposo. Apagado: nunca acaba.
+@200 START 5            # título → menú principal
++40 SY+ 4               # 1 arriba desde Battle Mode: Single Player (１人でプレイ)
++172 -
++40 A 4
++60 SX- 4               # VS COM
++124 -
++60 A 4                 # escena 5 (selección) hacia el frame 812; m001
++200 -
++10500 -                # esperar en la selección: m001 se repite (≈ 9694 frames + la consulta)
+repeat 10
++30 SY- 4               # P1: 10
+end
++100 A 4                # P1 confirma
++200 A 4                # rival (8)
++150 A 4                # escenario
++600 -                  # combate (escena 6): m002 y la del escenario
+repeat 4
++10 SX+ 30
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++10 X 40
++4 B 4
+end
+tail 1500

@@ -1,0 +1,80 @@
+# RKO (12/12/26 08:35) — CI pública de SCON4-PC: compila el port en Linux (Arch, como el entorno de desarrollo) y en Windows (MSYS2 UCRT64).
+# Sin ISO en la CI: solo los tests que no leen orig/ (ver CTEST_SIN_ISO). Nunca subir datos del juego como artefacto.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Tests que necesitan la ISO o el DOL original (orig/): fuera en la CI
+  CTEST_SIN_ISO: "^(reinicio_escenario|dsp|card|tarjeta_disco|tarjeta_grabacion|efectos_wav|fpk_dump|video_comprobar|video_audio|video_reproductor|kankuro_bbbb|lockstep|slib_file|slib_ram|slib_ftask|slib_pack|osinit_G4NJDA|osinit_SG4JDA|reinicio_G4NJDA|reinicio_SG4JDA|m_frame|seq|chr|face|texture|phys|motplay|action|tcganim|pad|fade|cobj|sound|tcg|dtk|dvd|scene|aram|musyx_hw|tcg37|tcggrp|tcgtype|hsd_class|hsd_jobj|gobj|motion|modeldyn|jointmtx|dolload_G4NJDA|guestfn_G4NJDA|gfn_cubos_G4NJDA|dolload_SG4JDA|guestfn_SG4JDA|gfn_cubos_SG4JDA|mx_aux|tdol_pad_anclado|tdol_fd|lockstep_py)$"
+  # lockstep_py: usa tools/aislar.sh (systemd-run --user), que no hay en el contenedor
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Dependencies
+        run: pacman -Syu --noconfirm --needed base-devel git cmake ninja python python-numpy python-pillow python-scipy sdl3 libpng vulkan-icd-loader abseil-cpp fmt freetype2 zstd xxhash
+      - uses: actions/checkout@v4
+      - name: Provenance check
+        run: python3 tools/check_provenance.py
+      - name: Configure and build (linux-gcc)
+        working-directory: port
+        run: |
+          cmake --preset linux-gcc
+          cmake --build ../build/port-linux-gcc -j$(nproc)
+      - name: Tests (without ISO)
+        working-directory: build/port-linux-gcc
+        run: ctest -j$(nproc) --output-on-failure -E "$CTEST_SIN_ISO"
+      - name: Build with window (linux-gcc-ventana)
+        working-directory: port
+        run: |
+          cmake --preset linux-gcc-ventana
+          cmake --build ../build/port-linux-gcc-ventana -j$(nproc) --target scon4-core
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-libpng
+            mingw-w64-ucrt-x86_64-abseil-cpp
+            mingw-w64-ucrt-x86_64-fmt
+            mingw-w64-ucrt-x86_64-freetype
+            mingw-w64-ucrt-x86_64-zstd
+            mingw-w64-ucrt-x86_64-xxhash
+      - uses: actions/checkout@v4
+      - name: Configure and build (win-mingw-ventana)
+        working-directory: port
+        run: |
+          cmake --preset win-mingw-ventana
+          cmake --build ../build/port-win-mingw-ventana -j$(nproc) --target scon4-core scon4-lanzador
+      # RKO (17/12/26) — the launcher (ronin-iv.exe, GUI) must not depend on any MSYS2 DLL: only Windows system DLLs
+      # RKO (17/12/26 19:27) — Rōnin IV: the launcher is ronin-iv.exe and its icon is assets/marca/icono.ico
+      - name: Check launcher (ronin-iv.exe)
+        working-directory: build/port-win-mingw-ventana
+        run: |
+          test -f ronin-iv.exe && test -f ../../assets/marca/icono.ico
+          objdump -p ronin-iv.exe | grep 'DLL Name' | tee dlls.txt
+          if grep -iE 'DLL Name: lib' dlls.txt; then echo "ronin-iv.exe depends on an MSYS2 DLL"; exit 1; fi

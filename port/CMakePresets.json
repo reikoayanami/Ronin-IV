@@ -1,0 +1,129 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "linux-gcc",
+      "displayName": "Linux x86-64, GCC, optimizado con símbolos",
+      "description": "RKO (26/09/26 23:10) — T4.7: build normal del port.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build/port-${presetName}",
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_BUILD_TYPE": "RelWithDebInfo", "SCON4_UBSAN": "OFF", "SCON4_SDL": "ON" }
+    },
+    {
+      "name": "linux-gcc-sin-sdl",
+      "displayName": "Linux x86-64, GCC, sin SDL3",
+      "description": "RKO (22/10/26 20:27) — T7.3: como linux-gcc sin la fuente «vivo» ni scon4-mando (SCON4_SDL=OFF): ningún binario enlaza SDL3; los 45 tests de antes y el de entrada. docs/f7/mando-uso.md.",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "SCON4_SDL": "OFF" }
+    },
+    {
+      "name": "linux-gcc-ventana",
+      "displayName": "Linux x86-64, GCC, con ventana (aurora)",
+      "description": "RKO (22/10/26 19:18) — T7.2: como linux-gcc + SCON4_VENTANA (aurora fijada, Dawn precompilado, SDL3 del sistema); scon4-core --ventana. docs/f7/ventana.md.",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "g++", "SCON4_VENTANA": "ON" }
+    },
+    {
+      "name": "linux-gcc-ubsan",
+      "displayName": "Linux x86-64, GCC, depuración + UBSan",
+      "description": "RKO (26/09/26 23:10) — T4.7: sustituye al linux-gcc-asan del plan (ASan es incompatible con la RAM de consola en 0x80000000, ADR 003).",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "SCON4_UBSAN": "ON" }
+    },
+    {
+      "name": "linux-gcc-base",
+      "displayName": "Linux x86-64, GCC, RAM de consola con base variable",
+      "description": "RKO (07/11/26 12:29) — T7.12b (A): como linux-gcc con SCON4_GMEM_BASE=ON (el modo de la Vita, ADR 005): la RAM de consola es el array __gmem_ram del binario, dolsyms.ld relativo y PIE (la RAM queda por encima de 4 GB).",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "SCON4_GMEM_BASE": "ON" }
+    },
+    {
+      "name": "linux-gcc-i686",
+      "displayName": "Linux i686 (-m32), GCC, base variable",
+      "description": "RKO (07/11/26 12:29) — T7.12b (A): host de 32 bits como la Vita (punteros de 4 bytes, long de 32), con base variable; SSE2 para la coma flotante (sin x87: doble redondeo), la fma soft de ppcfp.h (PPCFP_FMA_SOFT, la de la Vita: la fma de glibc i386 no ve MXCSR.FTZ, visto por B), coro_i386.S y sin SDL3 (no hay lib32). Necesita lib32-glibc y lib32-gcc-libs.",
+      "inherits": "linux-gcc-base",
+      "cacheVariables": { "SCON4_SDL": "OFF", "CMAKE_C_FLAGS": "-m32 -msse2 -mfpmath=sse -DPPCFP_FMA_SOFT=1", "CMAKE_ASM_FLAGS": "-m32", "CMAKE_EXE_LINKER_FLAGS": "-m32", "CMAKE_SHARED_LINKER_FLAGS": "-m32" }
+    },
+    {
+      "name": "linux-gcc-o3",
+      "displayName": "Linux x86-64, GCC, -O3 (O6: los bits no dependen del -O)",
+      "description": "RKO (27/11/26 10:34) — T9.6 (B): como linux-gcc con -O3 -g en vez de -O2 -g (RelWithDebInfo); la regresión corta tiene que dar IGUAL que la de -O2 (ADR 008, O6).",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O3 -g -DNDEBUG" }
+    },
+    {
+      "name": "linux-gcc-i686-o3",
+      "displayName": "Linux i686 (-m32), GCC, base variable, -O3 (O6: como la Vita a -O3)",
+      "description": "RKO (27/11/26 10:34) — T9.6 (B): como linux-gcc-i686 con -O3 -g en vez de -O2 -g: el sustituto de 32 bits de la Vita con el -O de su preset (O6); regresión corta sin0 IGUAL.",
+      "inherits": "linux-gcc-i686",
+      "cacheVariables": { "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O3 -g -DNDEBUG" }
+    },
+    {
+      "name": "vita",
+      "displayName": "PS Vita (VitaSDK, ARMv7 Cortex-A9), -O3 Thumb, base variable: el banco",
+      "description": "RKO (07/11/26 12:33) — T7.12b (C): toolchain de VitaSDK ($VITASDK, ~/vitasdk), -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard, Thumb-2 (lo de serie en VitaSDK), SCON4_GMEM_BASE=ON y sin SDL. Solo el objetivo scon4-banco.vpk-vpk (port/src/vita/CMakeLists.txt). RKO (27/11/26 10:34) — T9.6 (B): O6 (ADR 008): -O3 (T9.1: −4,6 % en el aparato; antes -O2, ahora vita-o2); ARM o Thumb lo decide T9.7 con vita-o3a.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build/port-${presetName}",
+      "toolchainFile": "$env{VITASDK}/share/vita.toolchain.cmake",
+      "environment": { "VITASDK": "$env{HOME}/vitasdk" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_C_FLAGS": "-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb", "CMAKE_ASM_FLAGS": "-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard", "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG", "SCON4_GMEM_BASE": "ON", "SCON4_SDL": "OFF", "SCON4_UBSAN": "OFF", "SCON4_BANCO_VARIANTE": "o3t", "SCON4_BANCO_TITLEID": "SCON40001" }
+    },
+    {
+      "name": "vita-o2",
+      "displayName": "PS Vita, -O2 Thumb (el vita de antes de O6, para comparar)",
+      "description": "RKO (27/11/26 10:34) — T9.6 (B): como vita con -O2 (lo que era vita hasta T9.5); TITLEID propio para tenerlo instalado a la vez (SCON40002 era vita-o3, que ahora es vita).",
+      "inherits": "vita",
+      "cacheVariables": { "CMAKE_C_FLAGS_RELEASE": "-O2 -DNDEBUG", "SCON4_BANCO_VARIANTE": "o2t", "SCON4_BANCO_TITLEID": "SCON40002" }
+    },
+    {
+      "name": "vita-o3a",
+      "displayName": "PS Vita, -O3 en modo ARM (comparación con Thumb-2)",
+      "description": "RKO (27/11/26 10:34) — T9.6 (B): como vita con -marm (antes vita-arm, a -O2: T9.1 midió −1,6 %); TITLEID propio (SCON40003, el de vita-arm). T9.7 decide ARM o Thumb con este y vita.",
+      "inherits": "vita",
+      "cacheVariables": { "CMAKE_C_FLAGS": "-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -marm", "SCON4_BANCO_VARIANTE": "o3a", "SCON4_BANCO_TITLEID": "SCON40003" }
+    },
+    {
+      "name": "win-mingw",
+      "displayName": "Windows 10 x64, MinGW-w64 GCC (MSYS2 UCRT64), base variable, sin SDL3",
+      "description": "RKO (11/12/26 18:24) — T10.0: primer preset de Windows (F10, ADR 009). Nativo en el shell UCRT64 de MSYS2 (no cruzado: la prueba de SSO corre al configurar); como linux-gcc-base (SCON4_GMEM_BASE=ON, el camino de la Vita) sin SDL3 ni ventana. Solo scon4-core sin ventana de momento.",
+      "inherits": "linux-gcc-base",
+      "environment": { "PYTHONUTF8": "1" },
+      "cacheVariables": { "SCON4_SDL": "OFF" }
+    },
+    {
+      "name": "win-mingw-ventana",
+      "displayName": "Windows 10 x64, MinGW-w64 GCC, base variable, con SDL3 y ventana (aurora + Dawn)",
+      "description": "RKO (11/12/26 21:53) — T10.5 (F10, W2): como win-mingw con SDL3 y la ventana (aurora + Dawn de Windows, el paquete MSVC; patches/aurora/0010). SCON4_DAWN_PAQUETE=…/orig/deps/dawn-windows-amd64.tar.gz para no bajarlo de GitHub (mismo sha256).",
+      "inherits": "win-mingw",
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "g++", "SCON4_SDL": "ON", "SCON4_VENTANA": "ON" }
+    }
+
+  ],
+  "buildPresets": [
+    { "name": "linux-gcc", "configurePreset": "linux-gcc" },
+    { "name": "linux-gcc-ubsan", "configurePreset": "linux-gcc-ubsan" },
+    { "name": "linux-gcc-sin-sdl", "configurePreset": "linux-gcc-sin-sdl" },
+    { "name": "linux-gcc-ventana", "configurePreset": "linux-gcc-ventana", "jobs": 4 },
+    { "name": "linux-gcc-base", "configurePreset": "linux-gcc-base" },
+    { "name": "linux-gcc-i686", "configurePreset": "linux-gcc-i686" },
+    { "name": "vita", "configurePreset": "vita", "targets": ["scon4-banco.vpk-vpk"] },
+    { "name": "linux-gcc-o3", "configurePreset": "linux-gcc-o3" },
+    { "name": "linux-gcc-i686-o3", "configurePreset": "linux-gcc-i686-o3" },
+    { "name": "vita-o2", "configurePreset": "vita-o2", "targets": ["scon4-banco.vpk-vpk"] },
+    { "name": "vita-o3a", "configurePreset": "vita-o3a", "targets": ["scon4-banco.vpk-vpk"] },
+    { "name": "win-mingw", "configurePreset": "win-mingw", "targets": ["scon4-core"] },
+    { "name": "win-mingw-ventana", "configurePreset": "win-mingw-ventana", "targets": ["scon4-core"] }
+  ],
+  "testPresets": [
+    { "name": "linux-gcc", "configurePreset": "linux-gcc", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-ubsan", "configurePreset": "linux-gcc-ubsan", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-sin-sdl", "configurePreset": "linux-gcc-sin-sdl", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-ventana", "configurePreset": "linux-gcc-ventana", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-base", "configurePreset": "linux-gcc-base", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-i686", "configurePreset": "linux-gcc-i686", "output": { "outputOnFailure": true } },
+    { "name": "win-mingw", "configurePreset": "win-mingw", "output": { "outputOnFailure": true }, "environment": { "PYTHONUTF8": "1" },
+      "description": "RKO (11/12/26 18:53) — T10.1: Python en UTF-8 (en Windows, open() y la salida estándar van en cp1252 por defecto)" },
+    { "name": "win-mingw-ventana", "configurePreset": "win-mingw-ventana", "output": { "outputOnFailure": true }, "environment": { "PYTHONUTF8": "1" } }
+  ]
+}

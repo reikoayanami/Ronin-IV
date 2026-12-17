@@ -1,0 +1,50 @@
+# RKO (12/12/26 08:35)
+name: Bug report
+description: Crash, wrong behaviour or something that differs from the original game
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not attach the ISO, DOL, RAM dumps or extracted assets.** Logs from `registros/` are welcome."
+  - type: dropdown
+    id: plataforma
+    attributes:
+      label: Platform
+      options: [Linux, Steam Deck, Windows, PS Vita, Other]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Build
+      description: Release tag or commit, and the preset (e.g. linux-gcc-ventana, win-mingw-ventana)
+    validations: {required: true}
+  - type: dropdown
+    id: disco
+    attributes:
+      label: Disc
+      description: Checked with `python3 tools/check_orig.py`
+      options: [SG4JDA (SCON4 2.1.0), G4NJDA (original), Other / not verified]
+    validations: {required: true}
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Steps to reproduce
+      description: Mode, characters, stage and what you pressed
+    validations: {required: true}
+  - type: textarea
+    id: esperado
+    attributes:
+      label: What happens / what should happen
+      description: If you can, compare with Dolphin running the same ISO
+    validations: {required: true}
+  - type: textarea
+    id: registro
+    attributes:
+      label: Log
+      description: The `.log` from `registros/` (or the terminal output)
+      render: text
+  - type: textarea
+    id: equipo
+    attributes:
+      label: Hardware
+      description: CPU, GPU, driver, controller

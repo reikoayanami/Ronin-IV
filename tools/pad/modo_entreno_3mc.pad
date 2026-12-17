@@ -1,0 +1,111 @@
+# RKO (29/10/26 08:51) — T5.76 (C): G4NJDA, 練習 (しゅぎょう) → スリーマンセルでしゅぎょう (la carta inicial; la partida real p889 lo recorre con
+# 8,8,1,1,7,7): otros personajes y la pausa entera. Selección: P1 elige sus tres (A, abajo 3 + A, abajo 3 + A) y los tres del muñeco
+# (arriba 2 + A, tres veces); escenario. Combate con cambios de compañero (L, R, Z) y entrada variada. Pausa: cada opción 2-8 cambiada
+# (derecha), 技表 (bajar, subir, B), cerrar con B; otra pausa → キャラクターセレクト → otros tres y otros tres → combate → pausa →
+# 終了 (はい) → título → menú principal. Ritmo del port.
+@200 START 5
+repeat 2
++40 SY+ 4               # 2 arriba: 練習
+end
++40 A 4
++60 A 4                 # スリーマンセルでしゅぎょう: escena 5
+@900 A 4                # P1: 1.º (8)
++60 SY- 4
++30 SY- 4
++30 SY- 4
++30 A 4                 # P1: 2.º (3 abajo)
++60 SY- 4
++30 SY- 4
++30 SY- 4
++30 A 4                 # P1: 3.º
++100 SY+ 4              # muñeco: arriba 2
++30 SY+ 4
++30 A 4
++60 SY+ 4
++30 SY+ 4
++30 A 4
++60 SY+ 4
++30 SY+ 4
++30 A 4
+repeat 4
++150 A 4                # confirmaciones y escenario
+end
+@3000 -                 # combate
+repeat 8
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++10 L 4                 # cambio de compañero
++10 B 4
++8 SY+,B 4
++10 Y 4
++4 B 4
++10 R 30
++10 Z 4
++10 X 60
++4 B 4
++10 L,A 4
++10 SX-,SY- 20
+end
++60 START 4             # pausa (cursor en 再開)
+repeat 7
++30 SY- 4               # opción siguiente
++30 SX+ 4               # cambiarla
+end
++30 SY- 4               # 技表
++30 A 4
++120 SY- 4
++30 SY- 4
++30 SY+ 4
++60 B 4                 # cierra el 技表
++60 B 4                 # cierra la pausa (aplica)
++120 -
+repeat 4
++10 SX+ 20
++4 A 4
++10 L 4
++10 B 4
++10 X 40
++4 B 4
+end
++60 START 4             # pausa
++60 SY+ 4               # 終了
++30 SY+ 4               # キャラクターセレクト
++30 A 4
++400 SY- 4              # P1: otros tres
++30 A 4
++60 SY- 4
++30 A 4
++60 SY- 4
++30 A 4
++100 SY+ 4              # muñeco: otros tres
++30 A 4
++60 SY+ 4
++30 A 4
++60 SY+ 4
++30 A 4
+repeat 4
++150 A 4
+end
++600 -
+repeat 6
++10 SX+ 20
++4 A 4
++4 A 4
++10 L 4
++10 B 4
++10 Y 4
++4 B 4
++10 X 60
++4 B 4
++10 R 30
+end
++60 START 4             # pausa
++60 SY+ 4               # 終了
++30 A 4                 # «はい/いいえ»
++60 SX- 4               # はい
++30 A 4                 # → título
++400 START 4            # título → menú principal
++400 -
+tail 300

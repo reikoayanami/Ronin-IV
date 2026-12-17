@@ -1,0 +1,3 @@
+# RKO (12/11/26 21:39) — T7.22 (A): @fd con la geometría: cajas de golpe ocupadas (FD1C) y esferas de recepción activas (FD1E) + cierre FD1N.
+# Formato y uso: tools/tdol/fd.hooks. Cuesta más (una línea por esfera activa: ver el informe de A en T7.22).
+HSD_PadRenewMasterStatus@fd=cajas,esferas

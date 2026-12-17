@@ -1,0 +1,90 @@
+# RKO (16/10/26 18:38) — T5.68 (framedata): frame data de los ataques básicos de ino (9, G4NJDA) AL AIRE, en el modo
+# entrenamiento contra el muñeco (8). Antes de cada ataque, P1 anda hacia atrás hasta la pared izquierda (x = -56): el
+# muñeco se queda en x = 10 y ningún golpe cuerpo a cuerpo llega (los proyectiles de Y o X sí pueden). Ritmo del port
+# con el stick corregido (handle_stick_movement de T5.68) y con las direcciones del stick hasta el personaje (fn_80042554
+# con raw u32): sin esas dos correcciones el menú va a otro sitio. Uso: tools/framedata/run_fd.sh tools/pad/fd_aire.pad SALIDA
+# RKO (21/10/26 19:17) — T5.71 s2 (framedata): más entradas detrás de X, sin mover nada de lo anterior: ↓X, →X, j.Y, ←X y X
+# otra vez. La dirección va 6 frames antes que X y se mantiene (la cadena de la tabla de entrada del script pide X
+# pulsado sin dirección nueva; con la dirección y X a la vez no sale). ←X va al final porque en Sasuke, Kakashi y
+# Naruto cambia de modo (bit 2 de +0x854) y la X de después sale en ese modo. Pausas de 600 tras cada técnica: la
+# técnica final que sigue a X cuando conecta dura hasta ~530 frames.
+@200 START 5             # título → menú principal
+repeat 4
++40 SY- 4               # 4 abajo: 練習 (menú 4)
+end
++40 A 4
++60 SX- 4               # submenú 18: 技や連弾の練習 (modo 6, 1 contra 1)
++60 A 4                 # escena 5 (selección) hacia el frame 640
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en la lista → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8, nar)
++150 A 4
++150 A 4                # combate: escena 6 en el 1640, luchadores en el 1760, libres desde el 1834
+@2300 -
++60 SX- 200   # atrás hasta la pared izquierda
++30 B 4                 # B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SX+,B 4             # →B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SX-,B 4             # ←B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY-,B 4             # ↓B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY+,B 4             # ↑B (salto y B a la vez)
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY+ 4                # B en el aire: salto…
++6 B 4                  # …y el botón en el aire
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 A 4                 # A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SX+,A 4             # →A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SX-,A 4             # ←A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY-,A 4             # ↓A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY+,A 4             # ↑A (salto y A a la vez)
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY+ 4                # A en el aire: salto…
++6 A 4                  # …y el botón en el aire
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 Y 4                 # Y
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 X 4                 # X
++600 -                  # pausa larga: la técnica final (continuación de X) puede durar ~530 frames
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY- 6                # ↓X (2X): la dirección primero…
++0 SY-,X 4            # …y X con la dirección mantenida
++600 -                  # pausa larga: la técnica y su continuación terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SX+ 6                # →X (6X): la dirección primero…
++0 SX+,X 4            # …y X con la dirección mantenida
++600 -                  # pausa larga: la técnica y su continuación terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SY+ 4                # Y en el aire: salto…
++6 Y 4                  # …y Y en el aire (j.Y)
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 SX- 6                # ←X (4X; en algunos personajes, cambio de modo): la dirección primero…
++0 SX-,X 4            # …y X con la dirección mantenida
++600 -                  # pausa larga: la técnica y su continuación terminan
++60 SX- 200   # atrás hasta la pared izquierda
++30 X 4                 # X otra vez (tras ←X: en el modo, si lo hay)
++600 -                  # pausa larga: la técnica y su continuación terminan
+tail 600

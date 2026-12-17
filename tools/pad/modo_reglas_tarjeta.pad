@@ -1,0 +1,31 @@
+# RKO (29/10/26 08:53) — T5.76 (C): G4NJDA, ゲーム設定 → メモリーカード (derecha 2; «ゲームデータのセーブ、ロードを行います»): filas セーブ, ロード,
+# オートセーブ (あり なし), 戻る. El port no tiene tarjeta (CARD del SDK en stub, fn_80089244 en stub hasta F8): オートセーブ derecha,
+# セーブ + A (y lo que pregunte: arriba + A, B), ロード + A (en el port real, stub fn_8009B514), 戻る + A, B al menú. Ritmo del port.
+# RKO (29/10/26 09:07) — T5.76 (C): reordenado: ロード antes que セーブ (en el port real, セーブ deja el menú parado en el stub fn_8009B58C;
+# en el híbrido vuelve sin decir nada) y esperas largas con B tras cada una.
+@200 START 5
++60 SY+ 4               # arriba 1: ゲーム設定
++60 A 4
+@900 SX+ 4              # メモリーカード (derecha 2)
+@960 SX+ 4
+@1100 A 4
+@1300 SY- 4             # オートセーブ: abajo 2, derecha
+@1340 SY- 4
+@1400 SX+ 4
+@1500 SY+ 4             # ロード (arriba 1)
+@1560 A 4               # en el port real: stub fn_8009B514
+@1900 SY+ 4             # si pregunta: arriba + A
+@1960 A 4
+@2300 B 4
+@2600 SY+ 4             # セーブ (arriba 1)
+@2660 A 4               # en el port real: stub fn_8009B58C (el menú se queda)
+@3000 SY+ 4
+@3060 A 4
+@3400 B 4
+@3700 SY- 4             # 戻る (abajo 3)
+@3740 SY- 4
+@3780 SY- 4
+@3840 A 4
+@4200 B 4               # menú principal
+@4600 -
+tail 300

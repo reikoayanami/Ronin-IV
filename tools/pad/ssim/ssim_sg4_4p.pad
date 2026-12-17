@@ -1,0 +1,28 @@
+# RKO (05/11/26 21:57) — T7.15 (C): estado 9 de docs/f7/verificacion.md §2.6, SG4JDA, cuatro mandos (ports 4): Battle Mode → 4 Player Battle
+# (izquierda 2, modo 20) → cada mando confirma lo que tiene su cursor al salir (P1 8, P2 38, P3 1, P4 37: nada de Random Select, que
+# depende del azar) → las A de los cuatro que pide la selección (camino de sg4_modo20.pad) → escenario parado con un paso del stick
+# (la lista gira sola en SCON4) → combate de cuatro.
+#   estado 9: los cuatro luchadores en el escenario, antes de su entrada = ancla 2 + k (estados.md)
+ports 4
+ancla escena=3 tope=3000         # 0: título
++400 START 5                     # título → menú principal (cursor en Battle Mode)
++150 A 4                         # Battle Mode → submenú
++80 SX- 4                        # izquierda 2: 4 Player Battle (modo 20)
++80 SX- 4
++80 A 4
+ancla escena=5 tope=2000         # 1: selección de cuatro
++300 A 4                         # P1 (8)
++700 A 4
++700 P2:A 4                      # P2 (38)
++700 P2:A 4
++700 P3:A 4                      # P3 (1)
++700 P3:A 4
++700 P4:A 4                      # P4 (37)
++700 P4:A 4
+repeat 7
++700 A,P2:A,P3:A,P4:A 4          # confirmaciones (la última abre el escenario)
+end
++700 SY- 4                       # escenario: parar la lista
++300 A,P2:A,P3:A,P4:A 4          # escenario elegido
+ancla escena=6 tope=2000         # 2: combate
++1200 -

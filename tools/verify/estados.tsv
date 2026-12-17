@@ -1,0 +1,93 @@
+# RKO (06/11/26 21:39) — T7.18 (C): el MANIFIESTO de los estados de imagen de la puerta (ADR 006; docs/f7/verificacion.md §2.4-§2.6;
+# docs/verify/estados.md, combate.md y efectos.md). 64 estados: los 10 de T7.15 rehechos con Dolphin manual (3, 7 y 8 con el ancla de
+# luchadores libres: ssim_g4_entreno_libres.pad), los 18 de combate de T7.16 y los 36 de efectos de T7.17. Las imágenes NO van a git:
+# las hace tools/verify/referencias.sh en build/ref/imagen/ (dolphin/ y golden/) y las juzga tools/verify/puerta.sh (puerta.py, de B).
+# Generado por build/t718/c/manifiesto.py desde las medidas; se edita a mano a partir de aquí. TSV con cabecera; columnas por NOMBRE:
+#   estado        id único (= nombre de las PNG: <estado>.png)
+#   guion         tools/pad/ssim/<guion>.pad (tabla anclada de padgen.py: --anclada para el port, --anclada-bin para el T-DOL)
+#   iso           G4NJDA | SG4JDA (orig/<iso>/<iso>.iso)
+#   ancla, d      el estado = frame lógico ANCLA k + d (port: ANCLA de stderr; Dolphin: anclas.txt del T-DOL)
+#   desfase       j*: la imagen de Dolphin es la del frame lógico ANCLA k + d + desfase (la carga más larga de Dolphin DENTRO de la escena)
+#   K             ventana de búsqueda (± frames) con la que se midió el desfase (build/t71x/c/estado.py --K; para volver a medirlo)
+#   frames_port   SCON4_MAX_FRAMES del guion en el port · imagenes_dol: --frames del T-DOL (tope de imágenes)
+#   copia, imagen la copia del EFB al XFB del port (SCON4_GXFIFO_LOG, SCON4_VENTANA_LOTE) y la imagen de Dolphin (--shots) con las que
+#                 salió; referencias.sh las pide en una pasada y comprueba con los mapas de esa ejecución que son las del frame lógico
+#   excluir       «-» o rectángulos x0,y0,x1,y1 (640×480, semiabiertos) con azar o fase conocidos, fuera de las cifras (B)
+#   umbral        «-», «solo_port» (azar que cambia toda la imagen: solo se juzga port frente a port) o «ssim=…,peor=…,bajo=…,dif=…» (B)
+#   trato         imagen | quieta | fase | azar (informativo) · origen: tramo que lo midió · nota: qué se ve y por qué el trato
+# Semilla SCON4_SEED / --seed 0x00C0FFEE. Dolphin 2606 nogui: --video OGL -C Graphics.Hacks.FastTextureSampling=False (tdol_anclado.sh).
+# Port: scon4-core --ventana con SCON4_VENTANA_OCULTA=1, escala 1, SCON4_UNIMPL=tolerant, copias «interna», sin antiparpadeo.
+# RKO (06/11/26 22:57) — T7.18 (R): trato «azar» (no «imagen») en e-o1, e-o2 y g-o1, que excluyen el polvo de Naruto (informativo; las cifras no cambian).
+# RKO (23/11/26 21:48) — T8.24 (A): 4 estados del VÍDEO (G4NJDA, tools/pad/ssim/video_g4_intro.pad, con SCON4_VIDEOS=1 por su línea «port-entorno»):
+# anclados al fotograma del vídeo (mem=0x8024039C,N: lbl_80240358+0x44), no al frame absoluto; d = 0 = el 1.er frame lógico con el contador a N
+# (ahí los dos lados pintan el fotograma N; en d = ±1 el port va un frame lógico por delante: lee la textura al cerrar el frame, ver la nota).
+# Sus referencias van en build/ref_videos/imagen (REF=…), no en build/ref/imagen. Estado 1 revisado (nota).
+estado	guion	iso	ancla	d	desfase	K	frames_port	imagenes_dol	copia	imagen	excluir	umbral	trato	origen	nota
+1	ssim_g4_titulo	G4NJDA	0	76	158	25	600	5800	150	5477	-	-	imagen	T7.15 (rehecho en T7.18; revisado en T8.24)	entrada del título · T8.24: los logotipos de Tomy y Eighting (vídeos h4m) son ahora los estados v-tomy y v-8ing; con SCON4_VIDEOS=1 el port llega al título en f = 5107 (Dolphin 5227) y la imagen del estado 1 es la MISMA (md5) que sin vídeos: el desfase +158 es la carga del título en Dolphin dentro de la escena 3, no los vídeos; el estado sigue sin vídeos (las referencias de siempre)
+2	ssim_sg4_titulo	SG4JDA	0	400	16	30	600	1000	474	597	-	-	quieta	T7.15 (rehecho en T7.18)	título quieto (parpadeo del rayo: varias j empatan)
+3	ssim_g4_entreno_libres	G4NJDA	0	765	-33	60	5600	11800	839	5975	0,112,352,304;368,64,608,480	-	fase	T7.15 (rehecho en T7.18)	menú principal, cursor en しゅぎょう (Sakura habla en bucle: desfase no estable) · puerta (B): fase: Sakura habla en bucle (cara y pelo) y el brillo del botón con el cursor late con otra fase (desfase −33 no estable, T7.15); 54,5 %: excepción al presupuesto, lo que se mide (texto de los botones, cabecera, barra de abajo) es lo que cubre el estado
+7	ssim_g4_entreno_libres	G4NJDA	3	1019	0	30	5600	11800	4956	10229	-	-	imagen	T7.15 (rehecho en T7.18)	entreno: el B de Ino conectando (= ancla 2 + 1213 de T7.15; con el ancla de libres, misma fase)
+8	ssim_g4_entreno_libres	G4NJDA	3	1282	0	30	5600	11800	5219	10492	-	-	quieta	T7.15 (rehecho en T7.18)	entreno con la pausa abierta (= ancla 2 + 1476 de T7.15; imagen quieta)
+4	ssim_g4_2p	G4NJDA	1	534	49	60	4000	9400	1544	6751	112,48,304,336;96,336,288,432	-	fase	T7.15 (rehecho en T7.18)	selección con dos cursores (marcos y brillo de los retratos) · puerta (B): fase: la animación de espera del modelo 3D de Kakashi (la selección de Dolphin arranca 49 frames tarde: el modelo, no)
+6	ssim_g4_2p	G4NJDA	2	235	111	25	4000	9400	3720	8972	-	-	imagen	T7.15 (rehecho en T7.18)	presentación del escenario 三竦み, antes de la entrada
+5	ssim_sg4_ita	SG4JDA	1	534	49	60	3800	4100	1338	1483	96,64,304,336;128,368,176,416;224,368,304,432	-	fase	T7.15 (rehecho en T7.18)	selección de SCON4, 39 casillas (marcos y brillo de los retratos) · puerta (B): fase: la animación de espera del modelo 3D de Itachi (igual que el 4)
+10	ssim_sg4_ita	SG4JDA	2	241	135	25	3800	4100	3520	3732	-	-	imagen	T7.15 (rehecho en T7.18)	Itachi contra Kisame, vuelo de cámara
+9	ssim_sg4_4p	SG4JDA	2	289	224	30	12600	13200	12510	12798	-	-	imagen	T7.15 (rehecho en T7.18)	4 Player Battle, los cuatro en el escenario (vuelo de cámara)
+c-v	combate_sg4_cerezos	SG4JDA	3	40	0	40	10000	11500	7579	7789	-	-	imagen	T7.16	Konoha Gates - Night, Orochimaru / Jiraiya: vuelo de cámara
+c-e	combate_sg4_cerezos	SG4JDA	3	200	0	40	10000	11500	7739	7949	128,112,176,160;272,176,336,240	-	azar	T7.16	Konoha Gates - Night, Orochimaru / Jiraiya: entrada de P2; azar: Jiraiya parpadea en el port y no en Dolphin · puerta (B): azar: Jiraiya parpadea en el port y no en Dolphin (el ojo), y su pelo en la entrada
+c-q	combate_sg4_cerezos	SG4JDA	3	680	0	40	10000	11500	8219	8429	-	-	imagen	T7.16	Konoha Gates - Night, Orochimaru / Jiraiya: quietos, libres
+c-g	combate_sg4_cerezos	SG4JDA	3	920	0	40	10000	11500	8459	8669	368,368,464,448	-	azar	T7.16	Konoha Gates - Night, Orochimaru / Jiraiya: el B de P1; azar: polvo bajo el pie de Jiraiya · puerta (B): azar: la nube de polvo bajo el pie de Jiraiya (Dolphin la tiene, el port no; HSD_Rand tras las cargas, T7.16)
+c-r	combate_sg4_cerezos	SG4JDA	3	1440	0	40	10000	11500	8979	9189	-	-	imagen	T7.16	Konoha Gates - Night, Orochimaru / Jiraiya: tras dos golpes
+c-w	combate_sg4_cerezos	SG4JDA	3	2240	0	40	10000	11500	9779	9989	-	-	imagen	T7.16	Konoha Gates - Night, Orochimaru / Jiraiya: los dos en el borde izquierdo
+a-v	combate_sg4_agua	SG4JDA	3	40	0	40	10000	11500	5923	6161	-	-	imagen	T7.16	Great Naruto Bridge, Kakashi / Naruto: vuelo de cámara
+a-e	combate_sg4_agua	SG4JDA	3	200	0	40	10000	11500	6083	6321	-	-	imagen	T7.16	Great Naruto Bridge, Kakashi / Naruto: entrada de P2
+a-q	combate_sg4_agua	SG4JDA	3	680	0	40	10000	11500	6563	6801	-	-	imagen	T7.16	Great Naruto Bridge, Kakashi / Naruto: quietos, libres
+a-g	combate_sg4_agua	SG4JDA	3	920	0	40	10000	11500	6803	7041	-	-	imagen	T7.16	Great Naruto Bridge, Kakashi / Naruto: el B de P1
+a-r	combate_sg4_agua	SG4JDA	3	1440	0	40	10000	11500	7323	7561	-	-	imagen	T7.16	Great Naruto Bridge, Kakashi / Naruto: tras dos golpes
+a-w	combate_sg4_agua	SG4JDA	3	2240	0	40	10000	11500	8123	8361	-	-	imagen	T7.16	Great Naruto Bridge, Kakashi / Naruto: los dos en el borde izquierdo
+n-v	combate_sg4_noche	SG4JDA	3	40	0	40	10000	11500	4899	5096	-	-	azar	T7.16	Tanzaku Castle, Sakura / Rock Lee: vuelo de cámara; azar: luciérnagas en otros sitios
+n-e	combate_sg4_noche	SG4JDA	3	200	0	40	10000	11500	5059	5256	272,64,384,144;320,352,368,400;576,352,624,400	-	azar	T7.16	Tanzaku Castle, Sakura / Rock Lee: entrada de P2; azar: cejas y ojos de Rock Lee en su entrada · puerta (B): azar: cejas y ojos de Rock Lee en su entrada y dos luciérnagas de Tanzaku Castle
+n-q	combate_sg4_noche	SG4JDA	3	680	0	40	10000	11500	5539	5736	-	-	imagen	T7.16	Tanzaku Castle, Sakura / Rock Lee: quietos, libres
+n-g	combate_sg4_noche	SG4JDA	3	920	0	40	10000	11500	5779	5976	320,368,384,448	-	azar	T7.16	Tanzaku Castle, Sakura / Rock Lee: el B de P1; azar: luciérnagas en otros sitios · puerta (B): azar: luciérnagas de Tanzaku Castle en otro sitio (el port sí las tiene)
+n-r	combate_sg4_noche	SG4JDA	3	1440	0	40	10000	11500	6299	6496	-	-	imagen	T7.16	Tanzaku Castle, Sakura / Rock Lee: tras dos golpes
+n-w	combate_sg4_noche	SG4JDA	3	2240	0	40	10000	11500	7099	7296	-	-	imagen	T7.16	Tanzaku Castle, Sakura / Rock Lee: los dos en el borde izquierdo
+e-m1	combate_sg4_efectos	SG4JDA	0	410	0	40	14300	16000	484	591	384,80,608,480;208,352,432,416	-	fase	T7.17	fundido título → menú; fase: Sakura entra y «PRESS START» parpadea · puerta (B): fase: Sakura que entra en el menú y el «PRESS START BUTTON» que parpadea (empezaron en otro frame respecto al ancla: cargas)
+e-m2	combate_sg4_efectos	SG4JDA	2	-15	0	40	14300	16000	6438	6532	-	solo_port	fase	T7.17	fundido a blanco al elegir escenario; fase: retratos y nombres animados durante el fundido · puerta (B): fase: retratos y nombres animados durante el fundido a blanco (64 % de la imagen)
+e-m3	combate_sg4_efectos	SG4JDA	2	20	22	40	14300	16000	6473	6586	-	-	imagen	T7.17	del blanco a la pantalla VS
+e-a	combate_sg4_efectos	SG4JDA	3	720	0	6	14300	16000	7441	7668	448,352,528,448	-	azar	T7.17	Naruto 4X (el aura); azar: polvo al pie de Naruto · puerta (B): azar: el polvo al pie de Naruto en su 4X (T7.17)
+e-o1	combate_sg4_efectos	SG4JDA	3	2150	0	6	14300	16000	8871	9098	288,384,384,480	-	azar	T7.17	técnica final de Lee: destello · puerta (B): azar: la nube de polvo al pie de Naruto en el destello de la técnica final de Lee
+e-o2	combate_sg4_efectos	SG4JDA	3	2170	0	6	14300	16000	8891	9118	288,352,336,416	-	azar	T7.17	técnica final de Lee: corte con fondo negro · puerta (B): azar: el mismo polvo en el corte con fondo negro
+e-o3	combate_sg4_efectos	SG4JDA	3	2200	0	6	14300	16000	8921	9148	-	-	imagen	T7.17	técnica final de Lee: estela oscura
+e-o4	combate_sg4_efectos	SG4JDA	3	2300	0	6	14300	16000	9021	9248	-	solo_port	azar	T7.17	técnica final de Lee: lluvia y líneas; azar: líneas de velocidad, lluvia y rocas · puerta (B): azar: lluvia y líneas de velocidad de la técnica final de Lee
+e-o5	combate_sg4_efectos	SG4JDA	3	2380	0	6	14300	16000	9101	9328	-	solo_port	azar	T7.17	técnica final de Lee: desenfoque radial; azar: líneas de velocidad, lluvia y rocas · puerta (B): azar: desenfoque radial con las rocas y la cámara en otro sitio
+e-o6	combate_sg4_efectos	SG4JDA	3	2390	1	6	14300	16000	9111	9339	-	solo_port	azar	T7.17	técnica final de Lee: destello blanco; azar: plano tras la explosión · puerta (B): azar: destello blanco con otra cámara
+e-o7	combate_sg4_efectos	SG4JDA	3	2410	-2	6	14300	16000	9131	9356	-	solo_port	azar	T7.17	técnica final de Lee: humo; azar: plano tras la explosión (Lee de cerca / plano general) · puerta (B): azar: el plano tras la explosión (el port corta a Lee de cerca, Dolphin a un plano general)
+e-va	combate_sg4_efectos	SG4JDA	3	4430	0	6	14300	16000	11151	11378	-	-	imagen	T7.17	la valla (encuadre de la captura del usuario)
+e-k1	combate_sg4_efectos	SG4JDA	3	4445	0	6	14300	16000	11166	11393	-	-	imagen	T7.17	técnica final de Naruto: destello
+e-k2	combate_sg4_efectos	SG4JDA	3	4460	0	6	14300	16000	11181	11408	-	-	imagen	T7.17	técnica final de Naruto: primer plano
+e-k3	combate_sg4_efectos	SG4JDA	3	4475	0	6	14300	16000	11196	11423	-	-	imagen	T7.17	técnica final de Naruto: fondo negro
+e-k4	combate_sg4_efectos	SG4JDA	3	4505	-1	6	14300	16000	11226	11452	-	solo_port	azar	T7.17	técnica final de Naruto: estela oscura; azar: estela con otra cámara · puerta (B): azar: la estela de la técnica final de Naruto con otra cámara
+e-k5	combate_sg4_efectos	SG4JDA	3	4550	-6	6	14300	16000	11271	11492	-	solo_port	azar	T7.17	técnica final de Naruto: aura roja; azar: estela con otra cámara · puerta (B): azar: el aura roja con otra cámara
+e-k6	combate_sg4_efectos	SG4JDA	3	4610	-1	6	14300	16000	11331	11557	-	solo_port	azar	T7.17	técnica final de Naruto: final; azar: estela con otra cámara · puerta (B): azar: el final de la técnica con otra cámara
+e-x1	combate_sg4_efectos	SG4JDA	3	5400	0	6	14300	16000	12121	12348	-	solo_port	azar	T7.17	KO: golpe final; azar: cámara del golpe del KO · puerta (B): azar: la cámara del golpe final del KO (otro ángulo)
+e-x2	combate_sg4_efectos	SG4JDA	3	5450	0	6	14300	16000	12171	12398	-	solo_port	azar	T7.17	KO: «Point!»; azar: cámara tras el KO · puerta (B): azar: la cámara del KO («Point!») un poco movida: todo el fondo
+e-x3	combate_sg4_efectos	SG4JDA	3	5650	0	6	14300	16000	12371	12598	-	-	imagen	T7.17	fundido cruzado a la 2.ª ronda
+e-x4	combate_sg4_efectos	SG4JDA	3	5710	0	6	14300	16000	12431	12658	-	-	imagen	T7.17	«Get Ready»
+e-p1	combate_sg4_efectos	SG4JDA	3	6600	0	6	14300	16000	13321	13548	-	-	imagen	T7.17	la pausa (START mantenido)
+e-p2	combate_sg4_efectos	SG4JDA	3	7130	0	6	14300	16000	13851	14078	-	-	imagen	T7.17	la pausa, más tarde
+g-m1	combate_g4_efectos	G4NJDA	0	410	0	40	10600	17000	484	5652	368,80,608,480;208,336,448,416	-	fase	T7.17	fundido título → menú; fase: Sakura entra y «PRESS START» parpadea · puerta (B): fase: lo mismo en G4NJDA
+g-o1	combate_g4_efectos	G4NJDA	3	2485	0	6	10600	17000	6578	11848	240,400,304,480	-	azar	T7.17	técnica final de Lee (1) · puerta (B): azar: el polvo al pie de Naruto en el destello (G4NJDA)
+g-o2	combate_g4_efectos	G4NJDA	3	2508	0	6	10600	17000	6601	11871	-	-	imagen	T7.17	técnica final de Lee (2)
+g-o3	combate_g4_efectos	G4NJDA	3	2538	0	6	10600	17000	6631	11901	-	solo_port	azar	T7.17	técnica final de Lee (3); azar: líneas de velocidad, lluvia y rocas · puerta (B): azar: lluvia, rocas y líneas de velocidad en otros sitios (44 % de la imagen)
+g-o4	combate_g4_efectos	G4NJDA	3	2628	0	6	10600	17000	6721	11991	-	solo_port	azar	T7.17	técnica final de Lee (4); azar: líneas, lluvia y rocas · puerta (B): azar: líneas de velocidad y rocas (G4NJDA)
+g-o5	combate_g4_efectos	G4NJDA	3	2718	0	6	10600	17000	6811	12081	-	solo_port	azar	T7.17	técnica final de Lee (5); azar: líneas, lluvia y rocas · puerta (B): azar: desenfoque radial con otra cámara (G4NJDA)
+g-o6	combate_g4_efectos	G4NJDA	3	2748	0	6	10600	17000	6841	12111	-	solo_port	azar	T7.17	técnica final de Lee (6); azar: líneas, lluvia y rocas · puerta (B): azar: humo y cámara (G4NJDA)
+g-x1	combate_g4_efectos	G4NJDA	3	4048	-3	6	10600	17000	8141	13408	-	solo_port	azar	T7.17	KO: golpe final; azar: cámara del golpe del KO · puerta (B): azar: la cámara del golpe final del KO (G4NJDA)
+g-x2	combate_g4_efectos	G4NJDA	3	4138	0	6	10600	17000	8231	13501	-	-	imagen	T7.17	KO: «一本!»
+g-x3	combate_g4_efectos	G4NJDA	3	4348	0	6	10600	17000	8441	13711	-	-	imagen	T7.17	fundido cruzado a la 2.ª ronda
+g-p1	combate_g4_efectos	G4NJDA	3	5188	0	6	10600	17000	9281	14551	-	-	imagen	T7.17	lo que abre START mantenido
+g-p2	combate_g4_efectos	G4NJDA	3	5428	0	6	10600	17000	9521	14791	-	-	imagen	T7.17	lo que abre START mantenido, más tarde
+v-tomy	video_g4_intro	G4NJDA	1	0	0	3	3300	3600	329	442	-	-	imagen	T8.24	Tomy: fotograma 100 del logotipo (P) · ancla mem=0x8024039C,N, d = 0 (port f = 73 + 246/515/1853/3081; Dolphin 193 + 245/514/1852/3080); en d = ±1 el port pinta un fotograma del vídeo antes que Dolphin (cambia en los d impares, Dolphin en los pares: T8.24 A)
+v-8ing	video_g4_intro	G4NJDA	2	0	0	3	3300	3600	610	723	-	-	imagen	T8.24	Eighting: fotograma 45 del logotipo (P; el 8ing es mudo) · ancla mem=0x8024039C,N, d = 0 (port f = 73 + 246/515/1853/3081; Dolphin 193 + 245/514/1852/3080); en d = ±1 el port pinta un fotograma del vídeo antes que Dolphin (cambia en los d impares, Dolphin en los pares: T8.24 A)
+v-ai	video_g4_intro	G4NJDA	3	0	0	3	3300	3600	1960	2073	-	-	imagen	T8.24	apertura: fotograma 601 (I, decodificado 600) · ancla mem=0x8024039C,N, d = 0 (port f = 73 + 246/515/1853/3081; Dolphin 193 + 245/514/1852/3080); en d = ±1 el port pinta un fotograma del vídeo antes que Dolphin (cambia en los d impares, Dolphin en los pares: T8.24 A)
+v-ap	video_g4_intro	G4NJDA	4	0	0	3	3300	3600	3188	3301	-	-	imagen	T8.24	apertura: fotograma 1215 (P, decodificado 1214) · ancla mem=0x8024039C,N, d = 0 (port f = 73 + 246/515/1853/3081; Dolphin 193 + 245/514/1852/3080); en d = ±1 el port pinta un fotograma del vídeo antes que Dolphin (cambia en los d impares, Dolphin en los pares: T8.24 A)

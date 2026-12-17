@@ -1,0 +1,26 @@
+# RKO (05/11/26 22:56) — T7.15 (C): CONFIRMACIÓN del dato de Tayuya (T5.77: en sg4_modo_3mc_score el relevo del 3MC pone 0xCC en sceneWork+0x64
+# y el guion de Tayuya, chr/tay/0000.seq, arranca el hilo 5 en tabla[0xCC], que en el fichero de SCON4 es relleno 0xCC: el port cae
+# con rc 139; en la consola el opcode 0xCC salta a media función de get_song). La entrada del relevo es 0xC7-0xCC según el modo
+# (fn_80050B64, code_8004cfac.c): 0xCC es la de スコアアタック de 3MC (modo 4), la de sg4_modo_3mc_score. En Battle Mode → Three Man
+# Cell (modo 12) no hay relevo sin KO y el tiempo acaba el combate (probado: build/t715/c/viejo/conf_tayuya_batalla.pad). Aquí: Three
+# Man Cell (2 arriba desde Battle Mode) → Score Attack (la carta inicial, modo 4) → P1 = 8 y Tayuya (5 arriba: tras la 1.ª elección
+# el cursor no baja) y la que siga → combate contra el equipo de la CPU (sale al azar: puede no ser el del port) con P1 QUIETO: la
+# CPU deja fuera a Naruto y entra Tayuya con el relevo.
+ancla escena=3 tope=3000         # 0: título
++400 START 5
++150 SY+ 4                       # Three Man Cell: 2 arriba desde Battle Mode
++40 SY+ 4
++80 A 4                          # submenú (Score Attack, la carta inicial)
++80 A 4                          # Score Attack (modo 4)
+ancla escena=5 tope=2000         # 1: selección del equipo
++300 A 4                         # P1: 8
++400 -
+repeat 5
++30 SY+ 4                        # 5 arriba → índice 34 = 35 (Tayuya)
+end
++400 A 4                         # P1: Tayuya
++700 A 4                         # P1: la siguiente
++700 A 4                         # confirmaciones
++700 A 4
+ancla escena=6 tope=3000         # 2: combate (P1 quieto)
++12000 -

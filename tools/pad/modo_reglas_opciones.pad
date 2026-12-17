@@ -1,0 +1,65 @@
+# RKO (29/10/26 08:52) — T5.76 (C): G4NJDA, ゲーム設定 (ルール/記録; menú principal arriba 1) → ゲームオプション (la carta inicial): cambia cada
+# opción salvo 振動 (con él, SEQ-UNIMPL 61/3C: ver modo_reglas_cartas.pad) y comprueba que se aplica en un combate de 2人で対戦.
+# Filas (abajo, sin vuelta): むずかしさ (1 2 3), ラウンド数 (1 2 3 5), 試合時間 (30 60 90 ∞), 試合時間(3vs3) (180 ∞), 攻撃力 (1 2 3),
+# 振動 (あり なし), 戻る; izquierda/derecha cambian el valor y DAN LA VUELTA (試合時間: 60 → izquierda 30 → ∞ → 90; con izquierda 3
+# el combate sale con 90). Aquí, izquierda 1 en むずかしさ, ラウンド数 y 試合時間 (→ 30) y derecha 1 en 3vs3 y 攻撃力; 戻る + A; B al menú
+# principal → 1人から4人 → 2人で対戦 (izquierda 1) → P1 abajo 2, P2 arriba 2, escenario → combate con entrada variada de los dos (el
+# contador sale con 30, no con 60: la opción se aplica) → fin del combate → menú principal. Ritmo del port.
+ports 2
+@200 START 5
++60 SY+ 4               # arriba 1: ゲーム設定
++60 A 4
+@900 A 4                # ゲームオプション (cursor en むずかしさ)
+@1050 SX- 4             # むずかしさ: izquierda 1
++30 SY- 4               # ラウンド数: izquierda 1 (→ 1)
++30 SX- 4
++30 SY- 4               # 試合時間: izquierda 1 (60 → 30)
++30 SX- 4
++30 SY- 4               # 試合時間(3vs3): derecha 1 (→ ∞)
++30 SX+ 4
++30 SY- 4               # 攻撃力: derecha 1
++30 SX+ 4
++90 -
++30 SY- 4               # 振動 (sin tocar)
++30 SY- 4               # 戻る
++30 A 4                 # vuelve a las cartas
++120 B 4                # menú principal
++200 SY- 4              # cursor en ゲーム設定 → abajo 3 = １人から４人
++40 SY- 4
++40 SY- 4
++40 A 4
++300 SX- 4              # 2人で対戦
++100 A 4
++300 SY- 4              # P1 abajo 2
++30 SY- 4
++60 A 4
++60 P2:SY+ 4            # P2 arriba 2
++30 P2:SY+ 4
++60 P2:A 4
++150 A,P2:A 4           # escenario
++150 A,P2:A 4
++150 A,P2:A 4
++400 -                  # combate
+repeat 12
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
++8 SY-,B,P2:A 4
++10 Y,P2:Y 4            # salto y golpe en el aire
++6 A,P2:A 4
++10 SX-,R,P2:R 24       # guardia
++10 X,P2:SX- 40         # chakra y técnica
++4 B,P2:X 4
++4 P2:B 4
++10 Z,P2:SY- 4          # sustitución
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B,P2:A 4
++20 X,A,P2:A,P2:B 4
+end
++600 -
+tail 300

@@ -1,0 +1,9 @@
+# RKO (05/11/26 21:53) — T7.15 (C): estado 1 de docs/f7/verificacion.md §2.6, G4NJDA SIN MANDO. El logotipo de Eighting (y el de TOMY) son vídeos
+# HVQM4 (movie/8ing.h4m, movie/Tomy.h4m: escena 1, F8): el port no los tiene (h4m_play en stub, la escena 1 dura 2 copias). Se
+# sustituye por lo más parecido que sí sale en los dos lados: la ENTRADA DEL TÍTULO (destello blanco que funde a negro, fondo 2D con
+# el rayo y el logotipo que entra con zoom; 2D, fundido, texturas I8/RGBA: el mismo riesgo). En Dolphin la escena 3 llega tras la
+# introducción en vídeo (frame ≈ 5227); en el port, en el 73.
+# Ancla 0 = escena 3. Estado 1 = ancla 0 + 90 (port: el logotipo entrando, copia ≈ 164; ver build/t715/c/estados.md).
+# Sin acciones: la tabla solo pone el mando 1 conectado en reposo (como las referencias de T7.1, que eran sin mando).
+ancla escena=3 tope=9000
++600 -                   # cola en reposo (marca el final; el estado cae dentro)

@@ -1,0 +1,23 @@
+# RKO (29/10/26 13:18) — T5.77 (P5), versión anterior: Missions (modo nuevo con el desbloqueo; arriba 3): la tabla de misiones (修行表, rango C: スコアアタック de cada personaje) → la 1.ª («Clear Score Attack w/ over 100000 pts as Naruto»: Naruto contra la serie de la CPU) → combate con entrada variada. Ritmo del port; medido con la build de P4 (los C2 en C) y en el híbrido, 12000 frames (build/t577/p5/modos_nuevos.tsv).
+# RKO (29/10/26 19:12) — T5.78 (P4): copia de tools/pad/sg4_modo_misiones.pad alargada para que la misión acabe: tras entrar en la
+# 1.ª misión («Score Attack» con Naruto; la A del 1314 la confirma), P1 se queda quieto y la CPU gana; con «Continue? Yes/No», derecha a «No» y A (cada 60 frames)
+# para salir de la misión. Menú principal real de SCON4 (anillo de 9, cursor inicial en Battle Mode; SY- = abajo): 8 Missions = arriba 3.
+# RKO (29/10/26 21:07) — T5.78 (R): el guion alargado de P4 (build/t578/p4/pad/) pasa a ser el versionado: con el árbol integrado llega a la tabla de misiones (f=19804, escena 3, menú 8) tras perder la 1.ª misión, determinista (columnas 6 y 7 iguales en dos ejecuciones de 21 000 frames) y sin stubs del juego salvo la tarjeta (fn_80089244). Se pierde la entrada variada del combate de T5.77 (la cubren las スコアアタック de sg4_modo_1p_score). Ejecutarlo con SCON4_MAX_FRAMES=21000.
+@200 START 5            # título → menú principal
+@300 SY+ 4              # Missions: 3 arriba desde Battle Mode
++20 SY+ 4
++20 SY+ 4
+@500 A 4
+@700 A 4                # 1.ª misión de la tabla (rango C)
+@1314 A 4               # la confirma (en el guion original, la A del combate en el 1314): escena 6, modo 2
+@1400 -
+repeat 60               # quieto: la CPU gana (Naruto cae hacia el frame 19500)
++300 -
+end
+repeat 2                # «Continue? Yes/No» (cursor en Yes): derecha a «No» y A. Las filas se consumen ~244 frames más tarde
+                        # que su número (frames sin cola): la derecha y la A de la 1.ª vuelta llegan en el 19694/19708 (pantalla
+                        # «Continue?») y el 19780 vuelve a la tabla de misiones; con más vueltas, la derecha y la A abren la 2.ª
++50 SX+ 4
++10 A 4
+end
+tail 300

@@ -1,0 +1,52 @@
+# RKO (21/10/26 19:58) — T5.71 s2 (scon4): con la ISO de SCON4 (orig/SG4JDA/SG4JDA.iso): título → １人から４人 (el modo
+# que caía con «Random Select», T5.70/T5.71 s1) → la última opción del submenú (izquierda 1: menú 2,9, modo 12, seis
+# huecos de personaje, cuatro mandos) → P1 y P2 en la casilla «Random Select» (un paso arriba en el anillo desde donde
+# sale cada cursor: P1 en el 8, P2 en el 38 y P3 en el 1; P2 necesita dos) y P3/P4 con lo que tengan → escenario →
+# combate (escena 6) con entrada variada de P1 y P2. Mandos 2-4 conectados (ports 4). Ritmo del port. Submenú de
+# １人から４人 con el stick en horizontal: sin moverlo, menú 2,10 → modo 5 (dos huecos; P2 humano); derecha 1 → 2,12 →
+# modo 3 (se queda en la selección); derecha 2 → 2,11 → modo 20 (SEQ-UNIMPL 61/4E); izquierda 1 → 2,9 → modo 12.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Battle Mode sin pasos (antes 2 abajo) + 84 de espera (mapa y comprobación: build/t577/p5/).
+ports 4
+@200 START 5
++84 -                   # Battle Mode (１人から４人) es la opción inicial: sin pasos (antes, 2 abajo; 2 × 44, mismos frames)
++40 A 4
++60 SX- 4               # submenú: izquierda 1 (modo 12)
++60 A 4                 # escena 5 (selección) hacia el frame 552
++200 -
++30 SY+ 4               # P1: un paso arriba → «Random Select»
++30 P2:SY+ 4            # P2: dos pasos arriba → «Random Select»
++30 P2:SY+ 4
++100 A 4                # P1 confirma (al azar)
++100 A 4
++100 P2:A 4             # P2 confirma (al azar)
++100 P2:A 4
++100 P3:A 4             # P3 (1)
++100 P3:A 4
++100 P4:A 4
++100 P4:A 4
+repeat 6
++150 A,P2:A,P3:A,P4:A 4 # confirmaciones y escenario
+end
+@2400 -                 # combate: escena 6 hacia el 2100, personajes hacia el 2200
+repeat 6
++10 SX+ 30
++4 A 4
++4 A 4
++4 A,P2:B 4
++4 A 4
++10 B,P2:SX- 4
++8 SX+,B 4
++8 SY-,B,P2:A 4
++10 Y 4
++6 A,P2:A 4
++10 SX-,R 24
++10 X 40                # chakra y técnica
++4 B,P2:X 4
++10 Z 4
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B 4
++20 X,A,P2:A 4
+end
++900 -
+tail 900

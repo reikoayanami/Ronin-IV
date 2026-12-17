@@ -1,0 +1,54 @@
+# RKO (16/10/26 19:44) — T5.68: con la ISO de SCON4 (orig/SG4JDA/SG4JDA.iso): título → 練習 → スリーマンセル (modo 7), que
+# SCON4 convierte en el entrenamiento de 1 contra 1 (modo 6, training_mode_css_init) con la pausa normal del entrenamiento
+# (training_mode_menu_handler) y no la de depuración → P1 = 12 (12 a la derecha) contra el muñeco → combate con entrada
+# variada → pausa: el 技表 (opción 9; el puerto que pausó) y cerrar. Ritmo del port.
+# RKO (16/10/26 20:41) — T5.68 (rev-scon4): ajustado al stick corregido de handle_stick_movement (pad0.c, T5.68
+# «personajes»): con el fallo, cualquier inclinación encendía las 4 direcciones, que en el menú principal valían
+# «arriba» y en el anillo de la selección «abajo». Ahora el menú principal va con SY+ (antes SY-) y la selección con
+# SY- (antes SX+). Mismas escenas y mismos stubs que el guion viejo con HEAD; con el guion viejo y todo el tramo
+# integrado, el menú acababa en otro modo (y sg4_entreno/sg4_3mc caían en seq_init con chr 28077).
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Practice = 2 abajo (antes 2 arriba) (mapa y comprobación: build/t577/p5/).
+@200 START 5
+repeat 2
++40 SY- 4               # 2 abajo desde Battle Mode: Practice (練習ができるモード)
+end
++40 A 4                 # submenú en スリーマンセル (la primera)
++60 A 4                 # escena 5
++200 -
+repeat 12
++30 SY- 4               # P1 (abajo en el anillo)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival
++150 A 4
++150 A 4
++150 A 4
++150 A 4
+@2800 -                 # combate
+repeat 4
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SY+,B 4
++10 Y 4
++4 B 4
++10 X 60
++4 B 4
++10 R 30
++10 SX-,SY- 20
++10 A,B 4
+end
++120 START 4            # pausa del entrenamiento (cursor en la 1)
+repeat 8
++20 SY- 4               # hasta la 9 (技表)
+end
++30 A 4                 # 技表
+repeat 4
++30 SY- 4
+end
++40 B 4                 # cerrar el 技表
++60 START 4             # cerrar la pausa (aplica las opciones)
++600 -
+tail 900

@@ -1,0 +1,68 @@
+# RKO (05/11/26 19:39) — T7.14 (B): parche 2 de aurora: el rectángulo de origen de las copias del EFB a textura, con el redondeo
+# del rasterizador en vez del del scissor. Va encima del parche 1 (toca lib/gx/gx_shared.cpp, que crea el 1).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: con la resolución interna a una escala no entera (la de la ventana, escala 0, p. ej. 941×706 o 1373×1030), copy_tex
+# mapeaba el rectángulo lógico con map_logical_scissor, que redondea hacia fuera (floor/ceil). Con 256 × 1,2 = 307,2 entraba en
+# la copia el píxel 307, que el dibujo que rellena la región no pinta (su centro, 307,5, cae fuera). Las sombras de HSD se dibujan
+# en una región de 256×256 rellena entera, se copian a una textura I4 y el suelo y los objetos la leen con CLAMP: ese borde sin
+# pintar (negro) se estiraba por todo lo que cae fuera de la región y salían polígonos negros enormes en el suelo y en farolas
+# (sesión con ventana del usuario, T7.14). Ahora entran los píxeles cuyo centro cae dentro del rectángulo escalado,
+# [ceil(a − 0,5), ceil(b − 0,5)), los mismos que pinta un dibujo que lo cubre. A escala entera da exactamente lo mismo (dffview de
+# un combate de SG4JDA a escalas 1, 2 y 3: las 48 capturas con el mismo md5 con y sin el parche).
+--- a/lib/gx/gx_shared.cpp	2026-11-05 19:37:14.882857837 +0100
++++ b/lib/gx/gx_shared.cpp	2026-11-05 19:37:14.882857837 +0100
+@@ -30,11 +30,51 @@
+   const auto scaledHeight = std::max<u32>(static_cast<u32>(std::lround(static_cast<float>(logicalHeight) * scaleY)), 1);
+   return {scaledWidth, scaledHeight};
+ }
++
++// SCON4 (T7.14): el rectángulo de origen de una copia del EFB, con el redondeo del rasterizador. map_logical_scissor
++// redondea hacia fuera (floor/ceil), que vale para un scissor, pero en una copia con una escala no entera mete el píxel
++// de borde que el dibujo de la región solo cubre en parte, y el rasterizador no lo pinta (su centro queda fuera): con
++// 256 × 1,2 = 307,2, el píxel 307 entra en la copia y nadie lo ha dibujado. Las sombras de HSD se dibujan en una región
++// de 256×256 que se rellena entera, se copian a una textura I4 y el suelo la lee con CLAMP: ese borde sin pintar se
++// estira por todo lo que cae fuera de la región y el suelo sale negro (T7.14, sesión del usuario a escala de ventana).
++// Aquí entran los píxeles cuyo centro cae dentro del rectángulo lógico escalado, [ceil(a − 0,5), ceil(b − 0,5)): los
++// mismos que pinta un dibujo que lo cubre. A escala entera da lo mismo que antes.
++aurora::gfx::ClipRect map_logical_copy_rect(const aurora::gfx::ClipRect& logicalRect) {
++  if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
++    return logicalRect;
++  }
++  const auto [logicalFbWidth, logicalFbHeight] = aurora::gx::logical_fb_size();
++  const auto [targetWidth, targetHeight] = aurora::gfx::get_render_target_size();
++  if (logicalFbWidth == 0 || logicalFbHeight == 0 || targetWidth == 0 || targetHeight == 0) {
++    return logicalRect;
++  }
++  const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
++  const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
++  const auto pixel = [](float v, uint32_t max) {
++    return std::clamp(static_cast<int32_t>(std::ceil(v - 0.5f)), 0, static_cast<int32_t>(max));
++  };
++  const int32_t left = pixel(static_cast<float>(logicalRect.x) * scaleX, targetWidth);
++  const int32_t top = pixel(static_cast<float>(logicalRect.y) * scaleY, targetHeight);
++  int32_t right = pixel(static_cast<float>(logicalRect.x + logicalRect.width) * scaleX, targetWidth);
++  int32_t bottom = pixel(static_cast<float>(logicalRect.y + logicalRect.height) * scaleY, targetHeight);
++  if (logicalRect.width > 0 && right <= left) {
++    right = std::min(left + 1, static_cast<int32_t>(targetWidth));
++  }
++  if (logicalRect.height > 0 && bottom <= top) {
++    bottom = std::min(top + 1, static_cast<int32_t>(targetHeight));
++  }
++  return {
++      .x = left,
++      .y = top,
++      .width = std::max(right - left, 0),
++      .height = std::max(bottom - top, 0),
++  };
++}
+ } // namespace
+ 
+ namespace aurora::gx {
+ void copy_tex(const void* dest, GXBool clear) noexcept {
+-  const auto rect = map_logical_scissor(g_gxState.texCopySrc);
++  const auto rect = map_logical_copy_rect(g_gxState.texCopySrc); // SCON4 (T7.14): antes, map_logical_scissor
+   const auto [dstWidth, dstHeight] = scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
+   const auto texCopyFmt = g_gxState.texCopyFmt;
+   const auto copy = texture::resolve_copy_texture({

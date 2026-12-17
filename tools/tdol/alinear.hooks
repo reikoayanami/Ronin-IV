@@ -1,0 +1,10 @@
+# RKO (05/11/26 21:52) — T7.15 (B): ganchos de ALINEACIÓN del T-DOL anclado (tools/oracle/tdol_anclado.sh los junta con
+# seed_random@seed[=0xHEX] y HSD_PadRenewMasterStatus@pad_replay=TABLA.bin). Las referencias de imagen y su mapa salen
+# SIEMPRE de un T-DOL con estos mismos ganchos (cuestan ciclos emulados: cambian la temporización, T4.7/T7.1).
+# - XFB (T5.74): una línea por copia GXCopyDisp = una imagen de dolphin_nogui.sh en modo xfb → frames_map.tsv
+#   (frame lógico 0x80223460, retraceCount de VI 0x802775EC, XFB de destino r3).
+GXCopyDisp=XFB %08x %08x %08x\n;m:0x80223460,m:0x802775EC,r3
+# - LOCK (verificacion.md §2.2, ampliado): por frame lógico, ya calculado el mando (entrada de HSD_PadRenewCopyStatus):
+#   frame, escena (0x80223470), modo (GameCfg+0x14, 0x802261EC), menú [0..1] y [2..3] (s16 de 0x80243160, por pares),
+#   semilla de HSD_Rand (0x80276EF8) y estado de get_random (0x80277030).
+HSD_PadRenewCopyStatus=LOCK %08x %08x %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80223470,m:0x802261EC,m:0x80243160,m:0x80243164,m:0x80276EF8,m:0x80277030

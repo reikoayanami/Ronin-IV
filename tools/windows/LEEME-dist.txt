@@ -1,0 +1,42 @@
+RKO (17/12/26 10:08; aviso «no oficial» 17/12/26 18:42; Rōnin IV 17/12/26 18:53) — T10.13a: el LEEME del paquete de Windows (va en la raíz del paquete, junto a ronin-iv.exe). Borrador para la publicación.
+
+Rōnin IV — port nativo para Windows / native port for Windows
+=============================================================
+Port nativo de «Naruto: Gekitō Ninja Taisen! 4» con el parche SCON4 2.1.0, hecho a partir de una decompilación.
+Proyecto no oficial: no tiene nada que ver con el equipo de SCON4. / Unofficial fan project: not affiliated with the SCON4 team.
+NO incluye el juego: hace falta TU ISO de SCON4 (ID del disco SG4JDA). / The game is NOT included: you need YOUR SCON4 ISO (disc ID SG4JDA).
+
+ES — Cómo se usa
+  1. Descomprime el zip donde quieras (p. ej. C:\Juegos\ronin-iv\). Requisitos: Windows 10 u 11 de 64 bits, una tarjeta gráfica con Vulkan
+     (cualquier NVIDIA, AMD o Intel de los últimos años con su controlador al día) y el «Microsoft Visual C++ Redistributable» x64, que
+     casi todos los PC ya tienen; si falta, ronin-iv.exe lo dice y abre la página de descarga de Microsoft.
+  2. Deja tu ISO de SCON4 (cualquier nombre, .iso o .gcm) en UNA de estas carpetas; el lanzador la reconoce por el ID del disco:
+       a) iso\ dentro de esta carpeta            (lo más sencillo)
+       b) %APPDATA%\scon4\iso\                   (junto a la tarjeta de memoria del port)
+     O arrastra la ISO encima de ronin-iv.exe.
+     (Con la ISO original de GNT4, G4NJDA, también arranca, si no hay ninguna de SCON4.)
+  3. Abre ronin-iv.exe. La primera vez Windows puede decir «Windows protegió su PC» (el programa no va firmado): «Más información» →
+     «Ejecutar de todas formas». La primera partida tarda un poco más: se preparan los sombreadores.
+  Mando: cualquier mando de Xbox, 8BitDo o PlayStation (por posición), o el teclado. F10 o un toque de Back → menú del port (opciones, pantalla
+  4:3/16:9, mandos, sonido, red local) con «Salir del port» arriba; Back + Start mantenidos 2 s → «¿Salir del port?». F11: pantalla
+  completa.
+  Red local (dos PC en la misma red, pestaña «Red» del menú): la primera vez que crees una partida, Windows preguntará si deja a
+  ronin-iv-core.exe usar la red: pulsa «Permitir acceso». Si se pulsó «Cancelar», ejecuta cortafuegos.bat como administrador (clic
+  derecho → «Ejecutar como administrador»): quita el bloqueo y añade la regla para la red «Pública».
+  Dónde guarda: controles, opciones y la tarjeta de memoria en %APPDATA%\scon4\ (mandos.ini, entreno.ini, tarjeta\A\: un .gci por
+  partida guardada, como en Dolphin); cachés en datos\ y un registro por partida en registros\ (si algo falla, el .log de ahí; la
+  .grabacion y el .frames sirven para repetir la partida). Para ver lo que dice el port mientras juegas: ronin-iv-consola.bat.
+  Licencias de lo incluido: licencias\. Versiones: VERSIONES.txt.
+
+EN — How to use
+  1. Unzip anywhere (e.g. C:\Games\ronin-iv\). Needs 64-bit Windows 10 or 11, a Vulkan GPU (any recent NVIDIA, AMD or Intel with an up to
+     date driver) and the Microsoft Visual C++ Redistributable x64 (most PCs have it; ronin-iv.exe tells you and opens Microsoft's download
+     page if it is missing).
+  2. Put your SCON4 ISO (any name, .iso or .gcm) in ONE of these folders; the launcher recognises it by its disc ID:
+       a) iso\ inside this folder   b) %APPDATA%\scon4\iso\
+     Or drop the ISO onto ronin-iv.exe.
+  3. Run ronin-iv.exe. Windows may say «Windows protected your PC» (the program is not signed): «More info» → «Run anyway». The first game
+     takes a bit longer while the shaders are prepared.
+  Controller: any Xbox, 8BitDo or PlayStation pad (positional), or the keyboard. F10 or a tap of Back → port menu, «Exit port» on top; hold
+  Back + Start for 2 s → «Exit the port?». F11: fullscreen. Local network play: allow ronin-iv-core.exe when Windows asks (or run
+  cortafuegos.bat as administrator). Settings and memory card in %APPDATA%\scon4\, logs in registros\, console: ronin-iv-consola.bat.

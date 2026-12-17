@@ -1,0 +1,17 @@
+# RKO (25/09/26 20:50) — Repos de referencia espejados en ~/Projects/scon4-mirrors (tools/mirrors.sh).
+# owner/repo                         uso en el plan
+encounter/dtk-template               # plantilla del proyecto (CC0)
+encounter/aurora                     # port nativo: GX/VI/PAD/DVD/CARD para PC (MIT)
+AxioDL/musyx                         # MusyX 2.0.3 decompilado + backend PC (MIT)
+wowjinxy/KAR                         # Kirby Air Ride: HSD de la misma generación + HVQM4 (CC0)
+zeldaret/tp                          # libs/dolphin SDK 2004 rev2 (CC0)
+zeldaret/tww                         # MetroTRK v0.10, MSL, Runtime (CC0)
+Tilka/hvqm4                          # decoder de vídeo HVQM4 1.3/1.5 bit-exacto (LGPL-2.0-or-later según README; la API no la detecta)
+NicholasMoser/Naruto-GNT-Modding     # G4NJDA.map + docs del motor GNT4 (GPL-3.0)
+NicholasMoser/GNTool                 # FPK/PRS/SEQ: referencia dorada (GPL-3.0)
+doldecomp/gnt4                       # decomp abandonado: solo referencia (sin licencia)
+TwilitRealm/dusklight                # port TP sobre aurora: patrón TARGET_PC, OSThread (CC0)
+ExpansionPak/DolRecomp               # andamio recomp: CPU PPC→C (GPL-3.0)
+ExpansionPak/ModernGekko             # andamio recomp: runtime basado en Dolphin (GPL)
+ExpansionPak/RecompCore              # submódulo Dolphin de ModernGekko, rama moderngekko-vendor
+ExpansionPak/ModernGekko-Template    # plantilla del andamio (sin licencia: fuera del árbol)

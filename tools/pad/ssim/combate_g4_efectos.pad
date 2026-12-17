@@ -1,0 +1,52 @@
+# RKO (06/11/26 11:20) — T7.17 (C): efectos con copias del EFB en combate, G4NJDA (2人で対戦, dos mandos, sin CPU). El camino de ssim_g4_2p.pad
+# (título → 1人から4人 → 2人で対戦; escenario 三竦み) con P1 = Rock Lee (4: 5 abajo en el anillo, 8 1 7 3 11 4) y P2 = Naruto (8), y la
+# pelea de combate_sg4_efectos.pad adaptada (reconocimiento en build/t717/c/recon/ y x/g1*): en G4NJDA el agarre da 1260 de chakra (no 1800),
+# el 4X de Naruto pide el chakra lleno y el tiempo se acaba antes: Lee agarra 8 veces y hace su 5X (la técnica final; la de Naruto
+# no cabe antes de que se acabe el tiempo), agarres hasta el KO, fundido a la 2.ª ronda y la pausa (START mantenido) dos veces.
+# Ancla 3 = mem=0x80243A20,1 (personajes cargados, primer combate desde el arranque). Estados: build/t717/c/efectos.md.
+ports 2
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal (fundido)
++120 -                           # margen: el menú se carga
+repeat 2
++40 SY- 4                        # 2 abajo: 1人から4人
+end
++60 A 4
++80 SX- 4                        # izquierda 1: 2人で対戦 (modo 5)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 5
++30 SY- 4                        # P1: 8 → 1 → 7 → 3 → 11 → 4 (Rock Lee)
+end
++400 -                           # P2 se queda en Naruto (8)
++340 A 4                         # P1 confirma
++700 P2:A 4                      # P2 confirma
++700 SY- 4                       # escenario: un paso (la lista acaba en 三竦み)
++100 A,P2:A 4                    # escenario elegido
+ancla escena=6 tope=2000         # 2: combate (carga, presentación)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados
++400 -                           # (en G4NJDA el 4X de Naruto pide el chakra lleno: no hay modo al empezar; libres en ≈ +364)
+repeat 8
++0 SX+ 90                        # Lee se acerca… (el primer agarre se queda corto: 7 llenan el chakra)
++0 Y 4                           # …y agarra (5Y, +1260 de chakra y 14-15 de daño en G4NJDA)
++150 -
+end
++0 SX+ 90
++0 X 4                           # Lee 5X con el chakra lleno: la técnica final (403, ≈ 325 frames)
++450 -
++0 SX+ 300                       # Lee se acerca (la técnica deja a Naruto lejos)
++0 Y 4                           # agarres hasta el KO (Naruto con ≈ 55)
++150 -
+repeat 3
++0 SX+ 90
++0 Y 4
++150 -
+end
++900 -                           # KO, victoria, fundido a la 2.ª ronda
++300 START 40                    # 2.ª ronda: pausa de P1 (START mantenido)
++180 A 4                         # Resume
++200 SX+ 90                      # Lee se acerca
++0 START 40                      # otra pausa
++180 A 4
++300 -

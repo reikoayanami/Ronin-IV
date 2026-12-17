@@ -1,0 +1,33 @@
+# RKO (14/11/26 15:17) — T8.2 (B): G4NJDA: la música del menú principal EN BUCLE. START en el título (m000 pedida en el 202: 251,9 s = 15 096
+# frames, repetición 2) y 16 000 frames sin tocar nada en el menú principal: con SCON4_SONIDO=1 m000 acaba y el DTK la vuelve a
+# preparar (hueco de 1-2 s, estado 3 un campo, luego 1). Después, el camino de vscom.pad desde el menú (１人でプレイ → VS COM → 25
+# contra la CPU 8; m001 en la selección, m002 y la del escenario en el combate) y reposo. Apagado: m000 no acaba nunca.
+@200 START 5            # título → menú principal (m000)
++16000 -                # esperar en el menú: m000 se repite
++40 SY- 4               # 1 abajo: １人でプレイ
++40 A 4
++60 SX- 4               # VS COM
++60 A 4
++200 -
+repeat 6
++30 SY- 4               # P1: 8 → 25
+end
++100 A 4
++200 -
++100 A 4                # rival 8
++250 -
+repeat 2
++80 SY- 4               # escenario
+end
++80 A 4
++500 -
+repeat 4
++10 SX+ 30
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++10 X 40
++4 B 4
+end
+tail 1500

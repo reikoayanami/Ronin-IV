@@ -1,0 +1,16 @@
+/* RKO (22/10/26 19:18) — T7.2: símbolos de scon4-core que NO se exportan en la build con ventana (-rdynamic exporta
+ * todo, para que UNIMPL nombre a quien llama). Con ventana se cargan RADV, LLVM y SPIRV-Tools del sistema, y un símbolo
+ * exportado por el ejecutable intercepta las llamadas de esas bibliotecas a uno del mismo nombre:
+ *   srand: la del port (port/src/os/msl.c) escribe la semilla del juego en la RAM de consola; libLLVM importa srand.
+ * Los de Dawn/aurora (SPIRV-Tools de Dawn frente al libSPIRV-Tools.so de RADV, etc.) se quitan con --exclude-libs
+ * (port/CMakeLists.txt). Los que no se nombran aquí siguen exportados. */
+/* RKO (15/11/26 09:25) — T8.3 (R): con el audio de SDL (pipewire/pulse/alsa por dlopen) nada más choca hoy (build/t83/r/simbolos: solo la
+ * referencia débil a main de libpulse, inocua). En todo /usr/lib solo DVDOpen y DVDClose del SDK del juego coinciden con libdvdread
+ * (y libdvdnav/libavformat los importan): no las carga ningún backend de audio, pero si algo del sistema las trajera, sus llamadas
+ * irían al DVD del port. Se dejan locales por si acaso (UNIMPL no las necesita: están implementadas). */
+{
+  local:
+    srand;
+    DVDOpen;
+    DVDClose;
+};

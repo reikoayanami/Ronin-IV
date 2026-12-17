@@ -1,0 +1,29 @@
+# RKO (05/11/26 21:58) — T7.15 (C): CONFIRMACIÓN de la pausa del entrenamiento con START en SCON4 (T7.14: el usuario la vio abrirse solo con START
+# mantenido; SCON4 pone «Hold Start to Pause», START más de 20 frames, en la pausa de los combates: sg4_vscom.pad). Practice (2 abajo
+# desde Battle Mode) → 1P Practice (la carta inicial, menú 4,17) → P1 = 8 contra el muñeco (8) → escenario parado con el stick →
+# entrenamiento y las mismas cuatro pulsaciones que conf_pausa_g4.pad (2, 4, 30 y 60 frames; A = Resume cierra si se abrió).
+#   START 2: ancla 2 + 900    START 4: + 1028    START 30: + 1158    START 60: + 1314
+ancla escena=3 tope=3000         # 0: título
++400 START 5
++150 SY- 4                       # 2 abajo desde Battle Mode: Practice
++40 SY- 4
++80 A 4                          # submenú: 1P Practice (la carta inicial)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 A 4                         # P1: 8 (Naruto)
++700 A 4                         # el muñeco (8)
++700 SY- 4                       # escenario: parar la lista
++100 A 4
+ancla escena=6 tope=2000         # 2: entrenamiento
++900 START 2
++120 A 4
++0 -
++0 START 4
++120 A 4
++0 -
++0 START 30
++120 A 4
++0 -
++0 START 60
++120 A 4
++300 -

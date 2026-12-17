@@ -1,0 +1,96 @@
+# RKO (29/10/26 08:42) — T5.76 (C): G4NJDA, 1人から4人 (バトルモード) → derecha 2: 4人で対戦 («最大4人のプレイヤーが対戦できるモード»):
+# cuatro mandos (ports 4). Al entrar, P1 elige el número de jugadores humanos (1人-4人: abajo 3 = 4人); después cada mando mueve su
+# cursor y confirma (P1 abajo 2, P2 arriba 1, P3 abajo 4, P4 arriba 3);
+# después las confirmaciones y el escenario con A de los cuatro; combate de cuatro con entrada variada de todos (el cuerpo de
+# sg4_modo20.pad: dos bloques en la 1.ª ronda, las A de fin de ronda desde el 13200 y un 3.er bloque en la 2.ª ronda). Ritmo del port.
+ports 4
+@200 START 5
+repeat 2
++40 SY- 4               # 2 abajo: １人から４人
+end
++40 A 4
+@800 SX+ 4              # derecha 2: 4人で対戦
++60 SX+ 4
++60 A 4                 # escena 5 (selección) hacia el 1019: «プレイヤーの人数を選択してください» (1人-4人, cursor en 1人)
+@1150 SY- 4             # P1: 1人 → 2人 → 3人 → 4人
++30 SY- 4
++30 SY- 4
++60 A 4                 # 4人
++150 SY- 4              # P1 abajo 2
++30 SY- 4
++60 A 4
++60 P2:SY+ 4            # P2 arriba 1
++60 P2:A 4
++60 P3:SY- 4            # P3 abajo 4
++30 P3:SY- 4
++30 P3:SY- 4
++30 P3:SY- 4
++60 P3:A 4
++60 P4:SY+ 4            # P4 arriba 3
++30 P4:SY+ 4
++30 P4:SY+ 4
++60 P4:A 4
+repeat 8
++150 A,P2:A,P3:A,P4:A 4 # confirmaciones y escenario
+end
+@3400 -                 # combate
+repeat 8
++10 SX+,P3:SX- 30
++4 A,P4:B 4
++4 A,P2:A 4
++4 A,P2:B,P3:A 4
++4 A,P4:A 4
++10 B,P2:SX-,P3:B 4
++8 SX+,B,P4:SX+ 4
++8 SY-,B,P2:A,P3:SY+ 4
++10 Y,P4:Y 4
++6 A,P2:A,P3:A,P4:A 4
++10 SX-,R,P3:R 24
++10 X,P2:X 40           # chakra y técnica
++4 B,P2:X,P4:B 4
++10 Z,P3:Z 4
++10 SY+,P2:SY+,P4:SY- 20
++6 SY-,P2:SX+,P3:SX+ 20
++10 A,B,P4:A,P4:B 4
++20 X,A,P2:A,P3:X 4
+end
++60 -                   # 1.ª ronda, 2.º bloque: moverse, saltar, sustitución, guardia, agarres
+repeat 8
++8 SX-,P2:SX+,P3:SY+,P4:SX- 16
++4 Y,P3:Y 4
++6 A,P2:B 4
++4 SX+,A,P4:A 4
++4 X,A,P2:X,P2:B 4
++20 L,P3:L 4
++8 R,P2:R,P3:R,P4:R 30
++6 Z,P2:Z 4
++6 SY-,A,P3:SY-,P3:A 4
++6 SY+,B,P4:SY+,P4:B 4
++10 A,P2:A,P3:A,P4:A 4
++4 A,P2:A,P3:A,P4:A 4
++4 A,P2:A,P3:A,P4:A 4
++10 X,B,P4:X,P4:A 4
++20 -
+end
+@13200 -                # fin de la 1.ª ronda: las cuatro confirmaciones y la 2.ª ronda
+repeat 14
++60 A,P2:A,P3:A,P4:A 4
+end
+@14400 -                # 2.ª ronda: carreras, saltos con golpe, técnicas y guardia
+repeat 16
++6 SX+,P2:SX-,P3:SX+,P4:SX- 4
++4 SX+,P2:SX-,P3:SX+,P4:SX- 24
++4 Y,P2:Y 4
++4 A,P2:A,P4:Y 4
++8 B,SY+,P3:B,P4:A 4
++10 X,P3:X 30
++4 A,P3:B,P2:Z 4
++12 R,P4:R 20
++6 SX-,B,P2:SX+,P2:A,P4:B 4
++8 L,P2:L 4
++10 A,P2:A,P3:A,P4:A 4
++4 B,P2:B,P3:B,P4:B 4
++20 -
+end
++900 -
+tail 900

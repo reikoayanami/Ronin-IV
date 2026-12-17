@@ -1,0 +1,22 @@
+# RKO (16/11/26 17:31) — T8.6 (C): SG4JDA con SCON4_TARJETA=ninguna: SCON4 NO espera en los avisos de la tarjeta (parche «Skip Memory Card Warning
+# Message»: fn_8008A09C y _queryContinueWithoutSaving): «Memory Card is not inserted.» y «…continue without saving? Yes/No» salen un frame
+# cada uno y el título llega solo (frame 143). Sin pulsar nada hasta el título; luego Options (arriba 4) → Memory Card (derecha 2) → Save:
+# sin tarjeta, el estado 21 otra vez y aquí SÍ espera (el parche solo afecta al arranque; medido en el híbrido, RKO 16/11/26 17:35) → A.
+# RKO (16/11/26 18:49) — T8.6 (orq, según R): más exacto, el parche del 21 solo actúa con la bandera 0x20 (la pone el arranque); los del 11 y el 12
+# son incondicionales: en SCON4 el 11 y el 12 no esperan nunca, vengan de donde vengan.
+# Anclado a la escena, al menú y al estado de la máquina de la tarjeta. Ritmo del port.
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++40 SY+ 4               # Options: arriba 4 desde Battle Mode
++16 SY+ 4
++16 SY+ 4
++16 SY+ 4
++56 A 4
++576 SX+ 4              # Memory Card (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 A 4                # Save
+ancla mem=0x8020CD7C,21 tope=300
++60 A 4                 # el aviso, otra vez
++600 -

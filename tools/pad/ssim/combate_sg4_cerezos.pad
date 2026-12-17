@@ -1,0 +1,49 @@
+# RKO (06/11/26 07:47) — T7.16 (C): el escenario de los cerezos de noche de la captura del usuario
+# (build/t716/orq/cerezos_usuario.png, Orochimaru contra Jiraiya). SG4JDA, dos mandos (ports 2), sin CPU. Camino de ssim_sg4_ita.pad
+# (Battle Mode → 1v1 Fight, modo 5; los dos cursores salen en el 8): P1 = Orochimaru (19) y P2 = Jiraiya (23). La ruleta de escenarios se para con un SY-
+# (siempre en Aquarium, el de Itachi contra Kisame: build/t716/c/x/recon_esc_sg4) y desde ahí 17 SY- más → Konoha Gates - Night
+# (cerezos y luna; con 14 SY+ sale Konoha Gates - Day: el anillo no es simétrico). Anillo de 31, hacia
+# abajo (SY-) desde Aquarium: 1 Hidden Sand Village, 2 Deep Forest, 3 Tanzaku Castle, 4 Kyuubi Chamber, 5 Three-Way Deadlock, 6 Gamabunta's
+# Bath, 7 Academy Rooftop - Day, 8 Ichiraku Ramen - Night, 9 Konoha Gates - Day, 10 Uchiha Hideout, 11 Forest of Death - Night, 12 Great
+# Naruto Bridge, 13 Silent Shrine, 14 Gamabunta's Bath 2, 15 Academy Rooftop - Storm, 16 Tenchi Bridge, 17 Konoha Gates - Night (los
+# cerezos), 18 Academy Yard - Day … 29 Plains, 30 Final Valley. En Dolphin cada paso de la ruleta y cada confirmación cargan algo: esperas
+# largas (lo que sobra en el port no cambia nada).
+# Combate: ancla 2 = escena 6 (carga); ancla 3 = mem=0x80243A20,1 (contrato v2): en 1v1 Fight se pone a 1 al acabar la carga de los
+# personajes, justo antes del vuelo de cámara (port: escena 6 + 250), así que absorbe la carga de Dolphin y desde ahí el desfase debería
+# ser 0. Los luchadores quedan libres hacia ancla 3 + 560 (tras «Get Ready»). Después P1 anda hacia P2 y le da con B (el golpe del estado
+# 7: la nube de polvo), espera, anda otro poco y otro B, y después los dos andan hacia la izquierda hasta el borde. Estados (build/t716/c/combate.md):
+#   v = vuelo de cámara por el escenario (ancla 3 + 40) · e = entrada de P2 (ancla 3 + 200) · q = los dos quietos, ya libres
+#   (ancla 3 + 680) · g = el B conectando (ancla 3 + 910 + k) · r = después de los dos golpes (ancla 3 + 1440) · w = los dos en el borde
+#   izquierdo del escenario (ancla 3 + 2240)
+ports 2
+ancla escena=3 tope=3000         # 0: título
++400 START 5                     # título → menú principal (cursor en Battle Mode)
++150 A 4                         # Battle Mode → submenú
++80 A 4                          # 1v1 Fight (la carta inicial, modo 5)
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 10
++30 SY+ 4                        # P1: 10 arriba → Orochimaru (19)
+end
++400 -                           # en Dolphin, P2 pierde pasos si se mueve mientras cargan los retratos de P1 (build/t716/c/recon/sg4_p2_*.pad)
+repeat 12
++60 P2:SY+ 4                     # P2: 12 arriba → Jiraiya (23)
+end
++60 -
++340 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato)
++700 P2:A 4                      # P2 confirma (Dolphin carga tras cada confirmación)
++700 SY- 4                       # escenario: parar la ruleta (Aquarium)
+repeat 17
++150 SY- 4                       # un escenario más
+end
++150 A,P2:A 4                    # escenario elegido: Konoha Gates - Night (cerezos y luna; con 14 SY+ sale Konoha Gates - Day: el anillo no es simétrico)
+ancla escena=6 tope=2000         # 2: combate (carga)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados (empieza el vuelo de cámara)
++700 SX+ 200                     # P1 anda hacia P2 (libres desde ≈ +560)
++10 B 4                          # B (golpe g, en ancla 3 + 910)
++200 -
++0 SX+ 30
++10 B 4                          # otro B
++300 -                           # estado r al final de esta espera
++0 SX-,P2:SX- 600                # los dos hacia la izquierda hasta el borde (la cámara gira: en los cerezos se ven los árboles)
++200 -                           # estado w

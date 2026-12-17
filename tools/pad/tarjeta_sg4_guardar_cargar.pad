@@ -1,0 +1,61 @@
+# RKO (16/11/26 17:31) — T8.6 (C): SG4JDA con SCON4_TARJETA=ref: como tarjeta_g4_guardar_cargar.pad (Options → Memory Card: Save, Load, Autosave,
+# Back). OJO: el parche de SCON4 solo quita la espera de los avisos del ARRANQUE; desde el menú, el estado 21 («There is no save data.»)
+# espera un botón como en G4NJDA (medido en el híbrido; RKO 16/11/26 17:35). (1) Load sin partida (y A); (2) Save → No;
+# (3) Save → Yes → crear: Yes (SNARUTO4_DATA_sys); (4) Autosave cambiada; (5) Load → Yes; (6) Save → Yes → sobrescribir: Yes; Back y B.
+# Anclado al estado de la máquina de la tarjeta (mem=0x8020CD7C) y al menú. Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++40 SY+ 4               # Options: arriba 4 desde Battle Mode
++16 SY+ 4
++16 SY+ 4
++16 SY+ 4
++56 A 4
++576 SX+ 4              # Memory Card (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # (1) Load sin partida
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4               # Yes
++60 A 4
+ancla mem=0x8020CD7C,21 tope=300
++120 A 4                # «There is no save data.»: A
+ancla mem=0x8020CD7C,24 tope=300
++200 SY+ 4              # (2) Save → No
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 A 4
+ancla mem=0x8020CD7C,24 tope=300
++200 A 4                # (3) Save → Yes → crear: Yes
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,17 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # (4) Autosave (abajo 2): derecha
++36 SY- 4
++56 SX+ 4
++100 SY+ 4              # (5) Load (arriba 1) → Yes
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY+ 4              # (6) Save (arriba 1) → Yes → sobrescribir: Yes
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,18 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # Back (abajo 3)
++36 SY- 4
++36 SY- 4
++56 A 4
++200 B 4                # menú principal
++400 -

@@ -1,0 +1,23 @@
+# RKO (17/11/26 14:47) — T8.7 (B): G4NJDA con la partida EN EL DISCO (SCON4_TARJETA=gci:CARPETA con el .gci que dejó OTRA ejecución: tarjeta_g4_guardar_cargar,
+# o el que da `scon4-core tarjeta convertir` desde SCON4). El arranque la lee (estado 9 con la suma propia: save_data_process) y, ya en el menú,
+# ゲーム設定 → メモリーカード → ロード → はい (estado 7 → 9: la lee otra vez) → 戻る y B al menú principal. Anclado al estado de la máquina de la
+# tarjeta (mem=0x8020CD7C) y al menú (menu=1,29). Batería en build/t87/b/ (bateria.sh). Ritmo del port.
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++96 SY+ 4               # ゲーム設定 (arriba 1)
++96 A 4
++576 SX+ 4              # メモリーカード (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # ロード (abajo 1) → はい
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # 戻る (abajo 2)
++36 SY- 4
++56 A 4
++200 B 4                # menú principal
++400 -

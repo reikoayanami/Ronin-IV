@@ -1,0 +1,6 @@
+// RKO (11/12/26 18:58) — T10.1 (F10, ADR 009): <cstdio> de libstdc++ incluye stdio.h (que pasa por compat/stdio.h) y luego hace
+// «#undef rename» + «using ::rename»; aquí se vuelve a poner la macro para que std::rename también sea el de POSIX (sustituye el
+// destino): std::rename → std::scon4_rename. Ver compat/stdio.h.
+#include_next <cstdio>
+#include <stdio.h>
+#define rename scon4_rename

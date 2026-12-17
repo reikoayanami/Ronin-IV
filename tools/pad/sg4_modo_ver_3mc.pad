@@ -1,0 +1,17 @@
+# RKO (29/10/26 13:18) — T5.77 (P5): Watch Mode (nuevo; abajo 3) → Three Man Cell (modo 11: la CPU contra la CPU, 3 contra 3): las A eligen los seis personajes con lo que tiene cada cursor (8 8 38 38 1 1) y el escenario; luego se mira el combate (sin mando) y la A de vez en cuando. Ritmo del port; medido con la build de P4 (los C2 en C) y en el híbrido, 12000 frames (build/t577/p5/modos_nuevos.tsv).
+# Menú principal real de SCON4 (anillo de 9, cursor inicial en Battle Mode; SY- = abajo): 0 Three Man Cell, 1 Single Player,
+# 2 Battle Mode, 3 Story Mode, 4 Practice, 5 Watch Mode, 6 Extra, 7 Options, 8 Missions (mapa con capturas de T5.77, P5).
+@200 START 5            # título → menú principal
+@300 SY- 4              # Watch Mode: 3 abajo desde Battle Mode
++20 SY- 4
++20 SY- 4
+@500 A 4
+@700 A 4                # Three Man Cell (la carta inicial)
+repeat 10
++146 A 4                # personajes y escenario
+end
+@2600 -
+repeat 30
++296 A 4                # mirar; la A pasa lo que pregunte al acabar
+end
+tail 300

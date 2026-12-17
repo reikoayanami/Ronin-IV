@@ -1,0 +1,57 @@
+# RKO (11/12/26 21:04) — F10 (adelanto de Linux para T10.5-6): parche 10 de aurora: con MinGW (Windows), DawnInstanceDescriptor sin el
+# constructor exportado por la DLL de Dawn (compilada con MSVC: nombres de C++ de MSVC que MinGW no enlaza). Misma estructura y
+# mismos campos, con static_assert de tamaño y desplazamientos contra la cabecera de Dawn. Solo con __MINGW32__: en Linux no cambia nada.
+# RKO (11/12/26 22:01) — T10.5 (Windows): corregido. Los static_assert comparaban con la cabecera de Dawn vista por GCC, que mete el primer
+# campo en el relleno de cola de ChainedStruct (desplazamiento 12, 72 bytes); MSVC no (16, 80 bytes) y Dawn fallaba en RequestDevice.
+# Ahora alignas(8) en el primer campo y static_assert contra los desplazamientos de MSVC x64 escritos a mano.
+#
+diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
+index 41accc7..77e7bb2 100644
+--- a/lib/webgpu/gpu.cpp
++++ b/lib/webgpu/gpu.cpp
+@@ -787,7 +787,45 @@ bool initialize(AuroraBackend auroraBackend, bool allowCpu) {
+         .enabledToggleCount = instanceToggles.size(),
+         .enabledToggles = instanceToggles.data(),
+     }};
++#if defined(__MINGW32__)
++    // SCON4 (F10): el Dawn de Windows es una DLL de MSVC; su constructor C++ DawnInstanceDescriptor() se exporta con los
++    // nombres de MSVC y MinGW no lo encuentra al enlazar. La misma estructura, sin constructor y con la colocación de MSVC.
++    // OJO (T10.5): la cabecera de Dawn no alinea el primer campo y GCC (ABI Itanium) lo mete en el relleno de cola de
++    // wgpu::ChainedStruct (desplazamiento 12, 72 bytes), mientras que MSVC no reutiliza ese relleno (16, 80 bytes): Dawn leía
++    // platform, backendValidationLevel y loggingCallbackInfo corridos y fallaba en RequestDevice. Por eso alignas en el
++    // primer campo y los static_assert contra los números de MSVC x64, no contra la cabecera vista por GCC.
++    struct DawnInstanceDescriptorMinGW : wgpu::ChainedStruct {
++      alignas(8) uint32_t additionalRuntimeSearchPathsCount = 0;
++      const char* const* additionalRuntimeSearchPaths = nullptr;
++      dawn::platform::Platform* platform = nullptr;
++      dawn::native::BackendValidationLevel backendValidationLevel = dawn::native::BackendValidationLevel::Disabled;
++      bool beginCaptureOnStartup = false;
++      WGPULoggingCallbackInfo loggingCallbackInfo = WGPU_LOGGING_CALLBACK_INFO_INIT;
++      void SetLoggingCallback(void (*callback)(wgpu::LoggingType, wgpu::StringView)) {
++        loggingCallbackInfo.callback = [](WGPULoggingType type, struct WGPUStringView message, void* callback_param, void*) {
++          reinterpret_cast<void (*)(wgpu::LoggingType, wgpu::StringView)>(callback_param)(
++              static_cast<wgpu::LoggingType>(type), message);
++        };
++        loggingCallbackInfo.userdata1 = reinterpret_cast<void*>(callback);
++      }
++    };
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Winvalid-offsetof"
++    // MSVC x64: ChainedStruct {nextInChain 0, sType 8} = 16 bytes; luego 16, 24, 32, 40, 44, 48 (+32 de la retrollamada) = 80
++    static_assert(sizeof(DawnInstanceDescriptorMinGW) == 80);
++    static_assert(offsetof(DawnInstanceDescriptorMinGW, additionalRuntimeSearchPathsCount) == 16);
++    static_assert(offsetof(DawnInstanceDescriptorMinGW, additionalRuntimeSearchPaths) == 24);
++    static_assert(offsetof(DawnInstanceDescriptorMinGW, platform) == 32);
++    static_assert(offsetof(DawnInstanceDescriptorMinGW, backendValidationLevel) == 40);
++    static_assert(offsetof(DawnInstanceDescriptorMinGW, beginCaptureOnStartup) == 44);
++    static_assert(offsetof(DawnInstanceDescriptorMinGW, loggingCallbackInfo) == 48);
++    static_assert(sizeof(WGPULoggingCallbackInfo) == 32);
++#pragma GCC diagnostic pop
++    DawnInstanceDescriptorMinGW dawnInstanceDescriptor{};
++    dawnInstanceDescriptor.sType = static_cast<wgpu::SType>(WGPUSType_DawnInstanceDescriptor);
++#else
+     dawn::native::DawnInstanceDescriptor dawnInstanceDescriptor{};
++#endif
+     dawnInstanceDescriptor.nextInChain = &instanceTogglesDescriptor;
+ #ifdef AURORA_GFX_DEBUG_GROUPS
+     dawnInstanceDescriptor.backendValidationLevel = auroraBackend == BACKEND_VULKAN

@@ -1,0 +1,26 @@
+# RKO (06/11/26 11:48) — T7.17 (C): SESIÓN del usuario (tools/verify/grabacion.py): el camino de combate_sg4_efectos.pad (Konoha Gates - Night, P1 = Rock Lee,
+# P2 = Naruto: la pareja de la captura de las manchas de la valla) hasta el ancla 3 (personajes cargados) y desde ahí el mando del usuario.
+# Se juega con --mando --grabar y DOS mandos (P2 = el segundo). Qué probar: build/t717/c/efectos.md (sesión).
+ports 2
+ancla escena=3 tope=3000         # 0: título
++400 START 5                     # título → menú principal (fundido)
++150 A 4                         # Battle Mode → submenú
++80 A 4                          # 1v1 Fight (la carta inicial, modo 5)
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 7
++30 SY- 4                        # P1: 7 abajo → Rock Lee (4)
+end
++400 -                           # (en Dolphin, P2 pierde pasos si se mueve mientras cargan los retratos de P1)
++30 -                            # P2: se queda en Naruto (8)
++60 -
++340 A 4                         # P1 confirma
++700 P2:A 4                      # P2 confirma
++700 SY- 4                       # escenario: parar la ruleta (Aquarium)
+repeat 17
++150 SY- 4                       # un escenario más
+end
++150 A,P2:A 4                    # escenario elegido: Konoha Gates - Night
+ancla escena=6 tope=2000         # 2: combate (carga)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados (empieza el vuelo de cámara)
++1 -                             # fin de la tabla: desde aquí, el mando en vivo

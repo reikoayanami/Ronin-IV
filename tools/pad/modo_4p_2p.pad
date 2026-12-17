@@ -1,0 +1,49 @@
+# RKO (29/10/26 08:39) — T5.76 (C): G4NJDA, 1人から4人 (バトルモード) → 2人で対戦 (modo 5, menú 2,10): dos mandos (ports 2). Menú principal:
+# abajo 2 = 1人から4人; submenú (cartas en horizontal, anillo de 4): sin moverse スリーマンセル対戦, derecha 1 2人で遊ぶ, derecha 2
+# 4人で対戦, izquierda 1 2人で対戦. Selección (anillo vertical de 20, los dos cursores salen en 8): P1 abajo 3 → 3, P2 arriba 2 → 32;
+# escenario con A; combate de P1 contra P2 con entrada variada de los dos (golpes, ninjutsu, saltos, guardia, chakra y técnica,
+# sustitución) hasta acabar el combate (reglas por defecto: con esta entrada, dos rondas que gana P1, «1勝», hacia el 9291) →
+# «読み込み中» → vuelta al menú principal (escena 3, modo 0, hacia el 9375; el stick del bloque deja el cursor en ナルトの世界).
+# OJO: el resultado de cada ronda depende de la entrada hasta el final (sin el bloque 21, hay 3.ª ronda). Ritmo del port.
+ports 2
+@200 START 5
+repeat 2
++40 SY- 4               # 2 abajo: １人から４人
+end
++40 A 4
+@800 SX- 4              # izquierda 1: 2人で対戦
+@900 A 4                # escena 5 (selección) hacia el 1086
+@1200 SY- 4             # P1: 8 → 1 → 7 → 3
++30 SY- 4
++30 SY- 4
++60 A 4                 # P1 confirma
++60 P2:SY+ 4            # P2: 8 → 33 → 32
++30 P2:SY+ 4
++60 P2:A 4              # P2 confirma
++150 A,P2:A 4           # escenario
++150 A,P2:A 4
++150 A,P2:A 4
+@2300 -                 # combate (escena 6 hacia el 1800)
+repeat 21               # 342 frames por vuelta: hasta el 9482 (el combate acaba en el 9291)
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
++8 SY-,B,P2:A 4
++10 Y,P2:Y 4            # salto y golpe en el aire
++6 A,P2:A 4
++10 SX-,R,P2:R 24       # guardia
++10 X,P2:SX- 40         # chakra y técnica
++4 B,P2:X 4
++4 P2:B 4
++10 Z,P2:SY- 4          # sustitución
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B,P2:A 4
++20 X,A,P2:A,P2:B 4
+end
+@9900 -                 # menú principal
+tail 300

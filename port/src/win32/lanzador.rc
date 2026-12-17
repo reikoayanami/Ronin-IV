@@ -1,0 +1,6 @@
+// RKO (17/12/26 10:08) — T10.13a (F10): los recursos de scon4.exe (lanzador_win32.c): el icono, hecho al compilar con tools/windows/png_a_ico.py
+// (el dibujo de tools/deck/icono.py) en la carpeta de la build, y su manifiesto (lanzador.manifest: los controles modernos de los avisos y
+// el escalado por monitor). No lleva el de scon4-core (scon4.manifest, UTF-8): el lanzador va todo con llamadas «W».
+// RKO (17/12/26 18:53) — Rōnin IV: ronin-iv.exe, con el icono de assets/marca/icono.ico (Codex) en lugar del de png_a_ico.py.
+1 ICON "icono.ico"
+1 24 "lanzador.manifest"

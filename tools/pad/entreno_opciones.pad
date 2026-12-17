@@ -1,0 +1,67 @@
+# RKO (16/10/26 18:52) — T5.68: entreno.pad hasta el combate y después la pausa del entrenamiento (training_mode_menu_handler)
+# con las opciones de training_mode_option: el cursor baja con el stick (fn_80013680) y cada opción 2-8 cambia con el
+# stick o la cruceta a izquierda/derecha (fn_80013374, flags 1: solo lo pulsado en el frame). Al cerrar (B o START) se
+# aplican: GameState+0x64 = opción 2 (+0x2C) + 0x11 y +0x68 con los bits de +0x30/+0x38/+0x40/+0x42. Ritmo del port.
+# RKO (17/10/26 08:22) — T5.69: rehecho con la navegación del stick corregido (T5.68: 練習 = 4 abajo, 技や連弾 = izquierda,
+# el anillo de selección en vertical), la de fd_bloqueo.pad; la pausa pasa del @3000 al @2100. Comprobación: la columna
+# cpu del muñeco (hueco 1) en SCON4_FRAMEDATA pasa de 0x11 a 0x13 en la primera pausa (opción 2 = 2; cambia con el cursor,
+# no al cerrar) y a 0x14 en la segunda (opción 2 = 3). Uso: tools/framedata/run_fd.sh tools/pad/entreno_opciones.pad SALIDA 6000
+@200 START 5             # título → menú principal
+repeat 4
++40 SY- 4               # 4 abajo: 練習 (menú 4)
+end
++40 A 4
++60 SX- 4               # submenú 18: 技や連弾の練習 (modo 6, 1 contra 1)
++60 A 4                 # escena 5 (selección)
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en el anillo → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8)
++150 A 4
++150 A 4                # combate: escena 6 en el 1640, luchadores libres desde el 1834
+@2100 START 4           # pausa (cursor en la 1, 再開; mismo momento que fd_bloqueo.pad)
++60 SY- 4               # cursor 2: acción del rival (+0x2C, 0-9)
++30 SX+ 4               # 1
++30 SX+ 4               # 2
++30 SX+ 4               # 3
++30 SX- 4               # 2
++30 SY- 4               # cursor 3 (+0x38)
++30 SX+ 4               # 0 → 1
++30 SY- 4               # cursor 4 (+0x42)
++30 SX- 4               # 0 → 1 (da la vuelta)
++30 SY- 4               # cursor 5 (+0x40)
++30 SX+ 4
++30 SY- 4               # cursor 6 (+0x30)
++30 SX+ 4
++30 SY- 4               # cursor 7 (+0x2E)
++30 SX+ 4
++30 SY- 4               # cursor 8 (+0x32)
++30 SX+ 4
++30 B 4                 # cerrar y aplicar
++300 START 4            # pausa otra vez (el cursor vuelve a la 1)
++60 SY+ 4               # cursor 1 → 11 (da la vuelta)
++30 SY- 4               # 11 → 1
++30 SY- 4               # cursor 2
++30 RIGHT 4             # cruceta: 2 → 3
++30 RIGHT 4             # 4
++30 LEFT 4              # 3
++30 SY- 4               # cursor 3
++30 LEFT 4              # 1 → 0
++30 START 4             # cerrar y aplicar
++300 -
+repeat 20
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SY+,B 4
++10 X 60
++4 B 4
++10 R 30
++10 SX-,SY- 20
++10 SX+,A 4
+end
+tail 1200

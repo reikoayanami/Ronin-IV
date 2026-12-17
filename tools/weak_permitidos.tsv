@@ -1,0 +1,16 @@
+# RKO (11/12/26 21:14) — F10: símbolos débiles permitidos en el código común (tools/check_weak.py). Columnas separadas por TAB:
+# fichero	símbolo	tipo (decl = referencia débil, def = definición débil)	por qué es seguro en PE/COFF (Windows) o qué hay que comprobar
+# «decl»: en PE (GNU ld/MinGW) una referencia débil sin definición vale 0, igual que en ELF; el riesgo está en las «def» frente a una fuerte.
+port/src/core/dibujo_copia.c	dibujo_gancho_ini	decl	sin definición en Linux/Windows (solo la Vita la daba): vale 0 y se comprueba antes de llamar
+port/src/core/dibujo_copia.c	dibujo_gancho_fin	decl	igual que dibujo_gancho_ini
+port/src/d2_marca.c	gos_visor_frame	decl	variable fuerte en os/pad.c (scon4_os); pruebas sin scon4_os → 0; se comprueba antes de usar
+port/src/gfx/gxcola.c	plat_hilo_crear	decl	definición solo en port/src/vita (sin ella, 0 → hilo de GX desactivado); Windows no la define hoy: si T10.x la añade, comprobar con nm que el .exe la enlaza
+port/src/gfx/gxcola.c	plat_hilo_esperar	decl	igual que plat_hilo_crear
+port/src/musyx/aux_hilo.c	plat_hilo_crear	decl	igual que en gxcola.c (hilo del aux de sonido)
+port/src/musyx/aux_hilo.c	plat_hilo_esperar	decl	igual que plat_hilo_crear
+port/src/os/gxfifo.c	gxmtx_ejecutar	decl	fuerte en gfx/gxmtx.c; sin gxmtx.o (pruebas) vale 0 y no se llama
+port/src/os/gxfifo.c	gxmtx_matrices	decl	igual que gxmtx_ejecutar
+port/src/gfx/gxmtx.c	gxmtx_diferir	def	¡COMPROBAR EN WINDOWS (T10.5-6)! débil aquí y FUERTE en os/gxfifo.c, los dos en la build con ventana: el .exe debe usar la de gxfifo.c (nm/objdump: la dirección de gxmtx_diferir = la de gxfifo.o); si gana la débil, la matriz se ejecuta en el acto y la imagen difiere
+src/game/code_8007a850.c	prim2d_fifo_f32	def	única definición en el port (la fuerte solo está en tools/ppcdiff, de Linux): en Windows no compite con nada
+src/game/code_8007a850.c	prim2d_fifo_u32	def	igual que prim2d_fifo_f32
+src/game/code_8007a850.c	prim2d_fifo_u8	def	igual que prim2d_fifo_f32

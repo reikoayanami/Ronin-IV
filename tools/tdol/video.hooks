@@ -1,0 +1,17 @@
+# RKO (22/11/26 23:42) — T8.19 (D): ganchos de TIEMPOS del vídeo HVQM4 (G4NJDA, escena 1) para tools/oracle/video_dolphin.sh. Formato «VID EV tbu tbl …»
+# (time base de la entrada = OSGetTime, 40,5 MHz = reloj del bus / 4). Los «!» corren en interrupción o pueden hacerlo (sin f1-f8, T8.18).
+# - H4M: h4m_play(movie, a, b) y frame lógico (0x80223460)
+h4m_play=VID H4M %08x %08x %08x %08x %08x %08x\n;tbu,tbl,r3,r4,r5,m:0x80223460
+# - RD: DVDReadAsyncPrio(fileInfo, addr, len, offset, cb, prio): emisión (también la de FTSK con cb = 0; el anillo del vídeo encadena desde
+#   su callback, en interrupción). CB: el callback del anillo fn_800CD95C(result, fileInfo).
+!DVDReadAsyncPrio=VID RD %08x %08x %08x %08x %08x %08x %08x\n;tbu,tbl,r3,r5,r6,r7,r8
+!fn_800CD95C=VID CB %08x %08x %08x %08x\n;tbu,tbl,r3,r4
+# - AI: callback de AI DMA del vídeo fn_800CC97C (240 muestras por búfer) y el contador de fotogramas mostrados (lbl_80240358+0x44)
+!fn_800CC97C=VID AI %08x %08x %08x\n;tbu,tbl,m:0x8024039C
+# - VI: por campo, retraceCount (0x802775EC, antes de sumar), fotogramas mostrados, frame lógico y escena (0x80223470)
+!__VIRetraceHandler=VID VI %08x %08x %08x %08x %08x %08x\n;tbu,tbl,m:0x802775EC,m:0x8024039C,m:0x80223460,m:0x80223470
+# - SH: el hilo de muestra copia un fotograma en teselas: fn_800C9DCC(imagen, destino, w, h) y el contador antes de sumar
+fn_800C9DCC=VID SH %08x %08x %08x %08x\n;tbu,tbl,r3,m:0x8024039C
+# - DI/DP: entrada de HVQM4DecodeIpic/Ppic (present; Ppic también past)
+HVQM4DecodeIpic=VID DI %08x %08x %08x\n;tbu,tbl,r5
+HVQM4DecodePpic=VID DP %08x %08x %08x %08x\n;tbu,tbl,r5,r6

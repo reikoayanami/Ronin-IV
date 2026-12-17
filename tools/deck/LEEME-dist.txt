@@ -1,0 +1,33 @@
+# RKO (24/11/26 19:48) — T8.27 (C): el LEEME de la build portable de Linux / Steam Deck (va en la raíz del dist, junto a ronin-iv.sh; RKO 17/12/26 18:49 — Rōnin IV). Borrador para la publicación.
+
+Rōnin IV — port nativo de SCON4 para Linux y Steam Deck / native SCON4 port for Linux and Steam Deck
+=====================================================================================================
+Port nativo de «Naruto: Gekitō Ninja Taisen! 4» con el parche SCON4 2.1.0, hecho a partir de una decompilación.
+Proyecto no oficial: no tiene nada que ver con el equipo de SCON4. / Unofficial fan project: not affiliated with the SCON4 team.
+NO incluye el juego: hace falta TU ISO de SCON4 (ID del disco SG4JDA). / The game is NOT included: you need YOUR SCON4 ISO (disc ID SG4JDA).
+
+ES — Cómo se usa
+  1. Descomprime esta carpeta donde quieras (p. ej. ~/ronin-iv/). Requisitos: Linux x86-64 con glibc 2.30 o más nueva y una GPU con Vulkan
+     (Steam Deck: SteamOS 3.x tal cual; no hace falta instalar nada).
+  2. Deja tu ISO de SCON4 (cualquier nombre, .iso o .gcm) en UNA de estas carpetas; el lanzador la reconoce por el ID del disco:
+       a) iso/ dentro de esta carpeta                         (lo más sencillo; se crea al primer arranque)
+       b) ~/.local/share/scon4/iso/   (o $XDG_DATA_HOME/scon4/iso/: junto a la tarjeta de memoria del port)
+       c) la carpeta de EmuDeck de tu microSD: Emulation/roms/gamecube/ (o gc/); solo se lee
+     O indícala a mano: ./ronin-iv.sh /ruta/a/SCON4.iso   o   SCON4_ISO=/ruta/a/SCON4.iso ./ronin-iv.sh
+     (Con la ISO original de GNT4, G4NJDA, también arranca: por argumento/SCON4_ISO, o en a/b si no hay ninguna de SCON4.)
+  3. Arranca ./ronin-iv.sh (pantalla completa, con el mando). En Steam Deck: modo Escritorio → Steam → «Añadir un juego que no es de
+     Steam» → ronin-iv.sh (tipo «Todos los archivos»); sin Proton. Luego se juega desde el modo Juego. Icono: icono.png.
+  Mando: el de la Deck y cualquier mando de Xbox/8BitDo/PlayStation (por posición). Toque de Back/View → menú del port (opciones,
+  pantalla 4:3/16:9, mandos, sonido) con «Salir del port» arriba; Back + Start mantenidos 2 s → «¿Salir del port?».
+  Dónde guarda: controles y opciones en ~/.config/scon4/ (mandos.ini, entreno.ini), la tarjeta de memoria en ~/.local/share/scon4/tarjeta/,
+  cachés en datos/ y un registro por partida en registros/ (si algo falla, el .log de ahí). Licencias de lo incluido: licencias/.
+
+EN — How to use
+  1. Unpack this folder anywhere (e.g. ~/ronin-iv/). Needs x86-64 Linux with glibc 2.30 or newer and a Vulkan GPU (Steam Deck: stock SteamOS 3.x).
+  2. Put your SCON4 ISO (any name, .iso or .gcm) in ONE of these folders; the launcher recognises it by its disc ID:
+       a) iso/ inside this folder   b) ~/.local/share/scon4/iso/ (or $XDG_DATA_HOME/scon4/iso/)   c) EmuDeck's Emulation/roms/gamecube/ (or gc/) on your microSD (read only)
+     Or pass it explicitly: ./ronin-iv.sh /path/to/SCON4.iso   or   SCON4_ISO=/path/to/SCON4.iso ./ronin-iv.sh
+  3. Run ./ronin-iv.sh (fullscreen, controller). Steam Deck: Desktop Mode → Steam → «Add a Non-Steam Game» → ronin-iv.sh (file type «All
+     Files»), no Proton; then play it from Game Mode. Icon: icono.png.
+  Controller: the Deck's own and any Xbox/8BitDo/PlayStation pad (positional). Tap Back/View → port menu, «Exit port» on top; hold
+  Back + Start for 2 s → «Exit the port?». Settings in ~/.config/scon4/, memory card in ~/.local/share/scon4/tarjeta/, logs in registros/.

@@ -1,0 +1,19 @@
+# RKO (23/11/26 21:43) — T8.24 (A): estados de la puerta ANCLADOS AL FOTOGRAMA DEL VÍDEO (docs/f8/video.md §4.4; ADR 007): G4NJDA SIN MANDO, escena 1.
+# Las anclas mem= miran lbl_80240358+0x44 (0x8024039C, HvqMovie.mostrados: los fotogramas que el hilo de muestra fn_800CCC20 ya copió en
+# teselas en este vídeo; vuelve a 0 con el memset de fn_800CD17C al montar el siguiente). Se cumplen en el primer frame lógico en que,
+# a la entrada de HSD_PadRenewMasterStatus, el contador vale N: la imagen de ese frame pinta el fotograma N del vídeo (decodificado n.º N−1,
+# sin saltos: lo comprueba la columna del vídeo frente a Dolphin, tools/verify/video_columna.py). Cada N es menor que el último valor del
+# vídeo anterior o mayor que el del anterior en el mismo, para que el ancla no se cumpla antes de tiempo (el contador solo sube).
+#   1 Tomy (182)       N = 100   P (I en 0, 30, 60, 90…)
+#   2 8ing (90)        N = 45    P (I en 0, 30, 60)
+#   3 opening (2190)   N = 601   I (decodificado 600)
+#   4 opening          N = 1215  P (decodificado 1214)
+# El port solo tiene vídeos con SCON4_VIDEOS=1 (y SCON4_SONIDO=1: la AI DMA virtual); tools/verify/referencias.sh pone el entorno de esta línea:
+# port-entorno: SCON4_VIDEOS=1 SCON4_SONIDO=1 SDL_AUDIO_DRIVER=dummy SCON4_AUDIO_SDL=0
+# Sin acciones: la tabla solo pone el mando 1 conectado en reposo (como ssim_g4_titulo.pad).
+ancla escena=1 tope=600                 # 0: escena 1 (Dolphin ≈ 193, el port 73)
+ancla mem=0x8024039C,100 tope=1200      # 1: Tomy, fotograma 100
+ancla mem=0x8024039C,45 tope=1200       # 2: 8ing, fotograma 45
+ancla mem=0x8024039C,601 tope=2400      # 3: apertura, fotograma 601 (I)
+ancla mem=0x8024039C,1215 tope=2400     # 4: apertura, fotograma 1215 (P)
++120 -                                  # cola en reposo (marca el final)

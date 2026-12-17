@@ -1,0 +1,67 @@
+# RKO (29/10/26 09:42) — T5.76 (B): G4NJDA: ストーリーモード/Story Mode (3 abajo) → はじめから/Start Story → START salta los textos → tutorial de スリーマンセル (Z, ←Z, →Z y C↑ = 次にすすむ; tabla con padgen.py) → combate contra Iruka → lo que siga (START/A/C↑ entre bloques de combate). Antes, ゲームオプション: むずかしさ 1, ラウンド数 1, 試合時間 30, 攻撃力 3 (una pulsación por fila: los valores dan la vuelta)
+# RKO (29/10/26 09:57) — T5.76 (B): medido (v7) en 36 000 frames (historia 50 000) con build/t576/b/esc.sh: real: llega al 2.º capítulo (Sasuke contra 34; fn_80059280) y SE CONGELA tras la 6.ª derrota (fin de partida: fn_8002D8A0/DDD8 en stub; en el híbrido, menú). Tabla con tools/pad/padgen.py (palanca C). OJO: usa CX/CY → generar la tabla con padgen.py (padgen.py la rechaza)
+# RKO (29/10/26 10:12) — T5.76 (R): usa la palanca C (CY+): la tabla sale de tools/pad/padgen.py (padgen_c.py unido en padgen.py en T5.76; tabla idéntica byte a byte).
+@200 START 5            # título → menú principal
+@300 SY+ 4              # ゲーム設定 (arriba 1)
+@400 A 4
+@600 A 4                # ゲームオプション
+@800 SX- 4              # むずかしさ: 2 → 1 (una sola vez: da la vuelta)
+@880 SY- 4              # ラウンド数: 2 → 1
+@920 SX- 4
+@1000 SY- 4             # 試合時間: 60 → 30
+@1040 SX- 4
+@1120 SY- 4             # 試合時間(3vs3): sin cambiar
+@1200 SY- 4             # 攻撃力: 2 → 3
+@1240 SX+ 4
+@1320 SY- 4             # 振動: sin tocar (cambiarlo da SEQ-UNIMPL 61/3C, aviso de C)
+@1400 SY- 4             # 戻る
+@1480 A 4
+@1700 B 4               # menú principal, cursor en ゲーム設定
+@1900 -
+repeat 4
++40 SY- 4
+end
++40 A 4                 # entrar en el modo
++60 A 4                 # submodo → selección (escena 5)
++200 -
+repeat 4
++150 START 4
+end
++100 -
+repeat 24
++60 Z 4
++40 SX-,Z 4
++40 SX+,Z 4
++40 CY+ 6
++40 A 4
+end
+repeat 120
++10 SX+ 30              # avanzar
++4 A 4                  # combo A A A A
++4 A 4
++4 A 4
++4 A 4
++8 SX+,A 4
++8 SY-,A 4
++10 B 4                 # ninjutsu
++8 SX+,B 4
++10 Y 4                 # salto + ataque en el aire
++6 A 4
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++8 SY+,A 4
++10 SX-,R 16            # guardia
++10 X 30                # chakra y técnica
++4 B 4
++10 Z 4
++10 SY+ 12              # profundidad
++6 SY- 12
++10 A,B 4
++20 X,A 4
++20 START 4             # saltar escena (o pausa: la A siguiente la cierra con 再開)
++40 A 4
++40 CY+ 6
+end
+tail 600

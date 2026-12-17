@@ -1,0 +1,5230 @@
+{
+ "G4NJDA": {
+  "1": {
+   "corto": "sas",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "5X modo",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) activo",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "292": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/4; modo (+0x854 & 2) inactivo; activa el modo: la X de después sale como 290",
+     "pruebas": "tabla de entrada; volcado: tras 4X; modo: volcado (la X siguiente)"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X modo final",
+     "nota": "técnica final: sigue a 290 (5X modo) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    },
+    "406": {
+     "etiqueta": "8B conecta",
+     "nota": "sigue al conectar a 226 (8B) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 226); volcado: tras 226"
+    },
+    "407": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "3": {
+   "corto": "kak",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "5X modo",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) activo",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; modo (+0x854 & 2) inactivo; activa el modo: la X de después sale como 290",
+     "pruebas": "tabla de entrada; volcado: tras 4X; modo: volcado (la X siguiente)"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "405": {
+     "etiqueta": "2A conecta",
+     "nota": "sigue al conectar a 179 (2A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 179); volcado: tras 179"
+    },
+    "417": {
+     "etiqueta": "5X modo final",
+     "nota": "técnica final: sigue a 290 (5X modo) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    }
+   }
+  },
+  "4": {
+   "corto": "loc",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 4X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "7": {
+   "corto": "sak",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "405": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 290 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    }
+   }
+  },
+  "8": {
+   "corto": "nar",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "291": {
+     "etiqueta": "5X modo",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) activo",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "292": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) inactivo; activa el modo: la X de después sale como 291",
+     "pruebas": "tabla de entrada; volcado: tras 4X/6X; modo: volcado (la X siguiente)"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "9": {
+   "corto": "ino",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 290 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    }
+   }
+  },
+  "10": {
+   "corto": "sik",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "11": {
+   "corto": "nej",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "12": {
+   "corto": "hin",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "13": {
+   "corto": "gai",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "292": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 4X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    }
+   }
+  },
+  "14": {
+   "corto": "kan",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4; con acompañante",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "5X final (2)",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival; otra rama del mismo código",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "16": {
+   "corto": "kib",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "18": {
+   "corto": "gar",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "23": {
+   "corto": "jir",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "24": {
+   "corto": "cho",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "404": {
+     "etiqueta": "5A conecta",
+     "nota": "sigue al conectar a 176 (5A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 176); volcado: tras 176"
+    }
+   }
+  },
+  "25": {
+   "corto": "ten",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/4X/5X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "26": {
+   "corto": "tem",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/4X/5X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "27": {
+   "corto": "sin",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "32": {
+   "corto": "bou",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "406": {
+     "etiqueta": "8A conecta",
+     "nota": "sigue al conectar a 227 (8A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 227); volcado: tras 227"
+    }
+   }
+  },
+  "33": {
+   "corto": "kid",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "6A conecta",
+     "nota": "sigue al conectar a 177 (6A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 177); volcado: tras 177"
+    }
+   }
+  }
+ },
+ "SG4JDA": {
+  "1": {
+   "corto": "sas",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "5X modo",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) activo",
+     "pruebas": "tabla de entrada; volcado: tras 5X"
+    },
+    "292": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/4; modo (+0x854 & 2) inactivo; activa el modo: la X de después sale como 290",
+     "pruebas": "tabla de entrada; volcado: tras 4X; modo: volcado (la X siguiente)"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X modo final",
+     "nota": "técnica final: sigue a 290 (5X modo) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 290"
+    },
+    "406": {
+     "etiqueta": "8B conecta",
+     "nota": "sigue al conectar a 226 (8B) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 226); volcado: tras 226"
+    },
+    "407": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "2": {
+   "corto": "hak",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "3": {
+   "corto": "kak",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/4; modo (+0x854 & 2) inactivo; activa el modo: la X de después sale como 300",
+     "pruebas": "tabla de entrada; volcado: tras 4X; modo: volcado (la X siguiente)"
+    },
+    "300": {
+     "etiqueta": "6X modo",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) activo",
+     "pruebas": "tabla de entrada; volcado: tras 6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    },
+    "405": {
+     "etiqueta": "2A conecta",
+     "nota": "sigue al conectar a 179 (2A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 179); volcado: tras 179"
+    }
+   }
+  },
+  "4": {
+   "corto": "loc",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/5X/6X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 4X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "465": {
+     "etiqueta": "5X final (2)",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival; otra rama del mismo código",
+     "pruebas": "continuación (+0x800 en el código de 298); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    }
+   }
+  },
+  "5": {
+   "corto": "iru",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    }
+   }
+  },
+  "6": {
+   "corto": "zab",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 4X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "7": {
+   "corto": "sak",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X"
+    },
+    "290": {
+     "etiqueta": "6X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 6X"
+    },
+    "300": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4; equipo: 0 con chakra ≥ 0",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "405": {
+     "etiqueta": "6X final",
+     "nota": "técnica final: sigue a 290 (6X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 290"
+    }
+   }
+  },
+  "8": {
+   "corto": "nar",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "291": {
+     "etiqueta": "5X modo",
+     "nota": "técnica de chakra, chakra lleno; modo (+0x854 & 2) activo",
+     "pruebas": "tabla de entrada; volcado: tras 5X"
+    },
+    "292": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; modo (+0x854 & 2) inactivo; activa el modo: la X de después sale como 291",
+     "pruebas": "tabla de entrada; volcado: tras 4X/6X; modo: volcado (la X siguiente)"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    }
+   }
+  },
+  "9": {
+   "corto": "ino",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "300": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno; equipo: 1 con chakra ≥ 0",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 300 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 300); volcado: tras 300"
+    },
+    "404": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "10": {
+   "corto": "sik",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "11": {
+   "corto": "nej",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "12": {
+   "corto": "hin",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "229": {
+     "etiqueta": "8B sigue",
+     "nota": "golpe que encadena solo: lo pide el código de 226 (8B)",
+     "pruebas": "pedida (+0x23C en el código de 226)"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/4; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 4X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    },
+    "408": {
+     "etiqueta": "5X sigue?",
+     "nota": "sin entrada en el script; en los volcados sale tras 289 (5X)",
+     "pruebas": "solo volcado"
+    }
+   }
+  },
+  "13": {
+   "corto": "gai",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "292": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 4X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 290 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    }
+   }
+  },
+  "14": {
+   "corto": "kan",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4; con acompañante",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "5X final (2)",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival; otra rama del mismo código",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "15": {
+   "corto": "kar",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra ≥ 3/4; no siendo acompañante",
+     "pruebas": "tabla de entrada; volcado: tras 2X/4X/5X/6X"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire, también con j.Y (agarre en el aire)",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    }
+   },
+   "nombre": "Karasu (marioneta de Kankurō)",
+   "identificacion": "acompañante de Kankurō (14): va detrás de kan en la tabla de nombres; karasu_logic (pj 0xF con el bit de acompañante) lo devuelve a su dueño con la acción 175; sin voz (sound_effect_randomize, sound_chr_hit_noise); el 2X y el j.X de Kankurō piden «con acompañante» y su X «no siendo acompañante»; en los volcados de Kankurō es el hueco 11 (cpu 0x30) y hace los golpes de A de su dueño (176, 177, 179, 227, 225 y 400; 182 con su 4A)"
+  },
+  "16": {
+   "corto": "kib",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    }
+   }
+  },
+  "17": {
+   "corto": "dog",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "también sale sola tras 179 (2A)",
+     "pruebas": "fija (fn_800185D4); volcado: tras 179 en el mismo tramo"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra ≥ 1/2; no siendo acompañante; modo (+0x854 & 2) inactivo",
+     "pruebas": "tabla de entrada; volcado: tras 5X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre, también con 5Y (agarre en el suelo, rival de espaldas)",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    }
+   },
+   "nombre": "Akamaru (perro de Kiba)",
+   "identificacion": "acompañante de Kiba (16): va detrás de kib en la tabla de nombres; esquivas de pie (fn_8001928C); su X pide «no siendo acompañante»; modelo de 80 KB (un tercio del de un humano); en los volcados de Kiba es el hueco 11 (cpu 0x30), repite su 5A, 2A y técnica final (176, 179, 403), hace 320 con su 2X y golpea, a menos de 15 de él"
+  },
+  "18": {
+   "corto": "gar",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "291": {
+     "etiqueta": "4X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 4X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "19": {
+   "corto": "oro",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 290 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    }
+   }
+  },
+  "21": {
+   "corto": "miz",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    }
+   }
+  },
+  "22": {
+   "corto": "ank",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno, también con 5X (de pie, agachado, en el aire tras un golpe)",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 290 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    },
+    "406": {
+     "etiqueta": "404 sigue",
+     "nota": "golpe que encadena solo: lo pide el código de 404 (404)",
+     "pruebas": "pedida (+0x23C en el código de 404); volcado: tras 404"
+    },
+    "467": {
+     "etiqueta": "8B conecta",
+     "nota": "sigue al conectar a 226 (8B) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 299); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 226"
+    }
+   }
+  },
+  "23": {
+   "corto": "jir",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 287); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    },
+    "405": {
+     "etiqueta": "5X final (2)",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival; otra rama del mismo código",
+     "pruebas": "continuación (+0x800 en el código de 548); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    }
+   }
+  },
+  "24": {
+   "corto": "cho",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/4X/5X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "404": {
+     "etiqueta": "5A conecta",
+     "nota": "sigue al conectar a 176 (5A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 175); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 176"
+    }
+   }
+  },
+  "25": {
+   "corto": "ten",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/4X/5X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "26": {
+   "corto": "tem",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X/4X/5X/6X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "27": {
+   "corto": "sin",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "28": {
+   "corto": "ita",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    },
+    "471": {
+     "etiqueta": "5X final (2)",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival; otra rama del mismo código",
+     "pruebas": "continuación (+0x800 en el código de 479); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    }
+   }
+  },
+  "29": {
+   "corto": "tsu",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "291": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "313": {
+     "etiqueta": "6A sigue",
+     "nota": "golpe que encadena solo: lo pide el código de 177 (6A)",
+     "pruebas": "pedida (+0x23C en el código de 177)"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 288); ese código no es el de la entrada de chr_tbl de la acción anterior (compartido o movido); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "j.A conecta",
+     "nota": "sigue al conectar a 225 (j.A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 225); volcado: tras 225/226"
+    }
+   }
+  },
+  "30": {
+   "corto": "sar",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "31": {
+   "corto": "kim",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "291": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "32": {
+   "corto": "bou",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "406": {
+     "etiqueta": "8A conecta",
+     "nota": "sigue al conectar a 227 (8A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 227); volcado: tras 227"
+    }
+   }
+  },
+  "33": {
+   "corto": "kid",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "6A conecta",
+     "nota": "sigue al conectar a 177 (6A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 177); volcado: tras 177"
+    }
+   }
+  },
+  "34": {
+   "corto": "sko",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "35": {
+   "corto": "tay",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "404": {
+     "etiqueta": "2X final",
+     "nota": "técnica final: sigue a 290 (2X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 290); volcado: tras 290"
+    }
+   }
+  },
+  "36": {
+   "corto": "kis",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    }
+   }
+  },
+  "37": {
+   "corto": "sa2",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "327": {
+     "etiqueta": "5A sigue",
+     "nota": "golpe que encadena solo: lo pide el código de 176 (5A)",
+     "pruebas": "pedida (+0x23C en el código de 176)"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "406": {
+     "etiqueta": "8B conecta",
+     "nota": "sigue al conectar a 226 (8B) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 226); volcado: tras 226"
+    }
+   }
+  },
+  "38": {
+   "corto": "na9",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "406": {
+     "etiqueta": "8A conecta",
+     "nota": "sigue al conectar a 227 (8A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 227); volcado: tras 227"
+    }
+   }
+  },
+  "39": {
+   "corto": "kab",
+   "acciones": {
+    "160": {
+     "etiqueta": "5B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "161": {
+     "etiqueta": "6B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "162": {
+     "etiqueta": "4B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "163": {
+     "etiqueta": "2B",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "176": {
+     "etiqueta": "5A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "177": {
+     "etiqueta": "6A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "178": {
+     "etiqueta": "4A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "179": {
+     "etiqueta": "2A",
+     "nota": "",
+     "pruebas": "fija (fn_800185D4)"
+    },
+    "224": {
+     "etiqueta": "j.B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.B"
+    },
+    "225": {
+     "etiqueta": "j.A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras j.A"
+    },
+    "226": {
+     "etiqueta": "8B",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8B"
+    },
+    "227": {
+     "etiqueta": "8A",
+     "nota": "",
+     "pruebas": "tabla de entrada; volcado: tras 8A"
+    },
+    "289": {
+     "etiqueta": "5X",
+     "nota": "técnica de chakra, chakra lleno",
+     "pruebas": "tabla de entrada; volcado: tras 4X/5X/6X"
+    },
+    "290": {
+     "etiqueta": "2X",
+     "nota": "técnica de chakra, chakra ≥ 3/4",
+     "pruebas": "tabla de entrada; volcado: tras 2X"
+    },
+    "400": {
+     "etiqueta": "5Y",
+     "nota": "agarre",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "401": {
+     "etiqueta": "5Y espalda",
+     "nota": "agarre con el rival de espaldas",
+     "pruebas": "tabla de entrada; volcado: tras 5Y"
+    },
+    "402": {
+     "etiqueta": "j.Y",
+     "nota": "agarre en el aire",
+     "pruebas": "tabla de entrada; volcado: tras j.Y"
+    },
+    "403": {
+     "etiqueta": "5X final",
+     "nota": "técnica final: sigue a 289 (5X) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 289); volcado: tras 289"
+    },
+    "405": {
+     "etiqueta": "2A conecta",
+     "nota": "sigue al conectar a 179 (2A) y agarra al rival",
+     "pruebas": "continuación (+0x800 en el código de 179); volcado: tras 179"
+    }
+   }
+  }
+ }
+}

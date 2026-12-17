@@ -1,0 +1,65 @@
+# RKO (06/11/26 16:51) — T7.17 (A): parche 7 de aurora: opción en marcha para el tamaño de las copias con la reducción a la mitad.
+# Va encima de 0001-0006 (solo lib/gx/gx_shared.cpp: la función copy_tex que cambió el 0006).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001-0006. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: el 0006 deja la copia de pantalla de SCON4 (320×240 con la caja) a su tamaño lógico, como la consola: a escala de
+# ventana las transiciones que la amplían con NEAR (fundido cruzado entre rondas, pantalla de carga congelada) se ven a bloques
+# de 2×2 píxeles lógicos. Es fiel a la consola a 1×, pero el usuario lo ve pixelado en su monitor, y Dolphin a K× con «Scaled EFB
+# Copy» (por defecto) guarda la copia a la resolución interna y no lo enseña. SCON4_VENTANA_COPIAS (leída una vez, al primer
+# copy_tex) elige: «consola» o sin poner = 0006; «interna» = copias que reducen a K × su tamaño lógico (como antes del 0006 y como
+# Dolphin), con la media de la huella de cada texel del 0006 en vez del remuestreo bilineal de antes. Una copia a un destino
+# MAYOR que su origen (las capturas nativas de diagnóstico) no se escala nunca. A escala 1 las dos opciones dan lo mismo.
+# Medido (fundido cruzado e-x3, .dff de la copia 12371, captura NATIVA a 3× frente al FIFO Player de Dolphin a resolución interna
+# 3, OGL manual): consola 0,8980 (zona 0,9306), interna 0,9870 (zona 0,9868; dif. RGB 3,51 → 1,02). Frente a Dolphin 1× es al
+# revés (consola es lo fiel: ver el 0006).
+diff --git a/lib/gx/gx_shared.cpp b/lib/gx/gx_shared.cpp
+index db3ada1..3d297c3 100644
+--- a/lib/gx/gx_shared.cpp
++++ b/lib/gx/gx_shared.cpp
+@@ -9,6 +9,8 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
++#include <cstring>
+ 
+ using aurora::gx::g_gxState;
+ 
+@@ -39,6 +41,15 @@ aurora::Vec2<uint32_t> scale_copy_dst(u32 logicalWidth, u32 logicalHeight) {
+ // estira por todo lo que cae fuera de la región y el suelo sale negro (T7.14, sesión del usuario a escala de ventana).
+ // Aquí entran los píxeles cuyo centro cae dentro del rectángulo lógico escalado, [ceil(a − 0,5), ceil(b − 0,5)): los
+ // mismos que pinta un dibujo que lo cubre. A escala entera da lo mismo que antes.
++// SCON4 (T7.17, 0007): SCON4_VENTANA_COPIAS=interna (se lee una vez; cualquier otro valor o sin poner = «consola»)
++bool copias_interna() {
++  static const bool interna = [] {
++    const char* v = std::getenv("SCON4_VENTANA_COPIAS");
++    return v != nullptr && std::strcmp(v, "interna") == 0;
++  }();
++  return interna;
++}
++
+ aurora::gfx::ClipRect map_logical_copy_rect(const aurora::gfx::ClipRect& logicalRect) {
+   if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
+     return logicalRect;
+@@ -88,9 +99,18 @@ void copy_tex(const void* dest, GXBool clear) noexcept {
+   // host, otro aspecto que la consola: SSIM 0,90 en el fundido frente a ≈ 0,95 en el resto). Se copia al tamaño lógico; la
+   // conversión (tex_copy_conv.cpp, sample_efb) hace la media de la huella de cada texel, como la caja a 1×. A escala 1
+   // es el mismo tamaño que antes.
++  // SCON4 (T7.17, 0007): el tamaño lógico del 0006 es lo que hace la consola, pero a escala de ventana las transiciones
++  // (fundido cruzado, pantalla congelada: la copia de 320×240 ampliada con NEAR) se ven a bloques de 2×2 píxeles lógicos,
++  // y Dolphin a K× con «Scaled EFB Copy» (por defecto) guarda la copia a la resolución interna. SCON4_VENTANA_COPIAS elige
++  // al arrancar: «consola» (o sin poner) = 0006; «interna» = a K × el tamaño lógico, como antes del 0006 y como Dolphin,
++  // con la media de la huella del 0006 (sin el remuestreo bilineal de antes). Solo las copias que de verdad reducen (destino
++  // menor que el origen lógico): una copia de diagnóstico a un destino mayor (capturas nativas) sigue sin escalar.
++  const bool reduce = g_gxState.texCopyDstWidth < static_cast<u32>(g_gxState.texCopySrc.width) ||
++                      g_gxState.texCopyDstHeight < static_cast<u32>(g_gxState.texCopySrc.height);
+   const auto [dstWidth, dstHeight] =
+-      g_gxState.texCopyMipmap ? Vec2<uint32_t>{g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight}
+-                              : scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
++      g_gxState.texCopyMipmap && !(copias_interna() && reduce)
++          ? Vec2<uint32_t>{g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight}
++          : scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
+   const auto texCopyFmt = g_gxState.texCopyFmt;
+   const auto copy = texture::resolve_copy_texture({
+       .dest = dest,

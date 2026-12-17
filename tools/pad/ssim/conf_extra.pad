@@ -1,0 +1,30 @@
+# RKO (05/11/26 21:58) — T7.15 (C): CONFIRMACIONES de Extra de SCON4 en un solo guion (T5.78: Unlocked Items sale revuelto en el port y la casilla
+# del número de Sound Test, en blanco). Extra (4 abajo desde Battle Mode) → Sound Test (la carta inicial; escena 8) → abajo, derecha
+# y A (la lista de voces: la casilla del número junto al nombre) → B al menú de Extra → Unlocked Items (derecha 1; escena 8) → la lista.
+#   Sound Test con la casilla: ancla 1 + 560      Unlocked Items: ancla 3 + 300 y + 504
+ancla escena=3 tope=3000         # 0: título
++400 START 5
++150 SY- 4                       # Extra: 4 abajo desde Battle Mode
++40 SY- 4
++40 SY- 4
++40 SY- 4
++80 A 4                          # submenú de Extra
++120 A 4                         # Sound Test (la carta inicial)
+ancla escena=8 tope=2000         # 1: Sound Test
++400 SY- 4
++60 SX+ 4
++60 A 4
++100 -                           # la casilla del número (ancla 1 + 560)
++200 B 4
++200 B 4                         # al menú principal (con este camino bastan dos B; la 3.ª de sg4_modo_extra_sonido.pad lleva al título)
+ancla escena=3 tope=2000         # 2: de vuelta en el menú principal (cursor en Extra)
++300 A 4                         # Extra
++120 SX+ 4                       # Unlocked Items: derecha 1
++120 A 4
+ancla escena=8 tope=2000         # 3: Unlocked Items
++300 -                           # la lista (ancla 3 + 300)
++200 -                           # (ancla 3 + 504)
++0 SY- 4
++60 SX+ 4
++60 A 4
++200 -

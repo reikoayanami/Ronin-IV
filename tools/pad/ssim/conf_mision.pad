@@ -1,0 +1,24 @@
+# RKO (05/11/26 21:58) — T7.15 (C): CONFIRMACIÓN de la cifra de la condición de misión que en el port sale como una caja blanca («Score ▯ or
+# more points!»: la fuente quizá no tiene cifras de ancho completo; T5.80). Camino de sg4_modo_misiones_pausa.pad: Missions (3 arriba
+# desde Battle Mode) → la tabla → la 1.ª misión (Score Attack, Naruto contra Tenten) → combate → pausa (START 4: la de las misiones
+# se abre así en el port) → 3 クリア条件 (dos abajo y A) → la condición en pantalla.
+#   condición en pantalla: ancla 1 + 1415 (60 tras la A que la abre); otra captura en + 1395
+ancla escena=3 tope=3000         # 0: título
++400 START 5
++150 SY+ 4                       # Missions: 3 arriba desde Battle Mode
++40 SY+ 4
++40 SY+ 4
++80 A 4                          # la tabla de misiones
++200 A 4                         # 1.ª misión (rango C)
++800 A 4                         # la confirma: modo 2, escena 6 (port: 614 después de la anterior)
+ancla escena=6 tope=2000         # 1: combate de la misión
++1300 START 4                    # pausa (port: el manejador existe desde +868)
++30 DOWN 4                       # 2 技表
++20 DOWN 4                       # 3 クリア条件
++20 A 4                          # la condición
++60 -                            # condición en pantalla (ancla 1 + 1415)
++0 A 4                           # la cierra
++30 UP 4
++20 UP 4
++20 A 4                          # 1 再開
++300 -

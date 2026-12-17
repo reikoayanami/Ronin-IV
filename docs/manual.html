@@ -1,0 +1,717 @@
+<!-- RKO (17/12/26 12:26) — T10.14b: limpieza del manual (L1-L3 del usuario) -->
+<!-- RKO (03/10/26 18:02) — manual del port: arquitectura, compilación, validación, mods y rollback (estado tras T5.51) -->
+<title>Manual del port SCON4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Maquetación: columna de lectura (~68 car.) con índice fijo a la izquierda en pantallas anchas; en móvil, índice plegable arriba. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #1b2130;
+  --muted: #576173;
+  --line: #dce0e8;
+  --accent: #c7470c;
+  --accent-soft: #fbe9df;
+  --ok: #2f7d3b;
+  --ok-soft: #e3f2e5;
+  --todo: #6b7483;
+  --todo-soft: #eceef2;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d6;
+  --code-bg: #eceef3;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+    --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+    --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+  --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+  --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0; }
+.page { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+@media (min-width: 980px) { .page { grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; } }
+main { min-width: 0; max-width: 780px; }
+nav.toc { min-width: 0; }
+@media (min-width: 980px) { nav.toc .inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); max-height: calc(100vh - 48px); overflow-y: auto; } }
+nav.toc details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; }
+@media (min-width: 980px) { nav.toc details { border: 0; background: transparent; padding: 0; } nav.toc summary { display: none; } }
+nav.toc summary { cursor: pointer; font-weight: 600; }
+nav.toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; counter-reset: s; }
+nav.toc li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+nav.toc li a:hover, nav.toc li a:focus-visible { color: var(--ink); background: var(--todo-soft); }
+nav.toc .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; font-size: 1.05rem; margin: 0 0 6px 8px; display: none; }
+@media (min-width: 980px) { nav.toc .brand { display: block; } }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.hero { padding-block: 8px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; scroll-margin-top: 16px; }
+h3 { font-size: 1.12rem; font-weight: 600; margin: 1.8rem 0 0.5rem; text-wrap: balance; scroll-margin-top: 16px; }
+p { margin: 0.6rem 0; }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 64ch; }
+.statusrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.now { background: var(--accent-soft); color: var(--accent); }
+.chip.todo { background: var(--todo-soft); color: var(--todo); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+code, kbd { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { position: relative; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0.8rem 0; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre .c { color: var(--muted); }
+.copy { position: absolute; top: 6px; right: 6px; font: 500 0.72rem var(--font-body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.copy:hover { color: var(--ink); }
+.tablewrap { overflow-x: auto; margin: 0.8rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; font-size: 0.82rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); background: var(--todo-soft); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+ul, ol { padding-left: 1.3rem; margin: 0.6rem 0; }
+li { margin: 0.25rem 0; }
+.steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: 12px; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; margin: 0; }
+.steps > li::before { content: counter(step); font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.15rem; line-height: 1.5; text-align: right; }
+.steps > li > div { min-width: 0; }
+.note { border-left: 3px solid var(--accent); background: var(--surface); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+.note.prop { border-left-color: var(--warn); }
+.note.prop .tag, .note .tag { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 2px; }
+.flow { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 1rem 0; }
+@media (min-width: 640px) { .flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.src { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: grid; gap: 4px; min-width: 0; }
+.out h4, .src h4 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
+.out .via { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.out p, .src p { margin: 0; font-size: 0.92rem; }
+.arrow { grid-column: 1 / -1; text-align: center; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.memmap { margin: 1rem 0; }
+.membar { display: flex; height: 54px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.membar > div { display: flex; flex-direction: column; justify-content: center; padding: 0 10px; font-size: 0.8rem; line-height: 1.25; min-width: 0; overflow: hidden; }
+.membar .mem1 { flex: 24; background: var(--accent-soft); color: var(--ink); }
+.membar .stk { flex: 7.87; background: var(--ok-soft); color: var(--ink); border-left: 1px solid var(--line); }
+.membar .gos { flex: 0.13; min-width: 34px; background: var(--warn-soft); border-left: 1px solid var(--line); }
+.membar b { font-weight: 600; }
+.memticks { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); margin-top: 4px; flex-wrap: wrap; gap: 6px; font-variant-numeric: tabular-nums; }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 1rem 0; }
+@media (min-width: 700px) { .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; min-width: 0; }
+.box h4 { margin: 0 0 4px; font-size: 1rem; }
+.box ul { margin: 0.3rem 0 0; }
+dl.gloss { display: grid; grid-template-columns: 1fr; gap: 4px 18px; margin: 1rem 0; }
+@media (min-width: 640px) { dl.gloss { grid-template-columns: max-content minmax(0, 1fr); } }
+dl.gloss dt { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 500; padding-top: 2px; }
+dl.gloss dd { margin: 0 0 8px; color: var(--ink); }
+footer { margin-top: 3.5rem; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+<nav class="toc" aria-label="Índice">
+  <div class="inner">
+    <p class="brand">SCON4 · port</p>
+    <details open>
+      <summary>Índice</summary>
+      <ol>
+        <li><a href="#que-es">Qué es</a></li>
+        <li><a href="#estado">Estado</a></li>
+        <li><a href="#primeros-pasos">Primeros pasos</a></li>
+        <li><a href="#repo">Mapa del repositorio</a></li>
+        <li><a href="#port">El port por dentro</a></li>
+        <li><a href="#scripting">Cómo funciona el scripting</a></li>
+        <li><a href="#framedata">Frame data</a></li>
+        <li><a href="#entrenamiento">Entrenamiento</a></li>
+        <li><a href="#portar">Cómo portar una función</a></li>
+        <li><a href="#validar">Validar</a></li>
+        <li><a href="#reglas">Reglas del proyecto</a></li>
+        <li><a href="#mods">SCON4 y los mods</a></li>
+        <li><a href="#rollback">Rollback netcode</a></li>
+        <li><a href="#ruta">Hoja de ruta</a></li>
+        <li><a href="#glosario">Glosario</a></li>
+        <li><a href="#refs">Documentos del repo</a></li>
+      </ol>
+    </details>
+    <details open>
+      <summary>Subpáginas</summary>
+      <ol>
+        <li><a href="manual/scripting-vm.html">Scripting 1 · La VM SEQ</a></li>
+        <li><a href="manual/scripting-efectos.html">Scripting 2 · La VM de efectos</a></li>
+        <li><a href="manual/scripting-personaje.html">Scripting 3 · El script de un personaje</a></li>
+        <li><a href="manual/framedata.html">Frame data</a></li>
+        <li><a href="manual/variables.html">Variables de entorno</a></li>
+        <li><a href="manual/vita.html">La PS Vita (F9, aparcada)</a></li>
+        <li><a href="manual/entrenamiento.html">Entrenamiento y hitboxes</a></li>
+      </ol>
+    </details>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">Naruto: Gekitō Ninja Taisen! 4 · Super Clash of Ninja 4 2.1.0 · GameCube → Linux</span>
+  <h1>Manual del port SCON4</h1>
+  <p class="lede">Cómo está hecho el decomp de GNT4 y su port nativo, cómo se compila y se valida, y qué haría falta para mantenerlo, instalar mods o añadir rollback netcode. Está escrito para quien llegue después.</p>
+  <div class="statusrow" aria-label="Estado a 17/12/26, tras el tramo T10.14">
+    <span class="chip ok">DOL G4NJDA idéntico al original</span>
+    <span class="chip ok">DOL SG4JDA idéntico al original</span>
+    <span class="chip ok">El juego entero en C propio: juego, HSD, MusyX y vídeo al 100 %</span>
+    <span class="chip ok">Linux: imagen, sonido, tarjeta y vídeos, como en Dolphin</span>
+    <span class="chip ok">Mando real (SDL3) reasignable y menú F10 en español o inglés</span>
+    <span class="chip ok">Visor de entrenamiento: hitboxes y frame data sobre la imagen</span>
+    <span class="chip ok">75 escenarios idénticos frame a frame, con imagen y sin ella</span>
+    <span class="chip ok">Steam Deck: build portable, mismos hashes que el PC</span>
+    <span class="chip ok">Windows: idéntico a Linux, con sonido y tarjeta; zip con lanzador</span>
+    <span class="chip ok">Red local por retardo entre Linux, Windows y la Deck, sin desincronías</span>
+    <span class="chip todo">PS Vita: F9 aparcada a ≈ 18 frames/s; se retomará</span>
+    <span class="chip ok">Windows 10 y red local por retardo: F10 cerrada</span>
+    <span class="chip now">Siguiente: F11, el rollback</span>
+  </div>
+</header>
+
+<section id="que-es">
+<h2>Qué es</h2>
+<p>Un único árbol de código fuente que produce tres cosas. El asm original del juego y el C decompilado conviven en las mismas unidades de traducción (TU): cada fichero <code>.c</code> tiene un bloque <code>#if defined(__MWERKS__)</code> con el asm original y una sección <code>#else</code> con el C que usa el port.</p>
+<div class="flow" role="img" aria-label="Un árbol, tres salidas">
+  <div class="src"><h4>src/ · include/ · libs/</h4><p>C decompilado, asm original metido en las TU y librerías importadas (SDK de tp, MSL/TRK de tww, MusyX).</p></div>
+  <div class="arrow">↓ el mismo C, dos compiladores</div>
+  <div class="out"><span class="via">MWCC GC/1.3.2 · dtk · ninja</span><h4>DOL matching</h4><p><code>build/G4NJDA/main.dol</code> y <code>build/SG4JDA/main.dol</code>, byte a byte iguales al original. Es la red de seguridad.</p></div>
+  <div class="out"><span class="via">GCC · CMake · x86-64</span><h4>Port nativo</h4><p><code>scon4-core</code>: el mismo C sobre memoria de consola big-endian mapeada en 0x80000000 y un SO del SDK reescrito en determinista.</p></div>
+</div>
+<p>La tercera salida es el andamio de recompilación (DolRecomp + ModernGekko, ADR 001). Vive fuera del repo: es un lanzador que ejecuta SCON4 completo a 60 FPS sobre un runtime basado en Dolphin, útil como oráculo y para jugar mientras el port nativo no tenga imagen.</p>
+<p>Los sha1 que el build debe reproducir siempre:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Versión</th><th>Qué es</th><th>sha1 de <code>main.dol</code></th></tr></thead>
+<tbody>
+<tr><td><code>G4NJDA</code></td><td>Juego original japonés (Redump 16283, CRC <code>60aefa3e</code>)</td><td><code>0eb4cc3bd4c7363f8cb7baff79de7a964cbdeadb</code></td></tr>
+<tr><td><code>SG4JDA</code></td><td>SCON4 2.1.0, parche oficial sobre la anterior</td><td><code>40bb952936c31191162d5a9d1c761d68f2f9ba05</code></td></tr>
+</tbody></table></div>
+<p>El repo no contiene datos del juego. Cada persona aporta su propia ISO.</p>
+</section>
+
+<section id="estado">
+<h2>Estado</h2>
+<!-- RKO (17/12/26 15:10) — estado: fases y qué hace hoy el port, con F10 cerrada (condensado en T10.14b) -->
+<p>A 17/12/26, tras el tramo T10.14: F10 (Windows y la red local) está cerrada; sigue F11, el rollback. El registro completo, tramo a tramo, está en <code>docs/progress.md</code>; el balance de cada fase, en su cierre (<code>docs/f5_cierre.md</code>, <code>docs/f6_cierre.md</code>, <code>docs/f8/cierre.md</code>, <code>docs/f9/cierre.md</code> y <code>docs/f10/cierre.md</code>).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Fase</th><th>Contenido</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>F0–F4</td><td>Repo, recomp L0, dtk con dos versiones, compilador y librerías, memoria de consola, SO del port y oráculos</td><td><span class="chip ok">hecho</span> (26/09/26)</td></tr>
+<tr><td>F5</td><td>Decomp del juego, función a función, por orden de frontera</td><td><span class="chip ok">hecho</span> (04/11/26; la tarjeta y el vídeo pasaron a F8)</td></tr>
+<tr><td>F6</td><td><code>scon4-core</code> sin imagen: arranque, trazas y simulador de combate</td><td><span class="chip ok">hecho</span> (14/11/26, sin tramos propios)</td></tr>
+<tr><td>F7</td><td>Imagen con aurora (capa GX con frontera en la FIFO), mando por SDL3 reasignable y visor de entrenamiento (ADR 006)</td><td><span class="chip ok">hecho</span> (14/11/26, 28 tramos)</td></tr>
+<tr><td>F8</td><td>Sonido (MusyX y la música por DTK), tarjeta de memoria y vídeo HVQM4 (ADR 007), y la Steam Deck (T8.27)</td><td><span class="chip ok">hecho</span> (24/11/26)</td></tr>
+<tr><td>F9</td><td>PS Vita, solo SCON4, sin rollback (ADR 008)</td><td><span class="chip todo">aparcada</span> (11/12/26): la app se juega a ≈ 18 frames/s, pero la CPU no llega a 60; se retomará (<a href="manual/vita.html">La PS Vita</a>)</td></tr>
+<tr><td>F10</td><td>Windows (MinGW-w64) y la red local por retardo, solo SCON4 (ADR 009); con una sesión de Claude Code en el PC con Windows 10</td><td><span class="chip ok">hecha</span>: W1-W5 y WR superadas (11-17/12/26, T10.0-T10.14)</td></tr>
+<tr><td>F11</td><td>Rollback netcode (escritorio) con menús de emparejamiento en línea, solo SCON4</td><td><span class="chip todo">pendiente</span></td></tr>
+</tbody></table></div>
+<h3>Qué hace hoy el port</h3>
+<ul>
+  <li>Arranca el <code>main</code> real del juego desde la ISO (G4NJDA o SCON4), como lo dejaría el IPL, y lo ejecuta entero con C propio: el juego, HSD, MusyX y el decodificador de vídeo están al 100 %. Del SDK, el juego solo alcanza sin C 9 funciones, una vez al arrancar (la FIFO de GX y registros de Gekko sin sentido en el host).</li>
+  <li>Con <code>--ventana --mando</code> presenta el juego a 59,94 frames/s con aurora sobre Vulkan, en 4:3 o panorámico, con la imagen juzgada frente a Dolphin. Suena como la consola (MusyX dentro de la simulación, mezclador del host y la música por DTK), guarda en una tarjeta virtual (carpeta de <code>.gci</code> compatible con Dolphin) y reproduce los vídeos de G4NJDA (SCON4 no tiene).</li>
+  <li>Se juega con mando o arcade stick por SDL3, reasignables con un asistente. F10 abre el menú del port (sonido, imagen, interfaz, entrenamiento y red), y el visor de entrenamiento enseña hitboxes y frame data sin tocar el juego.</li>
+  <li>Es determinista: con la misma entrada, la misma simulación. Los 75 escenarios de la regresión salen idénticos frame a frame con imagen y sin ella, en Linux, en la Steam Deck y en Windows.</li>
+  <li>Juega en red local por retardo (<code>--red-crear</code> / <code>--red-unirse</code>, o el menú F10 → «Red»), con arranque sincronizado y detector de desincronías: la base del rollback de F11.</li>
+  <li>Plataformas: Linux x86-64, la Steam Deck (build portable) y Windows 10 (un zip con el lanzador <code>scon4.exe</code>). En la PS Vita, la app se juega a ≈ 18 frames/s (F9, aparcada).</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th>Medida (<code>tools/portcov.py</code>, 24/11/26)</th><th class="num">Funciones</th><th class="num">Bytes</th></tr></thead>
+<tbody>
+<tr><td>Código del juego</td><td class="num">3508 / 3508</td><td class="num">100 %</td></tr>
+<tr><td>HSD (sysdolphin)</td><td class="num">447 / 447</td><td class="num">100 %</td></tr>
+<tr><td>MusyX (efectos y voces)</td><td class="num">328 / 328</td><td class="num">100 %</td></tr>
+<tr><td>Vídeo HVQM4</td><td class="num">45 / 45</td><td class="num">100 %</td></tr>
+<tr><td>SDK de Nintendo (GX, OS, DVD…)</td><td class="num">407 / 734</td><td class="num">59,1 %</td></tr>
+<tr><td>Todo el DOL</td><td class="num">4735 / 5312</td><td class="num">93,7 %</td></tr>
+</tbody></table></div>
+<p>Lo que queda sin C es del SDK (lo sustituye el SO del port), MSL y el runtime (los sustituyen la libc del host y el compilador) y el depurador TRK, que no se porta (detalle en <code>docs/f8/cierre.md</code> §3). El «casado» de ninja no mide el decomp en C: incluye el asm original metido en las TU.</p>
+</section>
+
+<section id="primeros-pasos">
+<h2>Primeros pasos</h2>
+<!-- RKO (27/11/26 12:07) — primeros pasos: requisitos, del cero al primer arranque y las variables básicas (la tabla completa, en manual/variables.html) -->
+<h3>Requisitos</h3>
+<ul>
+  <li>Linux x86-64, Python 3, ninja, CMake 3.25 o posterior y un GCC reciente (se usa GCC 16; el port depende de <code>scalar_storage_order</code>, que solo tiene GCC).</li>
+  <li>decomp-toolkit, objdiff, wibo y el compilador MWCC se descargan solos en el primer <code>ninja</code>, con las versiones que fija <code>configure.py</code>.</li>
+  <li>Opcionales: gdb (diagnóstico), Dolphin (oráculos) y Ghidra con el GameCube Loader (análisis).</li>
+</ul>
+<h3>Del cero al primer arranque</h3>
+<ol class="steps">
+  <li><div><strong>Pon las ISO en <code>orig/</code>.</strong> Copia tu ISO japonesa a <code>orig/G4NJDA/G4NJDA.iso</code>. Para SCON4, genera <code>orig/SG4JDA/SG4JDA.iso</code> aplicando el parche oficial 2.1.0; el xdelta se hizo contra un dump con el relleno a ceros, y <code>docs/orig.md</code> explica la conversión. Después comprueba los sha1:
+<pre><code>python3 tools/check_orig.py          <span class="c"># el DOL de cada versión</span>
+python3 tools/check_orig.py --full   <span class="c"># y la ISO completa</span></code></pre></div></li>
+  <li><div><strong>Construye los dos DOL.</strong> Los dos tienen que salir <code>OK</code>:
+<pre><code>python3 configure.py &amp;&amp; ninja
+<span class="c"># build/G4NJDA/main.dol: OK · build/SG4JDA/main.dol: OK</span></code></pre></div></li>
+  <li><div><strong>Construye el port.</strong> Hay dos presets: <code>linux-gcc</code> (optimizado con símbolos) y <code>linux-gcc-ubsan</code> (depuración con UBSan; ASan no sirve con la RAM de consola en 0x80000000).
+<pre><code>cd port
+cmake --preset linux-gcc &amp;&amp; cmake --build ../build/port-linux-gcc -j8
+cmake --preset linux-gcc-ubsan &amp;&amp; cmake --build ../build/port-linux-gcc-ubsan -j8</code></pre>
+<p>El CMake recoge <code>src/game</code> y <code>src/sysdolphin</code> con GLOB: si añades un <code>.c</code> nuevo, vuelve a ejecutar <code>cmake --preset …</code>.</p>
+<p>(T7.12b) Para lo que vaya a la PS Vita hay tres presets más: <code>linux-gcc-base</code> (la RAM de consola con base variable, el modo de la Vita, en x86-64), <code>linux-gcc-i686</code> (lo mismo en 32 bits, con la fma soft; necesita lib32-glibc y lib32-gcc-libs) y <code>vita</code> (con <code>vita-o3</code> y <code>vita-arm</code>: VitaSDK en <code>~/vitasdk</code>, solo el banco <code>scon4-banco.vpk</code>; desde T9.6, <code>vita</code> es -O3 Thumb y los de comparación son <code>vita-o2</code> y <code>vita-o3a</code>, más <code>linux-gcc-o3</code> y <code>linux-gcc-i686-o3</code> en el PC). Detalle en <code>docs/f7/vita.md</code>.</p></div></li>
+  <li><div><strong>Pasa los tests</strong> en los dos presets (a 17/12/26, 164 en <code>linux-gcc</code> y 187 en <code>linux-gcc-ventana</code>; en Windows, 142 y 174):
+<pre><code>cd build/port-linux-gcc &amp;&amp; ctest -j4
+cd ../port-linux-gcc-ubsan &amp;&amp; ctest -j4</code></pre></div></li>
+  <li><div><strong>Arranca el juego sin imagen.</strong> En modo tolerante, las funciones sin portar devuelven 0 y quedan anotadas:
+<pre><code>SCON4_UNIMPL=tolerant build/port-linux-gcc/scon4-core boot orig/G4NJDA/G4NJDA.iso</code></pre></div></li>
+  <li><div>(T8.17) <strong>Para jugar</strong> (con imagen, sonido, tu mando y tus partidas; preset <code>linux-gcc-ventana</code>). Sin <code>SCON4_UNIMPL=tolerant</code> se para en la primera función sin portar del SDK, y sin <code>--mando</code> no lee ni el mando ni el teclado (tampoco F10):
+<pre><code>SCON4_UNIMPL=tolerant build/port-linux-gcc-ventana/scon4-core boot orig/G4NJDA/G4NJDA.iso --ventana --mando</code></pre>
+<p>F10 (o START, o un toque de Back) abre el menú del port: en «Sonido», los volúmenes general, de la música y <strong>de los efectos</strong>, y la salida mono; en «Interfaz», el idioma, el color y <strong>«Salir del port»</strong> (A para armar, A otra vez para salir; guarda la tarjeta y las opciones, como cerrar la ventana). Con la ISO de SCON4: <code>orig/SG4JDA/SG4JDA.iso</code>.</p></div></li>
+  <li><div><strong>Pasa la comprobación completa</strong> antes de cualquier commit:
+<pre><code>tools/check.sh                    <span class="c"># sintaxis del port por TU, layout BE, FP de Gekko, humo de ppcdiff…</span>
+python3 tools/check_provenance.py <span class="c"># licencias del código de terceros</span></code></pre>
+<p>(T7.10) Lo pesado (el port, ppcdiff, Dolphin, compilaciones, guiones de Python) se lanza con <code>tools/aislar.sh [-m 12G] ORDEN…</code>: un ámbito de systemd con tope de memoria por orden y un techo común de 24G (<code>scon4.slice</code>), sin swap. Si algo se pasa, muere solo esa orden y no la sesión.</p></div></li>
+</ol>
+<h3>Variables de entorno de <code>scon4-core</code></h3>
+<p>Para empezar bastan estas. Las más de cuarenta que hay (diagnóstico, mando grabado, frame data, sonido, tarjeta, vídeos, imagen, visor y red local) están explicadas una a una en la subpágina <a href="manual/variables.html">Variables de entorno</a>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Variable</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>SCON4_UNIMPL</code></td><td><code>tolerant</code>: una función sin portar devuelve 0 y queda anotada. Sin definir, la primera aborta e imprime la pila.</td></tr>
+<tr><td><code>--ventana</code>, <code>--mando</code></td><td>Para jugar: la imagen en directo (preset <code>linux-gcc-ventana</code>) y el mando o el teclado por SDL3. F10 abre el menú del port.</td></tr>
+<tr><td><code>SCON4_MAX_FRAMES</code></td><td>Termina tras N retraces de VI (salida 4).</td></tr>
+<tr><td><code>SCON4_PAD_REPLAY</code>, <code>SCON4_PAD_LOG</code></td><td>El mando inyectado desde una tabla (<code>tools/pad/</code>) y una línea por frame con el hash del estado: la base de las regresiones.</td></tr>
+<tr><td><code>SCON4_SEED</code></td><td>Fija la semilla del azar del juego, para repetir una partida o compararla con Dolphin.</td></tr>
+<tr><td><code>SCON4_SONIDO</code>, <code>SCON4_TARJETA</code></td><td>El sonido y la tarjeta de memoria. Se encienden solos al jugar con la ventana visible; en las pruebas y sin ventana, apagados.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="repo">
+<h2>Mapa del repositorio</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Ruta</th><th>Contenido</th></tr></thead>
+<tbody>
+<tr><td><code>config/&lt;ID&gt;/</code></td><td><code>config.yml</code>, <code>symbols.txt</code> y <code>splits.txt</code> de dtk por versión. <code>splits.txt</code> define qué rango de cada sección va en cada TU.</td></tr>
+<tr><td><code>configure.py</code></td><td>Lista de objetos: <code>Object(Matching, …)</code>, o <code>MatchingFor("G4NJDA")</code> si SCON4 parchea la TU.</td></tr>
+<tr><td><code>src/game/</code></td><td>Código del juego (unas 130 TU propias). Los nombres <code>code_8XXXXXXX.c</code> son trozos sin nombre conocido, abiertos en huecos del mapa.</td></tr>
+<tr><td><code>src/sysdolphin/</code></td><td>HSD, el motor de HAL (JObj, DObj, MObj, PObj, TEV, animación…), decompilado por el proyecto. KAR solo sirve de referencia.</td></tr>
+<tr><td><code>libs/</code></td><td>SDK de Dolphin (de zeldaret/tp), MSL/TRK/Runtime (de zeldaret/tww) y MusyX (AxioDL), con su fila en <code>docs/PROVENANCE.md</code>.</td></tr>
+<tr><td><code>include/guest/</code></td><td><code>gmem.h</code> (memoria de consola), <code>gtypes.h</code>, <code>ppcfp.h</code> (coma flotante de Gekko) y <code>ppcint.h</code>.</td></tr>
+<tr><td><code>include/game/</code></td><td>Structs del juego (<code>chr.h</code> con <code>ChrP</code>, <code>seq.h</code> de la VM, <code>game.h</code>…) en big-endian.</td></tr>
+<tr><td><code>port/src/</code></td><td>Mapeo de memoria (<code>guestmem.c</code>), carga del DOL y arranque (<code>dolload.c</code>, <code>boot.c</code>), corrutinas, tabla de funciones (<code>guestfn.c</code>) y <code>core/scon4_core.c</code>.</td></tr>
+<tr><td><code>port/src/os/</code></td><td>SDK reescrito para el port: hilos y alarmas (<code>gos.c</code>), VI, DVD sobre la ISO, PAD, GX (<code>port/src/os/gx/</code>, que escribe su FIFO como el SDK desde T7.7-T7.9), matrices PS, audio mudo, MSL y la cueva de SCON4.</td></tr>
+<tr><td><code>port/tests/</code></td><td>Tests de ctest con fixtures en memoria de consola.</td></tr>
+<tr><td><code>tools/</code></td><td>Todo el utillaje: <code>tu.py</code>, <code>gen_asm_tu.py</code>, <code>addsplit.py</code>, <code>ppcdiff.py</code>, <code>callgraph.py</code>, <code>frontier.sh</code>, <code>portcov.py</code> (con <code>--lista</code>, la lista exacta de lo que falta), <code>seq_dump.py</code>, <code>seq_scan.py</code>, <code>cmpver.py</code>, <code>nvread.py</code>, <code>mwview.py</code>, <code>check.sh</code>…</td></tr>
+<tr><td><code>docs/</code></td><td>Progreso, reglas del bucle F5, ADR, oráculos, inventario de SCON4 y este manual.</td></tr>
+<tr><td><code>orig/</code>, <code>build/</code></td><td>Ignorados por git: ISO del usuario y todo lo generado.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="port">
+<h2>El port por dentro</h2>
+<!-- RKO (23/11/26 23:02) — el port por dentro: memoria, SO, VM, coma flotante y ficheros del disco (la Vita, en manual/vita.html) -->
+
+<h3>Memoria de consola</h3>
+<p>La RAM de la GameCube se mapea en el proceso en su propia dirección (un memfd con <code>MAP_FIXED_NOREPLACE</code>). Una dirección de consola es también un puntero válido del host: solo cambian el orden de bytes (big-endian) y el ancho de los punteros que se guardan en estructuras (32 bits).</p>
+<div class="memmap" role="img" aria-label="Mapa de la ventana de memoria de consola">
+  <div class="membar">
+    <div class="mem1"><b>MEM1 · 24 MiB</b>DOL, FST, arena y heaps del juego</div>
+    <div class="stk"><b>Pilas</b>31 corrutinas</div>
+    <div class="gos" title="GOS_STATE: cola de hilos y alarma de VI"></div>
+  </div>
+  <div class="memticks"><span>0x80000000</span><span>0x81800000</span><span>0x81FF0000 GOS_STATE</span><span>0x82000000</span></div>
+  <p class="eyebrow" style="margin-top:6px">Alias sin caché: 0xC0000000–0xC1800000</p>
+</div>
+<p>El mismo C compila con MWCC y con GCC gracias a unas pocas macros de <code>include/guest/gmem.h</code> (ADR 003):</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Macro</th><th>Qué hace en el port</th></tr></thead>
+<tbody>
+<tr><td><code>DISC_STRUCT</code></td><td>Atributo <code>scalar_storage_order("big-endian")</code>: el struct se lee y escribe en BE.</td></tr>
+<tr><td><code>DISC_PTR(T)</code></td><td>Puntero guardado en una estructura: un <code>u32</code> en el port (<code>T*</code> en MWCC).</td></tr>
+<tr><td><code>gu32</code>, <code>gs32</code>, <code>gf32</code>…</td><td>Escalares BE sueltos; se accede con <code>.v</code>.</td></tr>
+<tr><td><code>DP(T, v)</code></td><td>Dirección de consola → puntero del host, comprobando la ventana. Fuera de ella: <code>gmem_fault</code> y abort.</td></tr>
+<tr><td><code>GADDR(p)</code> / <code>GA_RAW(p)</code></td><td>Puntero → dirección de consola, con o sin comprobación. Usa <code>GA_RAW</code> cuando el asm guarda un valor que puede no ser un puntero válido.</td></tr>
+<tr><td><code>DP_SET</code> / <code>DP_SET_RAW</code></td><td>Asignar un puntero a un campo <code>DISC_PTR</code>; la versión RAW, para datos opacos.</td></tr>
+<tr><td><code>GV</code> / <code>GVP</code>, <code>GFNCALL</code></td><td>Globales del DOL y llamadas a punteros a función del juego (direcciones de consola → función del host).</td></tr>
+<tr><td><code>SCON4()</code></td><td>Constante en los DOL; en el port, una variable que fija el cargador según el sha1 del DOL.</td></tr>
+</tbody></table></div>
+<p>Restricciones que conviene saber pronto:</p>
+<ul>
+  <li>No se puede tomar la dirección de un escalar de un <code>DISC_STRUCT</code>.</li>
+  <li>GCC no avisa si una estructura anidada no lleva <code>DISC_STRUCT</code>: se queda en little-endian dentro de una BE.</li>
+  <li><code>long</code> está prohibido en el código de juego (32 bits en consola y 64 en x86-64); <code>check.sh</code> lo vigila.</li>
+  <li>Las TU que en el DOL son C++ se compilan como C en el port. Por eso el código de juego se escribe en el subconjunto común de C y C++.</li>
+</ul>
+<p><strong>Base variable (T7.12b, la Vita).</strong> La Vita no deja mapear nada en 0x80000000. Con la opción de CMake <code>SCON4_GMEM_BASE</code> (presets <code>linux-gcc-base</code>, <code>linux-gcc-i686</code> y <code>vita*</code>), la RAM de consola es un array del propio binario, <code>__gmem_ram</code>, y las mismas macros suman o restan su dirección: <code>DP</code> y <code>GADDR</code> comprueban la ventana, y <code>GP_RAW</code>/<code>GA_RAW</code> son una biyección exacta de 32 bits (el juego guarda también enteros y floats en punteros). Las variables del DOL salen de <code>gen/dolsyms.S</code>, relativas a <code>.bss</code>, porque la Vita carga el módulo en otra dirección; y la ventana de pilas va a un bloque aparte (<code>gmem_pilas</code>) que en la Vita es la parte baja de la pila real del hilo del juego, porque su kernel mata la aplicación si el SP sale de ella. Consecuencia para quien escriba C: <strong>nada de convertir punteros a <code>u32</code> a mano</strong> (ni por varargs): siempre las macros. En la Vita, un puntero del host tomado por dirección de consola no aborta, así que esos errores se cazan en el PC con <code>linux-gcc-base</code> y <code>linux-gcc-i686</code>. Detalle en la ADR 003 y en <code>docs/f7/vita.md</code>.</p>
+
+<h3>Un SO determinista</h3>
+<p><code>port/src/os/gos.c</code> reimplementa los hilos, las colas y las alarmas del SDK con el mismo algoritmo que el original (adaptado de zeldaret/tp, CC0), pero con tres cambios:</p>
+<ul>
+  <li>Cada hilo del juego es una corrutina con su pila en la RAM de consola. Los cambios de contexto son <code>coro_switch</code>.</li>
+  <li>No hay reloj real. El tiempo es virtual: el bucle ocioso adelanta el tiempo hasta la siguiente alarma.</li>
+  <li>El retrace de VI es una alarma periódica de un campo NTSC (59,94 Hz).</li>
+</ul>
+<p>Todo el juego corre con FPSCR.NI = 1, que en el port es MXCSR.FTZ (ADR 004). Con la misma entrada, dos ejecuciones dan el mismo resultado, y en eso se apoyan los oráculos y, en el futuro, el rollback.</p>
+
+<h3>Funciones sin portar</h3>
+<ul>
+  <li><code>tools/gen_guest.py</code> genera <code>build/port-linux-gcc/gen/fntable.c</code>: un stub débil por cada función del DOL. Al escribir su C en la TU, el símbolo fuerte lo sustituye.</li>
+  <li>Los nombres reservados del DOL (<code>__assert</code>, <code>_HSD_…</code>) pasan por <code>gnames.h</code>, que incluye <code>game/sdk.h</code>. Sin él, <code>__assert</code> enlazaría con la de glibc.</li>
+  <li>Los stubs devuelven el valor en <code>rax</code> y dejan basura en <code>xmm0</code>: un callee que devuelve float y sigue en stub da floats basura a quien lo llama.</li>
+</ul>
+
+<h3>La VM SEQ</h3>
+<ul>
+  <li>Explicación completa para programadores: <a href="manual/scripting-vm.html">Scripting 1 · La VM SEQ</a>.</li>
+  <li>Casi toda la lógica de SCON4 vive en scripts <code>.seq</code> de bytecode. La VM tiene 101 grupos de opcodes (tabla <code>lbl_802103A0</code>); cada grupo es una función <code>seq_opcode_group_XX</code> con un <code>switch</code> de subopcodes.</li>
+  <li>Los operandos se decodifican con <code>SEQ_RegCMD1/2</code>. Un subopcode que existe en el asm pero no tiene C usa <code>SEQ_CASE_UNIMPL(pc)</code>: el hilo cede en ese opcode y queda aviso «SEQ-UNIMPL».</li>
+  <li>Si un manejador de eventos o un hook se corta con la pila descuadrada, el port restaura el SP y avisa con «SP restaurado» (<code>seq_handler_check</code>). Cada aviso señala un grupo por completar.</li>
+  <li>Para mirar un script: <code>tools/seq_dump.py ISO FPK NOMBRE</code> vuelca el <code>.seq</code> por palabras, para leerlo junto con <code>SCON4_SEQ_TRACE</code>.</li>
+  <li>(T5.76) Para saber si algún script usa un subopcode: <code>tools/seq_scan.py --grupo 61 --sub 3C</code> busca en todos los <code>.seq</code> de las dos ISO. Es heurístico: solo «0 apariciones» prueba que nadie lo usa. <code>tools/cmpver.py FUNC</code> dice si una función es igual en G4NJDA y SG4JDA, y <code>tools/mwview.py --diff</code> comprueba que portar C no ha tocado la sección del DOL.</li>
+</ul>
+
+<h3>Coma flotante de Gekko</h3>
+<ul>
+  <li>Las operaciones normales de C coinciden con Gekko si se compila con SSE2 y <code>-ffp-contract=off</code>.</li>
+  <li>Las instrucciones especiales tienen macro en <code>ppcfp.h</code>: <code>PPC_FMADDS</code> y familia, <code>PPC_FMULS</code>, <code>PPC_FRES</code>, <code>PPC_FRSQRTE</code>, <code>PPC_FSEL</code>, <code>PPC_FCTIWZ</code>, <code>PPC_FRSP</code>.</li>
+  <li>Reglas que se repiten:
+    <ul>
+      <li><code>fmul</code> en doble seguido de <code>frsp</code> no es lo mismo que <code>fmuls</code>.</li>
+      <li><code>fcmpo</code> + <code>ble</code>/<code>bge</code> saltan con NaN: el bloque que cae por debajo de un <code>ble</code> se ejecuta si <code>a &gt; b</code>.</li>
+      <li><code>lhz</code> lee sin signo; <code>lha</code>, con signo.</li>
+    </ul>
+  </li>
+  <li>(T7.12b) Las macros de fma pasan por <code>ppcfp_fma</code>. En la Vita (y en cualquier ARM sin fma de hardware) se activa sola <code>PPCFP_FMA_SOFT</code>, una fma correctamente redondeada escrita en el proyecto: la <code>fma()</code> de la newlib de VitaSDK no es fusionada. En Linux, por defecto, sigue la de glibc (mismos bits; pasar a la soft está decidido, en un tramo aparte). En ARM el modo NI es FPSCR.FZ, con DN a 0; el FZ de ARM lee además a cero las entradas subnormales, lo que solo cambia el montón en algunos frames (aceptado). ADR 004, «T7.12b».</li>
+</ul>
+
+<h3>La PS Vita (F9, aparcada)</h3>
+<p>El port compila y corre en la PS Vita (VitaSDK, Cortex-A9, Thumb-2) con la base de memoria variable, las corrutinas de ARM y la fma soft, y la simulación sale igual que en el PC. F9 llevó SCON4 a una app propia (SCON40000) con imagen sobre vitaGL, sonido, guardados y un menú propio, y el juego se juega entero a ≈ 18 frames/s. Pero la CPU de la Vita no corre la simulación de SCON4 a 60 con imagen, así que F9 está <strong>aparcada, no cerrada</strong> (11/12/26, T9.19b): se retomará con un recompilado más agresivo. Todo lo de la Vita (el spike, el plan, las optimizaciones O1-O7, el render, el sonido, los guardados, la app y la velocidad) está en la subpágina <a href="manual/vita.html">La PS Vita</a>; el balance y cómo retomarla, en <code>docs/f9/cierre.md</code> y la ADR 008.</p>
+
+<h3>Ficheros del disco</h3>
+<p><code>port/src/os/dvd.c</code> lee el FST de la ISO al montarla y sirve los ficheros con <code>pread</code>, con los mismos números de entrada que la consola. Los datos del juego están en archivos <code>.fpk</code> (paquetes con compresión LZS), que contienen scripts <code>.seq</code>, archivos HSD <code>.dat</code> y texturas. Las herramientas de referencia para estos formatos son GNTool y Naruto-GNT-Modding (NicholasMoser).</p>
+<p><strong><code>scon4-core fpk ISO [RUTA.fpk | --todos] [--extraer DIR]</code></strong> (también <code>fpk-dump</code>; T7.24b) lista y extrae los <code>.fpk</code> del disco con el C del propio juego (<code>FPACK_OpenHead</code>, <code>FPACK_Load</code> y el descompresor LZS de <code>slib_pack.c</code>, sobre el DVD del port). Sin ruta, lista los paquetes; con una, sus ficheros; con <code>--todos</code>, los de todo el disco. La salida es un TSV <code>fpk nombre comprimido tamaño fnv1a</code> (los nombres en japonés salen como <code>\xHH</code>). <code>--extraer</code> solo escribe fuera del repo o dentro de <code>build/</code>. Coincide con <code>tools/fpk_ref.py ISO --todos</code>, un descompresor independiente en Python, en los 2476 ficheros de G4NJDA y los 2735 de SCON4.</p>
+<p><strong><code>scon4-core video comprobar ISO [--seguido] [--uno] [--solo-i] [--volcar DIR]</code></strong> (T8.20-T8.21) decodifica con el C del port (el decodificador HVQM4 del juego entero, en la RAM de consola) <b>los 5670 fotogramas</b> de los cuatro vídeos de G4NJDA, I y P, en orden, y los compara con la referencia de <code>build/hvqm4_ref/</code> (sha1 y FNV de Y, U y V). Tarda unos 22 s. <code>--solo-i</code> repite solo los 190 I; <code>--uno</code> decodifica un GOP por fichero (es la prueba de ctest); <code>--seguido</code> los decodifica sobre el mismo estado, como el reproductor; <code>--volcar</code> y <code>--asm-volcado</code> dan el primer bloque distinto si alguno falla. No toca la simulación ni necesita <code>SCON4_VIDEOS</code>.</p>
+<p><strong><code>scon4-core video audio ISO</code></strong> (T8.21) decodifica con el C del port el audio ADPCM de los vídeos (5580 tramas) y compara cada trama con <code>audio.tsv</code> de la referencia, y las tres pistas con sus WAV. Ojo: en el asm el canal izquierdo es el segundo de cada par (+2), como pide el AI; los WAV de la referencia llevan los canales cruzados.</p>
+<p><strong><code>scon4-core video reproductor ISO [--uno]</code></strong> (T8.22) reproduce los vídeos con el reproductor del juego en C (colas, hilo decodificador y ritmo) sobre los hilos, el VI, el disco y la AI DMA del SO emulado, y compara los fotogramas mostrados con <code>fotogramas.tsv</code> y la cola de PCM con <code>audio.tsv</code> (5670 y 5580, iguales). También comprueba el calendario (en qué campo sale cada fotograma) frente al medido en Dolphin: desde T8.23 usa las funciones reales del juego y decodificar gasta tiempo virtual: Tomy y la apertura salen iguales campo a campo, y 8ing un campo después (diferencia conocida, la salida lo dice), así que la orden completa sale con 0. <code>--uno</code> reproduce 30 fotogramas de Tomy (la prueba de ctest). No abre ventana ni suena.</p>
+<p><strong>Los vídeos frente a Dolphin</strong> (T8.24). <code>tools/verify/lockstep.sh --videos</code> repite los cuatro escenarios con vídeos (la vuelta de la demo y START en los logotipos, al principio de la apertura y cuando salta) frente a su referencia, <code>build/ref_videos</code> (<code>tools/verify/videos_ref.sh</code> la crea). La imagen del vídeo tiene cuatro estados en la puerta (<code>v-tomy</code>, <code>v-8ing</code>, <code>v-ai</code>, <code>v-ap</code>, con <code>REF=build/ref_videos/imagen</code>), y <code>tools/oracle/video_columna.sh</code> + <code>tools/verify/video_columna.py</code> comparan la columna <code>SCON4_PAD_VIDEO</code> del port con la misma calculada en Dolphin (<code>tools/tdol/video_hash.py</code>). El sonido del vídeo sale por la salida del host como en la consola: lo que la AI DMA lee de la RAM (<code>gos_ai_dma_gancho</code>), con el volumen «general».</p>
+</section>
+
+<section id="scripting">
+<h2>Cómo funciona el scripting</h2>
+<p>Casi toda la lógica del juego está en scripts de bytecode que interpretan dos máquinas virtuales. Estas subpáginas lo explican para
+cualquier persona que programe, sin necesidad de saber de GameCube ni de PowerPC, para que se pueda leer cómo se programó el juego a
+partir del port. Cada tramo las amplía con lo que aprende.</p>
+<ol class="steps">
+  <li><div><strong><a href="manual/scripting-vm.html">1 · La VM SEQ</a>.</strong> Qué es un <code>.seq</code>, hilos cooperativos y
+  registros, qué pasa en cada frame, el formato de una instrucción y de sus operandos, un ejemplo real anotado, el control de flujo, el
+  mapa de los 101 grupos y cómo llega una instrucción al C del juego.</div></li>
+  <li><div><strong><a href="manual/scripting-efectos.html">2 · La VM de efectos</a>.</strong> Las dos clases de efecto (con
+  guion y escritos en C), cómo nace un efecto, la tarea y sus bloques de registros, qué pasa en cada frame, los 18 manejadores,
+  cómo se sincronizan con el guion por eventos de escena y el ejemplo de la estela de un golpe.</div></li>
+  <li><div><strong><a href="manual/scripting-personaje.html">3 · El script de un personaje</a>.</strong> Los tres scripts de cada
+  luchador, la zona global que es el propio luchador, la tabla de acciones <code>chr_tbl</code>, cómo se elige una acción, qué hace
+  una acción (movimientos, esperas, cajas de golpe) y cómo leer el de un personaje.</div></li>
+</ol>
+</section>
+
+<section id="framedata">
+<h2>Frame data</h2>
+<p>El port mide la frame data mientras ejecuta el juego real: un guion de mando hace cada ataque en el modo entrenamiento,
+<code>SCON4_FRAMEDATA</code> vuelca el estado de cada luchador frame a frame y <code>tools/framedata/framedata.py</code> calcula arranque,
+frames activos, recuperación, ventaja, daño y guardia. Las tablas se consultan en la subpágina
+<a href="manual/framedata.html"><strong>Frame data</strong></a>, con búsqueda y pestañas para el juego original y SCON4. Hoy cubre los ataques
+básicos, los agarres y las técnicas de chakra (también las finales) de los 20 personajes de la selección de G4NJDA y de los 38 de
+SCON4 que llegan a combate (con un selector, una vista «Todos» para comparar un movimiento entre personajes y, en SCON4, lo que
+cambia frente al original); se amplía en cada tramo. Las etiquetas salen de <code>tools/framedata/etiquetas.json</code>, deducidas del
+script de cada personaje y comprobadas en las pasadas. Con la ISO de SCON4: <code>ISO=SG4JDA tools/framedata/fd_todos.sh SALIDA</code>
+(su anillo de selección y guiones que entran por el entrenamiento de スリーマンセル, el que deja la pausa con opciones). Para medir otros personajes o repetir las tablas: <code>tools/framedata/fd_todos.sh SALIDA [PJ…]</code>
+(las tres pasadas de cada uno, ~25 s por pasada) y <code>fd_manual.py</code> para las filas de la subpágina. La superposición visual sobre el combate llegará en F7; desde T7.11, el visor 2D (<code>--visor</code>) ya enseña la frame data del último movimiento en directo, calculada con las mismas reglas (y las mismas cifras) que la tabla.</p>
+</section>
+
+<section id="entrenamiento">
+<h2>Entrenamiento</h2>
+<p>SCON4 activa en el entrenamiento 1 contra 1 una <strong>pausa de depuración</strong> que GNT4 dejó en el ejecutable sin usar. Trae, entre
+otras cosas, un visor de colisiones del propio juego («TOUCH»): las <strong>cajas de golpe</strong>, las <strong>esferas de recepción</strong> y la
+<strong>colisión de cuerpo</strong> de cada personaje, además de 17 páginas de texto de depuración por jugador. Todo eso está ya portado a C.
+La subpágina <a href="manual/entrenamiento.html"><strong>Entrenamiento y hitboxes</strong></a> lo documenta opción por opción, junto con la
+pausa normal de SCON4 (2P Action, Chakra Recovery, Guard, Show Inputs), y propone el <strong>entrenamiento propio del port</strong> para el juego
+competitivo: hitboxes con colores configurables, frame data en vivo, historial de entradas, pausa y avance de frame, grabar al
+muñeco, estados guardados y cámara lenta, con menús diseñados a nuestro gusto (ADR 006, punto 16b; llega con la imagen en F7). Desde T7.11 ya funciona la primera pieza, el <strong>visor 2D</strong> (<code>--visor</code>): hitboxes, frame data en vivo e historial de entrada en una ventana aparte.</p>
+</section>
+
+<section id="portar">
+<h2>Cómo portar una función</h2>
+<p>El bucle de la fase F5. Las reglas aprendidas tramo a tramo están en <code>docs/f5_workflow.md</code>; léelo antes de empezar.</p>
+<ol class="steps">
+  <li><div><strong>Elige por frontera.</strong> <code>tools/frontier.sh G4NJDA 2000000</code> lista las funciones sin portar que alcanza el juego y cuántas veces se llaman (<code>docs/frontier.md</code>). Primero lo que corta la ejecución, luego lo más llamado por frame.</div></li>
+  <li><div><strong>Localiza su TU.</strong> <code>tools/tu.py fns TU</code> y <code>tools/tu.py asm TU FUNC</code>; el asm con direcciones está en <code>build/G4NJDA/asm/</code>. Si la función está en un hueco sin TU:
+<pre><code>python3 tools/addsplit.py game/code_8XXXXXXX.c 0xINICIO 0xFIN   <span class="c"># y lo mismo en config/SG4JDA/splits.txt</span>
+python3 tools/gen_asm_tu.py game/code_8XXXXXXX.c --header "…" --include game/cxx.h
+<span class="c"># añade el Object(…) en configure.py, ninja, y luego:</span>
+python3 tools/tu.py diff game/code_8XXXXXXX.c &amp;&amp; python3 tools/tu.py link game/code_8XXXXXXX.c</code></pre>
+<p>Mira antes <code>docs/scon4/inventory.csv</code>: si SCON4 parchea ese rango, la TU va con <code>MatchingFor("G4NJDA")</code> y el C del port reproduce el parche con <code>if (SCON4())</code>.</p></div></li>
+  <li><div><strong>Escribe el C en la sección <code>#else</code></strong>, desde el asm, instrucción a instrucción. Usa los structs de <code>include/game/</code> y las macros BE, y respeta el orden de lecturas y escrituras cuando pueda haber alias. Si cambias una firma, actualiza las demás declaraciones (<code>tools/callgraph.py protocheck</code>).</div></li>
+  <li><div><strong>Valida con ppcdiff:</strong> 0 DISTINTOS, cobertura revisada y, si la función recorre estructuras, mutaciones detectadas (más abajo).</div></li>
+  <li><div><strong>Integra:</strong> reconfigura CMake si hay <code>.c</code> nuevo, compila los dos presets, pasa ctest, ejecuta <code>ninja</code> (los dos sha1) y <code>tools/tu.py link</code>, y luego <code>check.sh</code> y <code>check_provenance.py</code>.</div></li>
+  <li><div><strong>Mira cómo cambia la frontera</strong> y lanza una ejecución larga con tope alto. Cada arreglo suele destapar el siguiente punto de caída.</div></li>
+</ol>
+<p>Forma típica de una función en la sección del port:</p>
+<pre><code>#else
+/* RKO (DD/MM/YY HH:MM) — T5.xx: qué hace, desde el asm */
+#include "guest/ppcfp.h"
+
+extern const gf32 lbl_8027C16C;   /* 1.0f, de .sdata2 */
+
+void fn_8008XXXX(f32* dst, const f32* src, f32 scale) {
+    const gf32* s = (const gf32*)src;
+    gf32* d = (gf32*)dst;
+
+    d[0].v = PPC_FMULS(s[0].v, scale);
+    d[1].v = PPC_FMADDS(scale, s[1].v, lbl_8027C16C.v);
+}
+#endif</code></pre>
+</section>
+
+<section id="validar">
+<h2>Validar</h2>
+<!-- RKO (14/11/26 13:39) — validar: ppcdiff, oráculos, lockstep, puerta de imagen y bancos -->
+<h3>ppcdiff: el asm frente al C</h3>
+<ul>
+  <li><code>tools/ppcdiff.py FUNC --tu FICHERO</code> genera entradas deterministas y ejecuta la función dos veces sobre la misma memoria: el asm original en un intérprete de Gekko (<code>tools/ppcdiff/ppc_interp.c</code>) y el C del port. Después compara la memoria, el retorno y las llamadas a callees.</li>
+  <li>Los callees directos se sustituyen por stubs deterministas en los dos lados.</li>
+  <li>Detalle en <code>docs/ppcdiff.md</code>.</li>
+  <li>(T5.76) La primera línea de la salida es <code>#&nbsp;orden: …</code>, la orden entera con todas sus opciones: basta copiarla para repetir la validación. Desde T5.77, <code>--version SG4JDA</code> compara contra el DOL de SCON4: es como se valida el C que va bajo <code>SCON4()</code> (encontró un fallo de T5.2 en <code>SLIB_MainPause</code>).</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th>Resultado</th><th>Qué significa</th></tr></thead>
+<tbody>
+<tr><td><strong>DISTINTOS</strong></td><td>Hay un fallo. Tiene que salir 0.</td></tr>
+<tr><td>iguales</td><td>Mismo resultado en los dos lados.</td></tr>
+<tr><td>fallan los dos</td><td>Los dos tocan memoria fuera de la ventana: entrada basura.</td></tr>
+<tr><td>ventana solo C</td><td>El C comprueba con <code>DP</code> un valor que el asm no desreferencia; es más estricto a propósito.</td></tr>
+<tr><td>C &gt; 4 GB</td><td>Índice basura que en 32 bits daría la vuelta. Aceptable.</td></tr>
+<tr><td>subopcodes inexistentes / sin portar</td><td>En los grupos de la VM: casos que no existen, o que siguen en <code>SEQ_CASE_UNIMPL</code>.</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Opción</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>--cases N --seed S</code></td><td>Más casos y otras semillas.</td></tr>
+<tr><td><code>-v</code></td><td>Lista lo que queda sin cubrir.</td></tr>
+<tr><td><code>--alias</code></td><td>A veces un puntero repite otro, para cubrir las ramas «dest == src».</td></tr>
+<tr><td><code>--sub HEX</code></td><td>Un solo subopcode de un grupo de la VM.</td></tr>
+<tr><td><code>--mode chr|fobj|lobj|gobj|dyn</code></td><td>Mundos coherentes: personaje con modelo y huecos, claves de FObj, listas de luces, GObj, estado de hueso dinámico.</td></tr>
+<tr><td><code>--mode team|col|bytecode|vmchr|gen|ptcl</code></td><td>(T5.53) Listas de equipo, colisiones, bytecode de HSD, personaje de la VM, generadores y partículas. Se ajustan con <code>--mode-opt</code>.</td></tr>
+<tr><td><code>--stub</code> con GFNCALL</td><td>(T5.60) Sustituye también las funciones que se llaman a través de una tabla (manejadores de una VM).</td></tr>
+<tr><td><code>--fifo</code>, <code>--va</code>, <code>--outstub</code></td><td>(T5.57) Comparar la FIFO de GX; argumentos variables en la pila; un stub que escribe en su argumento de salida.</td></tr>
+<tr><td><code>--mmio descartar|registrar</code></td><td>(T7.9) Registros de hardware 0xCC000000-0xCC00FFFF fuera de la FIFO (los GXPoke*, el sth de GXInit): con <code>descartar</code> se aceptan y se releen; con <code>registrar</code> se comparan en orden las escrituras del asm y del C (en el port, <code>gxi_mmio_w16/w32</code>). Sin la opción salen como «ventana solo asm», como antes.</td></tr>
+<tr><td><code>--tu-orig RUTA</code></td><td>(T7.9) La <code>--tu</code> es una copia de RUTA: añade <code>-iquote</code> de su carpeta y, en os/gx, sigue los callees de los otros ficheros. Lo usa <code>mut.py</code>.</td></tr>
+<tr><td><code>--hard-floats</code>, <code>--strict-nan</code></td><td>(T5.53) Floats con mantisa completa (distinguen <code>fmadds</code> de <code>fmuls</code>+<code>fadds</code>) y NaN comparados de forma estricta.</td></tr>
+<tr><td><code>--retfix F:VAL</code>, <code>--poke @FICHERO</code></td><td>(T5.53) Fijar el retorno de un stub; leer la memoria fija de un fichero (mundos guardados).</td></tr>
+<tr><td><code>--poke ADDR:VAL</code>, <code>--arg IDX:VAL</code></td><td>Memoria o argumentos fijos por caso.</td></tr>
+<tr><td><code>--follow F,G</code> / <code>--stub F</code></td><td>Ejecutar callees de verdad (para validar datos que se les pasan por puntero), o sustituir otros.</td></tr>
+</tbody></table></div>
+<div class="note"><span class="tag">La cobertura engaña</span>La cobertura cuenta también las instrucciones de los casos que fallan en los dos lados. En funciones que recorren estructuras, valida además por <strong>mutación</strong>: cambia una constante u operación en una copia y comprueba que sale DISTINTOS. Si no sale, monta un mundo coherente con <code>--mode</code> o <code>--poke</code>.</div>
+<h3>Otras comprobaciones</h3>
+<ul>
+  <li><code>tools/mut.py FUNC --tu FICHERO --batch MUTS.tsv -- OPCIONES</code> (T5.53): pruebas de mutación en lote, una por línea (<code>viejo⇥nuevo[⇥N]</code>). N es la aparición contada desde el <code>#else</code>: si el texto también está en una función anterior de la TU, hay que ponerlo. Desde T7.9 también con las TU de <code>port/src/os/gx/</code> (pasa <code>--tu-orig</code> a ppcdiff y reconoce las diferencias de MMIO).</li>
+  <li><code>tools/protoxtu.py</code> (T5.58; paso [8] de <code>tools/check.sh</code>) compara entre TU todas las declaraciones y definiciones del C del port: cada TU declara a mano lo que llama, y un tipo distinto (dirección de consola donde se espera puntero, <code>void</code> con el valor usado) solo se notaría en ejecución.</li>
+  <li><code>python3 tools/ppcdiff_all.py -j 8 --out docs/scon4/vm_ppcdiff.md</code> pasa ppcdiff por toda la VM. Hay un falso positivo conocido en <code>seq_opcode_group_27</code>.</li>
+  <li>Oráculos contra el juego real (<code>docs/oracles.md</code>):
+    <ul>
+      <li>el T-DOL: un DOL con ganchos que registran registros o memoria, y reinyectan el mando en el frame lógico;</li>
+      <li>volcados de MEM1 desde Dolphin;</li>
+      <li>los mods del recomp, que enganchan funciones sin sustituirlas;</li>
+      <li>(T7.1) <strong>Dolphin sin ventana</strong> como oráculo de imagen: <code>tools/oracle/dolphin_nogui.sh run [--shots …] ISO SALIDA</code> (Dolphin 2606 en <code>build/oracle/</code>, determinista, con HOME aislado) y <code>tools/oracle/frames_cmp.py</code> para comparar dos ejecuciones imagen a imagen.</li>
+      <li>(T7.5) <strong>La FIFO de GX</strong>: <code>port/src/gfx/gxdec</code> la decodifica (registro BP/CP/XF, vértices, listas de dibujo) y la da en un texto canónico de una línea por orden; <code>tools/gxfifo.py</code> es un decodificador independiente en Python con el mismo texto (<code>texto</code>, <code>desensamblar</code> con los nombres de los registros, <code>comparar</code>) y <code>tools/gxfifo/corpus.py</code> genera 380 casos de prueba. El ctest <code>gxdec_oraculo</code> compara los dos; <code>gxtrad_aurora</code> pasa la FIFO traducida por el procesador de órdenes real de aurora.</li>
+      <li>(T7.20) <strong>El ritmo y los tirones de la ventana</strong>:<ul><li><code>tools/ventana_ritmo.py build/…/ventana.tsv [--con-carpeta]</code> resume el TSV de <code>SCON4_VENTANA_TSV</code>: el ritmo, el retraso del despertar, la CPU, el coste de cada frame con la causa de los lentos y el vsync. Con <code>--con-carpeta</code> lee también el CSV de MangoHUD.</li><li><code>tools/pipelines_semilla.sh [--bin scon4-core] desde DATOS…</code> (o <code>ejecutar ESC…|--todos</code>) genera <code>initial_pipeline_cache.db</code> junto al ejecutable. Con ella, una carpeta de datos nueva no da tirones de compilación. Sale de ejecutar el juego: no se versiona.</li><li>Con MangoHUD (<code>mangohud scon4-core …</code>), la salida ya no cae (parche 0009 de aurora).</li></ul></li>
+      <li>(T7.19) <strong>Lockstep con imagen y estado de GX</strong>: <code>tools/verify/lockstep.sh [-j N] [--variantes sin0,sin,nulo,ven] [ESCENARIO…]</code> pasa los 75 escenarios de T5.80 (o un puñado) sin aurora, con aurora sobre el backend Null (<code>SCON4_AURORA_BACKEND=nulo</code>) y sobre Vulkan, y dice IGUAL o el primer frame distinto (salidas 0/1/2/77); <code>SCON4_PAD_FIFO=1</code> añade a <code>SCON4_PAD_LOG</code> la columna 8, el hash de la FIFO de GX por frame. El estado de GX se guarda en un fichero GXES (<code>dffview X.dff --estado-guardar N:F</code>, <code>--estado-cargar N:F --resimular K</code>; en directo, <code>SCON4_VENTANA_ESTADO_PRUEBA=N:K[:P]</code>); <code>tools/estado_host.py comprueba</code> falla si aparece estado del host sin clasificar. Detalle en <code>docs/f7/estado_gx.md</code> y <code>docs/f7/estado_host.md</code>. (T8.1) Dos opciones más: <code>--entorno VAR=VALOR</code> (repetible) pone esa variable en todas las ejecuciones de la pasada, p. ej. <code>--entorno SCON4_SONIDO=1</code> para una pasada con sonido; y <code>--unimpl-portadas N1,N2</code> quita del informe de UNIMPL de la referencia los stubs que ya tienen C (desde T8.1, <code>AIInit,AISetDSPSampleRate,ARAlloc,ARInit,ARQInit</code>).</li>
+      <li>(T7.18) <strong>Capturas y puerta de imagen</strong>: con <code>SCON4_VENTANA_CAPTURAS=DIR</code> y <code>SCON4_VENTANA_LOTE</code>, el port guarda PNG de 640×480 (a escala de ventana, por media de cada bloque: <code>SCON4_VENTANA_CAPTURA_REDUCCION=caja</code>, o <code>punto</code>, la de antes); <code>SCON4_VENTANA_CAPTURA_NATIVA=1</code> (o <code>solo</code>) guarda además la imagen al tamaño de la ventana. La puerta: <code>tools/verify/referencias.sh</code> crea las referencias (Dolphin y las del propio port) en <code>build/ref/imagen/</code>, y <code>tools/verify/puerta.sh</code> o <code>SCON4_PRUEBA_IMAGEN=1 ctest -L imagen</code> juzga los 64 estados (unos 2 minutos con 3 hilos); si algo falla, dice el estado, la métrica y la zona. Detalle en <code>docs/verify/puerta.md</code>.</li>
+      <li>(T7.17) <strong>Opciones de imagen</strong>: <code>SCON4_VENTANA_COPIAS=interna</code> (por defecto: las copias de pantalla que reducen, a la resolución de la ventana, como Dolphin; los fundidos y transiciones se ven suaves) o <code>consola</code> (a su tamaño real, como la consola a 1×: bloques de 2×2); <code>SCON4_VENTANA_ANTIPARPADEO=1</code> aplica el filtro vertical que la consola pone a cada copia (apagado por defecto; <code>dffview --antiparpadeo</code>). Para grabar un .dff que se pueda repintar igual, <code>SCON4_GXFIFO_DFF_PREVIO=N</code> mete los N frames anteriores (scon4-core avisa del N que hace falta). <strong>MangoHUD</strong> funciona: <code>mangohud scon4-core …</code>; la sesión de pruebas usa una configuración compacta que cabe en la franja negra izquierda.</li>
+      <li>(T7.16) <strong>Tu partida, en Dolphin</strong>: con un guion de sesión (<code>tools/pad/ssim/sesion_*.pad</code>, que lleva el juego hasta el combate) juegas con <code>SCON4_UNIMPL=tolerant SCON4_SEED=0x00C0FFEE SCON4_PAD_REPLAY=S.anc scon4-core boot ISO --ventana --mando --grabar partida.tsv 2&gt; sesion.err</code>; <code>tools/verify/grabacion.py GUION.pad partida.tsv --port-err sesion.err --salida BASE</code> la convierte en tabla anclada y <code>tdol_anclado.sh</code> la repite en Dolphin. En SCON4 conecta los mandos de los dos puertos y pulsa START en cada uno al pasar a tus mandos. Las referencias de imagen van con <code>-C Graphics.Hacks.FastTextureSampling=False</code> (el muestreo del hardware); <code>ssim.py --zonas</code> da la métrica por zonas. Órdenes completas en <code>docs/verify/combate.md</code>.</li>
+      <li>(T7.15) <strong>El juego real en Dolphin con el mismo mando y la misma semilla que el port</strong>: <code>padgen.py G.pad --anclada-bin T.bin</code> y <code>tools/oracle/tdol_anclado.sh --seed 0xHEX --video OGL VERSION T.bin SALIDA</code> (el T-DOL con <code>@pad_replay</code> anclado, sin ventana); deja <code>anclas.txt</code> con el mismo texto que el port. Con Vulkan, Dolphin 2606 se cae en el driver RADV: las referencias van con OpenGL. Los 10 estados de referencia (guiones en <code>tools/pad/ssim/</code>, cifras en <code>docs/verify/estados.md</code>) se miden con <code>tools/verify/ssim.py A.png B.png</code> (SSIM, peor tesela 8×8 y diferencia de color).</li>
+      <li>(T7.13) <strong>Modelos de la ISO en directo</strong>: <code>build/port-linux-gcc-ventana/src/gfx/hsdview ISO --datos DIR</code> abre una ventana con un panel (modelo del catálogo, animación con pausa, paso y velocidad, cámara orbital, ms por frame y errores de gxdec); Esc/Q salir, espacio pausa, flechas y ratón para la cámara, Re Pág/Av Pág para la distancia. Por lotes y sin ventana visible: <code>--oculta --lote L --capturas DIR</code>. <code>build/port-linux-gcc/src/hsdview/hsdv-volcar ISO --lista | --modelo N [--anim A] [--frames F] [--dff F.dff]</code> hace lo mismo sin ventana (una línea por frame con el hash de la FIFO), y <code>tools/oracle/hsdv_oraculo.sh</code> lo compara con el FIFO Player de Dolphin. Sirve para depurar materiales: el modelo se pone en escena como lo hace el juego (luces, cámara, toon, contorno).</li>
+      <li>(T7.6) <strong>Grabaciones del FIFO Player de Dolphin</strong> (<code>.dff</code>): <code>build/port-linux-gcc-ventana/src/gfx/dffview F.dff</code> las pinta con aurora (Esc/Q salir, espacio pausa, → un frame; <code>--frame N</code>, <code>--capturas DIR</code>); <code>dff_info F.dff</code> da la cabecera, los frames y un pase por gxdec y gxtrad; <code>tools/gxfifo.py dff info|texto</code> es el lector independiente en Python.</li>
+    </ul>
+  </li>
+  <li>(T7.10) <strong>Un <code>.dff</code> en el FIFO Player de Dolphin</strong>: <code>tools/oracle/dolphin_nogui.sh run --dff-frames 0,15,30,45 F.dff SALIDA</code> (una pasada; imagen = frame + 1). <code>dffview F.dff --oculta --lote 0,15,30,45 --capturas DIR</code> captura sin ventana visible y sale (<code>--escala 1</code> por defecto: compara siempre a resolución fija; <code>--quitar-dibujos A-B</code> para bisecar qué dibujo pinta una zona). <code>tools/oracle/img_cmp.py A B --frames L --salida DIR [--desp K]</code>: PSNR y SSIM, globales y por zonas, imagen de diferencias y búsqueda de desfase. Detalle en <code>docs/oracles.md</code>.</li>
+  <li>(T7.10) <code>tools/gx_omitidas.py</code>: auditoría de las llamadas a GX que el asm hace y el C del port no (así se encontró la cámara de HSD que no programaba viewport, scissor ni proyección y dejaba la imagen negra).</li>
+  <li>(T7.12b) <strong>El banco de la Vita</strong>: <code>scon4-banco DIR -e N</code> (en Linux, <code>--target scon4-banco</code> de cualquier preset; en la Vita, el .vpk del preset <code>vita</code>) ejecuta el pase N de <code>DIR/escenarios.txt</code> (<code>nombre iso frames T|L [heap]</code>) y escribe en <code>DIR/res/</code> los tiempos por frame, un resumen p50/p95/p99 por escena y, en los pases L, la comparación de las columnas 1-7 con <code>ref/</code>. <code>tools/check_dolsyms.py</code> comprueba también el modo de base variable (con <code>NM=arm-vita-eabi-nm</code>, el ELF de la Vita), y <code>tools/check.sh</code> [3b] pasa las pruebas de <code>ppcfp.h</code> con la fma soft. Detalle en <code>docs/f7/vita.md</code>.</li>
+  <li>Diagnóstico en el port: <code>SCON4_SEQ_TRACE</code> y gdb con watchpoints. La memoria de consola se lee en su propia dirección, con valores BE.</li>
+</ul>
+</section>
+
+<section id="reglas">
+<h2>Reglas del proyecto</h2>
+<div class="grid2">
+  <div class="box"><h4>Siempre</h4><ul>
+    <li>Los dos DOL reproducen su sha1 después de cada cambio.</li>
+    <li>Cada función portada pasa ppcdiff con 0 DISTINTOS.</li>
+    <li>El código de terceros lleva su fila en <code>docs/PROVENANCE.md</code>.</li>
+    <li>Comentarios en español, con cabecera <code>RKO (DD/MM/YY HH:MM)</code> y la hora real.</li>
+    <li>Licencia del proyecto: GPL-3.0-or-later.</li>
+  </ul></div>
+  <div class="box"><h4>Nunca</h4><ul>
+    <li>Versionar ISO, DOL, REL ni assets del juego (<code>.fpk .seq .dat .h4m</code>…). El hook <code>.githooks/pre-commit</code> lo bloquea.</li>
+    <li>Tocar el asm del bloque MWERKS al portar.</li>
+    <li>Copiar código de doldecomp/gnt4, doldecomp/melee ni doldecomp/kar: no tienen licencia y solo sirven de referencia.</li>
+    <li>Usar la configuración personal de Dolphin en los oráculos: tienen su propio perfil en <code>build/</code>.</li>
+  </ul></div>
+</div>
+<p>El repositorio es local y no tiene remoto. Si se abre a más gente, habrá que decidir dónde se publica y cómo se reciben los cambios.</p>
+</section>
+
+<section id="mods">
+<h2>SCON4 y los mods</h2>
+<h3>Cómo es SCON4 por dentro</h3>
+<p>SCON4 es sobre todo datos: scripts <code>.seq</code>, archivos <code>.dat</code> y paquetes nuevos o modificados en la ISO. Del ejecutable solo cambia una capa fina, 7902 bytes de <code>main.dol</code>, clasificados en <code>docs/scon4/inventory.md</code>:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Clase</th><th class="num">Rangos</th><th class="num">Bytes</th><th>En el decomp</th></tr></thead>
+<tbody>
+<tr><td>Datos</td><td class="num">170</td><td class="num">6338</td><td>Los carga el DOL de SG4JDA tal cual.</td></tr>
+<tr><td>Cueva (código C2 en EXI2)</td><td class="num">2</td><td class="num">1357</td><td><code>include/scon4/cave.h</code>; en el port, <code>port/src/os/scon4_cave.c</code>.</td></tr>
+<tr><td>Ganchos C2</td><td class="num">25</td><td class="num">105</td><td>En la TU afectada, con <code>MatchingFor("G4NJDA")</code> y la rama <code>if (SCON4())</code>.</td></tr>
+<tr><td>Código sin documentar</td><td class="num">32</td><td class="num">70</td><td>Igual: constantes o instrucciones cambiadas, bajo <code>SCON4()</code>.</td></tr>
+<tr><td>Escrituras 04</td><td class="num">18</td><td class="num">32</td><td>Igual.</td></tr>
+</tbody></table></div>
+<p>El cargador del port decide la variante por el sha1 del DOL y fija <code>SCON4()</code>. Con un DOL que no sea ninguno de los dos, <code>boot_from_iso</code> se niega a arrancar (<code>dolload.c</code>, modo estricto).</p>
+
+<h3>Mods hoy</h3>
+<ul>
+  <li><strong>Mods de datos</strong> (scripts, modelos, texturas): se aplican a la ISO, igual que el parche de SCON4. El port lee la ISO tal cual a través del FST, así que un mod de datos funciona mientras el DOL sea uno de los dos conocidos.</li>
+  <li><strong>Mods de código</strong> (códigos Gecko, C2, 04, o un <code>main.dol</code> modificado): no se aplican en el port, que además rechaza un DOL con otro sha1. Cada uno tiene que expresarse como C bajo una condición, igual que SCON4 con <code>SCON4()</code>.</li>
+</ul>
+<div class="note prop"><span class="tag">Propuesta · no implementado</span>
+<p>Un cargador de mods para el port podría tener tres piezas:</p>
+<ol>
+  <li><strong>Carpeta de reemplazo.</strong> <code>dvd.c</code> consulta <code>mods/&lt;mod&gt;/&lt;ruta del FST&gt;</code> antes de leer de la ISO, de modo que los ficheros sueltos sustituyen a los del disco sin repackear la ISO. Como los <code>.fpk</code> agrupan muchos ficheros, conviene poder sustituir también entradas dentro de un paquete.</li>
+  <li><strong>Mods de código como opciones del port.</strong> Una bandera por mod, como <code>SCON4()</code>, para cambios pequeños. Para enganchar funciones enteras, sustituir la entrada de la función en la tabla de <code>guestfn.c</code>, lo que ya hace el propio port con los stubs.</li>
+  <li><strong>Manifiesto por mod</strong> con la versión base (G4NJDA o SG4JDA), su sha1 y el orden de carga.</li>
+</ol>
+<p>Las piezas 1 y 3 no dependen de que el port esté completo. La 2 sí, para los mods que tocan código aún sin portar.</p>
+</div>
+</section>
+
+<section id="rollback">
+<h2>Rollback netcode</h2>
+<p>El rollback necesita tres cosas:</p>
+<ul>
+  <li>que la simulación sea determinista;</li>
+  <li>que su estado se pueda guardar y restaurar barato;</li>
+  <li>que la entrada se pueda inyectar por frame lógico.</li>
+</ul>
+<p>El port se diseñó con la primera en mente, la segunda está a medio camino y la tercera ya tiene sitio.</p>
+<div class="grid2">
+  <div class="box"><h4>Ya ayuda</h4><ul>
+    <li>Tiempo virtual, corrutinas e interrupciones en puntos fijos: sin relojes reales ni hilos del sistema.</li>
+    <li>Coma flotante de Gekko reproducida con macros y FTZ; la libm y el printf son los de MSL (T5.73), no los del host.</li>
+    <li>Todo el estado del juego vive en la ventana de 32 MiB (MEM1 y pilas), incluida la semilla de <code>HSD_Rand</code>. El estado del SO está en GOS_STATE.</li>
+    <li>Punto de inyección de la entrada ya identificado: <code>HSD_PadRenewMasterStatus</code>, donde se consume la entrada del frame lógico (es el que usa el T-DOL).</li>
+    <li>Detector de divergencias: el hash de estado por frame del T-DOL (.data + .sdata + .bss), con búsqueda binaria de la memoria que diverge.</li>
+  </ul></div>
+  <div class="box"><h4>Falta</h4><ul>
+    <li>Imagen y sonido (F7–F8), separados de la simulación: al re-simular no se dibuja ni se suena.</li>
+    <li>Una API de guardar y restaurar estado en el SO del port.</li>
+    <li>Avanzar un frame con una entrada dada desde fuera.</li>
+    <li>Transporte de red, predicción de entrada y comprobación de desincronización entre pares.</li>
+  </ul></div>
+</div>
+<div class="note prop"><span class="tag">Propuesta · diseño a validar</span>
+<ol>
+  <li><strong>Instantánea.</strong> Copiar la ventana de consola (24 MiB de MEM1 y las pilas) más el poco estado del host: slots de pila, punteros de contexto de las corrutinas, mando, motores y el estado de los shims. La copia completa ronda los milisegundos; después se puede reducir a páginas sucias. Las pilas guardan direcciones de retorno del host, así que una instantánea solo vale dentro del mismo proceso, lo normal en rollback. Hay que tomarla en un punto donde ninguna corrutina del juego esté a medias (por ejemplo, en el bucle ocioso del planificador, esperando el retrace). Hay que verificarlo.</li>
+  <li><strong>Paso de frame.</strong> Una función que inyecta la entrada en <code>HSD_PadRenewMasterStatus</code> y avanza hasta el siguiente retrace.</li>
+  <li><strong>Bucle de rollback</strong> al estilo de GGPO: predecir la entrada remota, guardar estado cada frame y, al llegar la entrada real, restaurar y re-simular sin imagen ni sonido.</li>
+  <li><strong>Hash de estado por frame</strong> intercambiado entre pares para detectar desincronizaciones a tiempo, con la misma técnica que el T-DOL.</li>
+  <li><strong>Determinismo entre plataformas.</strong> Mismos flags de FP en Linux y Windows, sin libm del host y con tests de equivalencia frente a grabaciones del T-DOL.</li>
+</ol>
+</div>
+<p>Antes de todo eso, el combate tiene que correr completo en el port, sin funciones de juego en stub. Hoy la demo corre sin caerse, pero con funciones en stub en el camino.</p>
+</section>
+
+<section id="ruta">
+<h2>Hoja de ruta</h2>
+<!-- RKO (24/11/26 22:47) — hoja de ruta: una línea por fase (el detalle, en docs/progress.md) -->
+<p><strong>Objetivos por prioridad</strong> (<code>docs/adr/005-objetivos-y-plataformas.md</code>): 1. port a Linux, hecho, con la Steam Deck · 2. port a PS Vita, aparcado · 3. port a Windows, en cierre · 4. rollback netcode de escritorio, el último porque necesita menús de emparejamiento en línea. Desde el 24/11/26, la Vita, Windows y el rollback son solo para SCON4. Para no cerrar la puerta a ninguno, el port mantiene una base de memoria configurable, un renderizador con backends intercambiables (aurora en PC, vitaGL en la Vita), nada específico de x86 y todo el estado del juego serializable.</p>
+<ol class="steps">
+  <li><div><strong>F0 · Repo, ISO y espejos</strong>: hecha (25/09/26).</div></li>
+  <li><div><strong>F1 · Andamio de recompilación (L0)</strong>: hecha (25/09/26).</div></li>
+  <li><div><strong>F2 · dtk con dos versiones</strong>: hecha (26/09/26).</div></li>
+  <li><div><strong>F3 · Compilador y librerías</strong>: hecha (26/09/26).</div></li>
+  <li><div><strong>F4 · Memoria de consola, SO del port y oráculos</strong>: hecha (26/09/26).</div></li>
+  <li><div><strong>F5 · Decomp del juego</strong>: hecha (04/11/26; <code>docs/f5_cierre.md</code>).</div></li>
+  <li><div><strong>F6 · <code>scon4-core</code> sin ventana</strong>: hecha con F7 (14/11/26; <code>docs/f6_cierre.md</code>).</div></li>
+  <li><div><strong>F7 · Imagen, mando reasignable y visor</strong>: hecha (14/11/26; ADR 006).</div></li>
+  <li><div><strong>F8 · Sonido, tarjeta y vídeo, y la Steam Deck</strong>: hecha (24/11/26; ADR 007, <code>docs/f8/cierre.md</code>).</div></li>
+  <li><div><strong>F9 · PS Vita, solo SCON4</strong>: aparcada (11/12/26; ADR 008, <code>docs/f9/cierre.md</code>); se retomará: <a href="manual/vita.html">La PS Vita</a>.</div></li>
+  <li><div><strong>F10 · Windows y la red local por retardo</strong>: hecha (W1-W5 y WR, 11-17/12/26; ADR 009, <code>docs/f10/cierre.md</code>). El plan inicial preveía <code>VirtualAlloc2</code> para la memoria de consola; la ADR 009 la dejó en el <code>.bss</code> de un <code>.exe</code> con base fija.</div></li>
+  <li><div><strong>F11 · Rollback netcode</strong> (escritorio), con menús de emparejamiento en línea: pendiente.</div></li>
+</ol>
+<p>Qué se hizo en cada tramo, con sus cifras y decisiones, está en <code>docs/progress.md</code> (el registro y los balances de fase) y en las ADR; el estado del día a día, en el croquis del proyecto (<code>docs/croquis.html</code>).</p>
+</section>
+
+<section id="glosario">
+<h2>Glosario</h2>
+<dl class="gloss">
+  <dt>DOL</dt><dd>El ejecutable de GameCube (<code>main.dol</code>).</dd>
+  <dt>TU</dt><dd>Unidad de traducción: un fichero <code>.c</code> que cubre un rango del DOL según <code>splits.txt</code>.</dd>
+  <dt>matching</dt><dd>Código que compila byte a byte igual que el original con MWCC.</dd>
+  <dt>MWCC</dt><dd>Metrowerks CodeWarrior, el compilador original (se usa GC/1.3.2).</dd>
+  <dt>dtk</dt><dd>decomp-toolkit: parte el DOL, genera el asm y enlaza.</dd>
+  <dt>stub UNIMPL</dt><dd>Función del port sin C propio; en modo tolerante devuelve 0.</dd>
+  <dt>frontera</dt><dd>Las funciones sin portar que el juego alcanza al ejecutarse.</dd>
+  <dt>BE</dt><dd>Big-endian, el orden de bytes de la consola.</dd>
+  <dt>VM SEQ</dt><dd>Intérprete de los scripts <code>.seq</code> del juego, organizado en grupos de opcodes.</dd>
+  <dt>HSD</dt><dd>La biblioteca gráfica y de objetos de HAL (sysdolphin): JObj (articulación), DObj, MObj (material), PObj (polígonos), GObj (objeto de juego).</dd>
+  <dt>SCON4()</dt><dd>Condición que distingue SG4JDA de G4NJDA en el código.</dd>
+  <dt>T-DOL</dt><dd>DOL de traza: ganchos que registran estado en Dolphin, para comparar con el port.</dd>
+  <dt>ppcdiff</dt><dd>Validador diferencial entre el asm original y el C del port.</dd>
+  <dt>tramo</dt><dd>Bloque de trabajo de unas 3 horas con su cierre (commit, progreso y documentación).</dd>
+</dl>
+</section>
+
+<section id="refs">
+<h2>Documentos del repo</h2>
+<!-- RKO (07/11/26 18:27) — documentos del repo -->
+<div class="tablewrap"><table>
+<thead><tr><th>Fichero</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>docs/progress.md</code></td><td>Qué se hizo en cada tramo y cuál es el siguiente.</td></tr>
+<tr><td><code>docs/f5_workflow.md</code></td><td>Reglas aprendidas al portar: la lectura obligada antes de tocar código.</td></tr>
+<tr><td><code>docs/ppcdiff.md</code></td><td>El validador: opciones, modos dirigidos, papeles y limitaciones.</td></tr>
+<tr><td><code>docs/oracles.md</code></td><td>T-DOL, volcados de Dolphin, grabación de mando y determinismo.</td></tr>
+<tr><td><code>docs/adr/</code></td><td>Decisiones: recomp (001), prueba de desplazamiento (002), memoria de consola (003) y coma flotante (004).</td></tr>
+<tr><td><code>docs/f7/</code></td><td>Informes y guías de F7: imagen, mando, ventana, verificación, estado de GX y del host, y la PS Vita (<code>vita.md</code>, T7.12b).</td></tr>
+<tr><td><code>docs/scon4/</code></td><td>Inventario de cambios de SCON4 y estado de la VM frente a ppcdiff.</td></tr>
+<tr><td><code>docs/frontier.md</code></td><td>Última frontera de funciones sin portar.</td></tr>
+<tr><td><code>docs/PROVENANCE.md</code></td><td>Origen y licencia de cada bloque de código importado.</td></tr>
+<tr><td><code>tools/ppcdiff/pendiente/</code></td><td>Modos de ppcdiff que montaron los agentes y faltan por integrar.</td></tr>
+</tbody></table></div>
+</section>
+
+<footer>
+  Estado a 17/12/26, tras el tramo T10.14 (limpieza de T10.14b: la historia tramo a tramo está en <code>docs/progress.md</code>). Este manual se versiona también en el repo como <code>docs/manual.html</code>.
+</footer>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('pre').forEach(function (pre) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy';
+  btn.textContent = 'Copiar';
+  btn.addEventListener('click', function () {
+    var text = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+    var done = function () { btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = 'Copiar'; }, 1500); };
+    var fallback = function () {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Selecciona y copia';
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+  pre.appendChild(btn);
+});
+</script>

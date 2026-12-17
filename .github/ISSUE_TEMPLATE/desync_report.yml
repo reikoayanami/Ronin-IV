@@ -1,0 +1,38 @@
+# RKO (12/12/26 08:35)
+name: Desync report (LAN / rollback)
+description: Two players see different games, or the connection refuses to start
+labels: [desync, netplay]
+body:
+  - type: markdown
+    attributes:
+      value: "Both machines must run the **same build** (same fingerprint) and the **same ISO**. Please check that first."
+  - type: textarea
+    id: equipos
+    attributes:
+      label: Machines
+      description: "For each side: platform (Linux/Windows/Deck), build, preset and the fingerprint (`huella`) printed when connecting"
+    validations: {required: true}
+  - type: dropdown
+    id: modo
+    attributes:
+      label: Netcode
+      options: [Delay-based (LAN), Rollback]
+    validations: {required: true}
+  - type: textarea
+    id: momento
+    attributes:
+      label: When does it diverge?
+      description: Characters, stage, round/time, the move or event just before
+    validations: {required: true}
+  - type: textarea
+    id: registros
+    attributes:
+      label: Logs from BOTH sides
+      description: Include the desync detector lines (RAM hash / frame)
+      render: text
+    validations: {required: true}
+  - type: input
+    id: red
+    attributes:
+      label: Network
+      description: Same LAN / Wi-Fi / VPN, approximate ping

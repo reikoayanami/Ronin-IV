@@ -1,0 +1,45 @@
+# RKO (29/10/26 08:57) — T5.76 (C): SCON4 (orig/SG4JDA/SG4JDA.iso), equivalente de modo_reglas_cartas.pad (G4NJDA): ゲーム設定 (menú principal arriba 1): las cartas (anillo horizontal de 5: ゲームオプション, derecha 1
+# 設定を戻す, 2 メモリーカード, 3 サウンド, 4 ランキング) salvo メモリーカード (modo_reglas_tarjeta.pad) y ランキング (modo_reglas_ranking.pad).
+# 設定を戻す («設定を戻しますか？» はい/いいえ, cursor en いいえ: arriba + A) → サウンド (音声出力 ステレオ/モノラル, 音楽 あり/なし,
+# 効果音 あり/なし, 戻る: derecha en cada una, 戻る + A) → ゲームオプション: 振動 (6 abajo, derecha: SEQ-UNIMPL 61/3C en el port real,
+# que congela el menú; por eso va al final) → 戻る + A → B al menú principal. Ritmo del port.
+# Cartas de Options: Game Options, Default Settings, Memory Card, Sound, Ranking (el mismo anillo).
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Options = arriba 4 (antes 1; la A 72 frames más tarde, antes del @900); ゲームオプション: Back una fila más abajo (Menu Background) (mapa y comprobación: build/t577/p5/).
+@200 START 5
++60 SY+ 4               # Options (ゲーム設定): arriba 4 desde Battle Mode (antes, arriba 1); la A, 60 frames más tarde
++20 SY+ 4
++20 SY+ 4
++20 SY+ 4
++60 A 4
+@900 SX+ 4              # 設定を戻す
+@960 A 4
+@1150 SY+ 4             # はい
+@1200 A 4               # «設定が初期の状態に戻しました。» y vuelve a la pregunta
+@1700 B 4               # a las cartas
+@2000 SX+ 4             # サウンド (derecha 2 desde 設定を戻す)
+@2060 SX+ 4
+@2200 A 4
+@2500 SX+ 4             # 音声出力 → モノラル
+@2560 SY- 4
+@2600 SX+ 4             # 音楽 → なし
+@2660 SY- 4
+@2700 SX+ 4             # 効果音 → なし
+@2760 SY- 4             # 戻る
+@2800 A 4
+@3200 SX- 4             # ゲームオプション (izquierda 3)
+@3260 SX- 4
+@3320 SX- 4
+@3450 A 4
+@3700 SY- 4             # 振動: abajo 5
++30 SY- 4
++30 SY- 4
++30 SY- 4
++30 SY- 4
+@4000 SX+ 4             # あり → なし (61/3C en el port real)
+@4100 SX- 4             # なし → あり
+@4200 SY- 4             # Menu Background (fila nueva con el desbloqueo)
+@4230 SY- 4             # 戻る (Back), una fila más abajo
+@4260 A 4
+@4600 B 4               # menú principal
+@5000 -
+tail 300

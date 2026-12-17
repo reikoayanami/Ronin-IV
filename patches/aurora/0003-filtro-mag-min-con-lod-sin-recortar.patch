@@ -1,0 +1,72 @@
+# RKO (06/11/26 07:40) — T7.16 (A): parche 3 de aurora: el filtro de ampliación o de reducción se elige con el LOD sin recortar
+# en las texturas de un solo nivel (los cerezos «pixelados» de SCON4). Va encima de 0001 y 0002 (no toca sus ficheros).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001 + 0002. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: la GC elige el filtro de ampliación (mag) o el de reducción (min) con el LOD calculado, ANTES de recortarlo a
+# [min_lod, max_lod] para escoger el nivel (Dolphin, muestreo manual de VideoCommon/PixelShaderGen.cpp: «is_linear = (lod > 0) ?
+# min_linear : mag_linear; lod = clamp(lod, min_lod, max_lod)»). Vulkan y WebGPU recortan λ con lodMinClamp/lodMaxClamp antes de
+# elegir, y aurora pone 0 y 0 cuando no hay mips: todo se muestreaba con el filtro de ampliación (lo mismo hace el camino rápido
+# de Dolphin, el que va por defecto). El follaje de los cerezos de «Konoha Gates - Night» (SG4JDA) es CMPR 256×256 sin mips con
+# mag NEAR y min LINEAR (mode0 0x000180) y alpha test == 255: salía a bloques de un texel en vez de filtrado. Con un solo nivel
+# en la textura el recorte no cambia el nivel (solo existe el 0), así que se abre (0..32) y la elección va con el λ sin recortar.
+# Además, a una resolución interna K × 640×480 el λ del host baja log2(K): en las texturas de un solo nivel con mag ≠ min se
+# suma log2(K / escala de la textura) al sesgo (la misma cuenta que aurora ya hace con los mips arbitrarios; las copias del EFB,
+# que ya miden K veces lo lógico, quedan con 0) para que se amplíe o se reduzca donde la consola lo hace a 1×.
+# Medido (dffview frente al FIFO Player de Dolphin, OGL, escala 1, mismo .dff, con el centro de píxel de T7.16, hoy el 0004), un
+# frame de los cerezos: frente al Dolphin con muestreo manual (FastTextureSampling=False, el que hace lo del hardware) SSIM
+# 0,9832 sin este parche → 0,9986 con él; frente al Dolphin por defecto (camino rápido, el mismo recorte que aurora) 0,9992 →
+# 0,9837. Las texturas con mag = min no cambian; tampoco nada a escala 1 donde λ ≤ 0.
+# RKO (06/11/26 09:27) — T7.16 (R): lo que sigue sin ser igual que el muestreo manual de Dolphin (VideoCommon/PixelShaderGen.cpp y
+# RenderState.cpp, ModernGekko a2e4e2b): (1) con el filtro de mip «ninguno» Dolphin pone a 0 el lod_bias de BP
+# (SamplerState::Generate) y aquí se suma (textureSampleBias, como el software renderer de Dolphin): solo cuenta en texturas sin
+# mips, mag ≠ min y bias ≠ 0, y en SCON4 no hay ninguna (censo de 16 141 lecturas en 8 frames de combate y estados: todas las
+# mag ≠ min tienen bias 0); (2) con mips de verdad y min_lod > 0, WebGPU sigue recortando antes de elegir; (3) el LOD diagonal
+# (bit 8 de mode0) y la norma de las derivadas (GX: máximo por componente; WebGPU: euclídea) mueven el umbral; (4) a una
+# resolución interna K, Dolphin no compensa log2(K) en estas texturas (solo en los mips arbitrarios); aquí sí, para elegir como
+# la consola a 1×.
+--- a/lib/gfx/texture.cpp
++++ b/lib/gfx/texture.cpp
+@@ -320,6 +320,17 @@ wgpu::SamplerDescriptor TextureBind::get_descriptor() const noexcept {
+     minLod = 0.f;
+     maxLod = 0.f;
+   }
++  // SCON4 (T7.16): el hardware elige entre el filtro de ampliación y el de reducción con el LOD SIN recortar (lod > 0:
++  // min_filter; si no, mag_filter) y solo después lo recorta a [min_lod, max_lod] para escoger el nivel (Dolphin, muestreo
++  // manual de PixelShaderGen.cpp: «is_linear = (lod > 0) ? min_linear : mag_linear; lod = clamp(lod, min_lod, max_lod)»).
++  // Vulkan/WebGPU recortan λ con lodMin/MaxClamp ANTES de elegir, y aurora pone 0/0 sin mips: todo se muestreaba con el
++  // filtro de ampliación. Los cerezos de SCON4 (CMPR 256×256, mag NEAR, min LINEAR, sin mips, alpha test == 255) salían
++  // a bloques. Con un solo nivel en la textura el recorte no cambia el nivel (solo hay el 0): se abre para que la elección
++  // vaya con el λ sin recortar, como en el hardware.
++  if (ref && !ref->isReplacement && ref->mipCount == 1) {
++    minLod = 0.f;
++    maxLod = 32.f;
++  }
+   if ((ref && ref->hasArbitraryMips) || !mipsEnabled) {
+     maxAnisotropy = 1;
+   } else if (maxAnisotropy > 1) {
+--- a/lib/gx/shader_info.cpp
++++ b/lib/gx/shader_info.cpp
+@@ -13,11 +13,21 @@ constexpr Module Log{"aurora::gx"};
+ 
+ bool is_alpha_bump_channel(GXChannelID id) { return id == GX_ALPHA_BUMP || id == GX_ALPHA_BUMPN; }
+ 
++// SCON4 (T7.16): el filtro dentro de un nivel (sin el de mips)
++bool is_linear_filter(GXTexFilter f) { return f == GX_LINEAR || f == GX_LIN_MIP_NEAR || f == GX_LIN_MIP_LIN; }
++
+ Vec4<float> texture_size_bias(const gfx::TextureBind& tex) {
+   auto width = static_cast<float>(tex.texObj.width());
+   auto height = static_cast<float>(tex.texObj.height());
+   float vpBias = 0.f;
+-  if (tex.ref && tex.ref->hasArbitraryMips) {
++  // SCON4 (T7.16): + texturas de un solo nivel cuyo filtro de reducción y de ampliación no son el mismo. Con un solo nivel
++  // el sesgo solo mueve la elección entre ampliar y reducir (get_descriptor, lib/gfx/texture.cpp). A una resolución
++  // interna K × 640×480 el λ del host baja log2(K), y lo que en la consola se reduce (filtro de reducción) se ampliaría:
++  // se suma log2(K / escala de la textura) para elegir como a 1×, la misma cuenta que los mips arbitrarios. Las copias
++  // del EFB ya tienen K veces el tamaño lógico (escala de la textura = K): sesgo 0.
++  const bool singleLevelSplitFilter = tex.ref && !tex.ref->isReplacement && tex.ref->mipCount == 1 &&
++                                      is_linear_filter(tex.texObj.min_filter()) != is_linear_filter(tex.texObj.mag_filter());
++  if (tex.ref && (tex.ref->hasArbitraryMips || singleLevelSplitFilter)) {
+     const float viewportScale =
+         std::min(g_gxState.renderViewport.width / std::max(g_gxState.logicalViewport.width, 1.f),
+                  g_gxState.renderViewport.height / std::max(g_gxState.logicalViewport.height, 1.f));

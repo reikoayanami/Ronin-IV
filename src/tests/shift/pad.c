@@ -1,0 +1,71 @@
+// RKO (26/09/26 08:50) — T2.6: 0x100 bytes de código (64 nops) que desplazan todo lo enlazado después.
+// Solo se enlaza con `python configure.py --non-matching --shift-test`.
+#pragma force_active on
+asm void scon4_shift_test_pad(void) {
+    nofralloc
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+}
+#pragma force_active reset

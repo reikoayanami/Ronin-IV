@@ -1,0 +1,17 @@
+# RKO (25/09/26 21:05) — HEAD de cada espejo en ~/Projects/scon4-mirrors al crearlo (T0.3). Regenerar: tools/mirrors.sh
+repo	default_branch	head	fecha
+encounter/dtk-template	main	95a941f755919ebe50c1725a4ce73524470e7a02	2026-04-25
+encounter/aurora	main	08122911e8621acb7ded6563813b264bec1494b5	2026-09-24
+AxioDL/musyx	main	dc56c921528821209a8b53029114e5443435f40d	2026-09-24
+wowjinxy/KAR	main	cb94b157612a1d8d187f0bd6ecb5c02aa4c77b57	2026-08-15
+zeldaret/tp	main	c8fa8c9e2aab72cf4e5db0e5d1c84a9ea6ee6eb0	2026-06-23
+zeldaret/tww	main	96bbf3e97e11f8b3cd1ad758652834f7bb7a67cc	2026-09-25
+Tilka/hvqm4	master	09700757304af4f439f0e50e7a0160cadc4d7a48	2020-11-07
+NicholasMoser/Naruto-GNT-Modding	main	a16d1c03572832d168d096c405fa085b04d86050	2025-04-27
+NicholasMoser/GNTool	main	7fd3090a041b41a843ec97d1a442aa62637ce089	2024-10-26
+doldecomp/gnt4	master	b6c32473fca8d39facf1cad70f49a3c305e18cf0	2022-08-10
+TwilitRealm/dusklight	main	b245c6bef8b4a370afb2453104a585dd41c97676	2026-09-25
+ExpansionPak/DolRecomp	main	06fbc30e9e065860cfe8cea2262d684d4c7e0169	2026-09-24
+ExpansionPak/ModernGekko	master	a2e4e2b026a68d4848f20ebf16f0e0ddeb573957	2026-09-16
+ExpansionPak/RecompCore	main	78bdce82af9095acf0bf53956323fccc617dcd3e	2026-08-23
+ExpansionPak/ModernGekko-Template	main	c2553a99584b2045dbe46a70e1570994dae8beef	2026-09-16

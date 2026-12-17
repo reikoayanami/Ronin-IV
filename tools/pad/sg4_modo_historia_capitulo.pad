@@ -1,0 +1,44 @@
+# RKO (29/10/26 13:18) — T5.77 (P5): Story Mode (abajo 1) → Chapter Select (carta nueva, derecha 1; menú 3,16): la lista de capítulos (Chunin Exams, Hidden Sand Village, Akatsuki, Sasuke Retrieval, Back) → el 1.º con A → START salta los textos → el tutorial de スリーマンセル (C↑, como sg4_modo_historia.pad) → lo que siga, con entrada variada. Ritmo del port; medido con la build de P4 (los C2 en C) y en el híbrido, 14000 frames (build/t577/p5/modos_nuevos.tsv).
+# Menú principal real de SCON4 (anillo de 9, cursor inicial en Battle Mode; SY- = abajo): 0 Three Man Cell, 1 Single Player,
+# 2 Battle Mode, 3 Story Mode, 4 Practice, 5 Watch Mode, 6 Extra, 7 Options, 8 Missions (mapa con capturas de T5.77, P5).
+@200 START 5            # título → menú principal
+@300 SY- 4              # Story Mode: 1 abajo desde Battle Mode
+@500 A 4
+@600 SX+ 4              # Chapter Select: derecha 1
+@700 A 4
+@900 A 4                # Chunin Exams (el 1.º)
+repeat 4
++150 START 4            # saltar los textos
+end
++100 -
+repeat 24               # el capítulo empieza con el tutorial de スリーマンセル, como Start Story: Z, ←Z, →Z y C↑ (次にすすむ)
++60 Z 4
++40 SX-,Z 4
++40 SX+,Z 4
++40 CY+ 6
++40 A 4
+end
+repeat 20
++10 SX+ 30              # se acerca
++4 A 4
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SX+,B 4
++8 SY-,B 4
++10 Y 4                 # salto y golpe en el aire
++6 A 4
++10 SX-,R 24            # guardia
++10 X 40                # chakra y técnica
++4 B 4
++4 B 4
++10 Z 4                 # sustitución
++10 SY+ 20
++6 SY- 20
++10 A,B 4
++20 X,A 4
++10 START 4             # textos entre combates
++30 A 4
+end
+tail 300

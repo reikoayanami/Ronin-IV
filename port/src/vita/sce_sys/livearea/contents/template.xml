@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<livearea style="psmobile" format-ver="01.00" content-rev="1">
+
+	<livearea-background>
+		<image>bg.png</image>
+	</livearea-background>
+
+	<gate>
+		<startup-image>startup.png</startup-image>
+	</gate>
+
+	<frame id="frame2">
+		<liveitem> <lang>ja</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>en</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>fr</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>es</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, port nativo.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>de</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>it</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>nl</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>pt</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>ru</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>ko</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>zh-t</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>zh-s</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>fi</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>sv</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>da</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>no</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>pl</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>pt-br</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>en-gb</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>tr</lang>
+			<text valign="top" align="left" text-align="left" text-valign="top" line-space="1" ellipsis="on">
+				<str size="24" bold="on" shadow="on">SCON4 2.1.0, native port.</str>
+			</text>
+		</liveitem>
+	</frame>
+
+	<frame id="frame4">
+		<liveitem> <lang>ja</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>en</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>fr</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>es</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Pon tu ISO (SG4JDA) en ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>de</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>it</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>nl</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>pt</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>ru</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>ko</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>zh-t</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>zh-s</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>fi</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>sv</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>da</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>no</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>pl</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>pt-br</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>en-gb</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+		<liveitem> <lang>tr</lang>
+			<text align="right" text-align="right" word-wrap="off" ellipsis="on">
+				<str size="18" color="#d6b674" bold="on" shadow="on">Put your ISO (SG4JDA) in ux0:data/scon4/iso/</str>
+			</text>
+		</liveitem>
+	</frame>
+
+</livearea>

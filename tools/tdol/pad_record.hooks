@@ -1,0 +1,7 @@
+# RKO (26/09/26 18:40) — T4.6: grabación del pad por frame lógico (T-DOL).
+# handle_controller_inputs (0x80013B98) llama a HSD_PadRenewMasterStatus y luego a HSD_PadRenewCopyStatus: al ENTRAR
+# en la segunda, HSD_PadMasterStatus[4] (0x8024C7F4, 4×0x44 B) ya tiene la entrada de este frame lógico.
+# Campos por puerto: +0x00 button, +0x18 stickX/stickY/substickX/substickY, +0x1C analogL/analogR/analogA/analogB.
+# Además: contador de frames de handle_controller_inputs (0x80223460), semilla de HSD_Rand (0x80276EF8, la que
+# apunta *(0x80276F00)) y estado de get_random del juego (0x80277030). Máximo 7 valores: del puerto 2 solo los botones.
+HSD_PadRenewCopyStatus=PAD %08x | %08x %08x %08x | %08x | %08x %08x\n;m:0x80223460,m:0x8024C7F4,m:0x8024C80C,m:0x8024C810,m:0x8024C838,m:0x80276EF8,m:0x80277030

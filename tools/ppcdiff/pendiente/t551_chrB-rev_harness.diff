@@ -1,0 +1,244 @@
+--- /tmp/claude-1000/-home-reiko-Claudia/63bf3120-0d90-4a3b-8b9a-a34d56a1f208/scratchpad/harness_t550.c	2026-10-03 17:26:55.177667966 +0200
++++ build/t551/chrB-rev/ppcdiff/harness.c	2026-10-03 16:42:50.918122252 +0200
+@@ -198,6 +198,32 @@
+     return (uint32_t)a;   /* dirección de consola fuera de la ventana (operando basura): igual que el asm */
+ }
+ 
++/* RKO (03/10/26) — T5.51 revisión: hash del contenido (3 palabras BE) de un puntero a la pila */
++int pd_stkhash = -1;
++static int stkhash_on(void) {
++    if (pd_stkhash < 0) pd_stkhash = getenv("PD_STKHASH") != NULL;
++    return pd_stkhash;
++}
++uint32_t pd_stk_hash(uint32_t w0, uint32_t w1, uint32_t w2) {
++    /* un NaN casa con cualquier NaN (x86 da 0xFFC00000 donde el Gekko da 0x7FC00000) */
++    if ((w0 & 0x7F800000u) == 0x7F800000u && (w0 & 0x7FFFFFu)) w0 = 0x7FC00000u;
++    if ((w1 & 0x7F800000u) == 0x7F800000u && (w1 & 0x7FFFFFu)) w1 = 0x7FC00000u;
++    if ((w2 & 0x7F800000u) == 0x7F800000u && (w2 & 0x7FFFFFu)) w2 = 0x7FC00000u;
++    uint32_t h = w0 * 0x9E3779B1u ^ w1 * 0x85EBCA77u ^ w2 * 0xC2B2AE3Du;
++    h ^= h >> 15;
++    h *= 0x2C1B3C6Du;
++    h ^= h >> 13;
++    return 0xF0000000u | (h & 0x0FFFFFFCu) | 2u;
++}
++uint32_t pd_c_ptr_stk(const void* p) {
++    uintptr_t a = (uintptr_t)p;
++    if (stkhash_on() && (a >> 32)) {
++        const uint32_t* q = (const uint32_t*)p;
++        return pd_stk_hash(__builtin_bswap32(q[0]), __builtin_bswap32(q[1]), __builtin_bswap32(q[2]));
++    }
++    return pd_c_ptr(p);
++}
++
+ uint64_t pd_c_stub(int idx, const uint64_t* iv, const double* fv) {
+     const PdCallee* c = &pd_callees[idx];
+     uint64_t v[PD_MAXARGS];
+@@ -339,6 +365,8 @@
+                 ii++;
+                 if (k == PK_SBV4) w = GMEM_IN_WINDOW(w) ? rd32(w) : 0;   /* MWCC: puntero a la copia */
+                 v[i] = norm(k, w);
++                if (k == PK_PTR && stkhash_on() && w >= STK_LO && w <= STK_HI - 12)   /* T5.51 revisión */
++                    v[i] = pd_stk_hash(rd32(w), rd32(w + 4), rd32(w + 8));
+             }
+         }
+         ev_add(EV_STUB, idx, t, ce->nargs, v);
+@@ -532,8 +560,8 @@
+ #define MODE_LO 0x80D00000u   /* objetos de los modos (asignación lineal por caso) */
+ #define MODE_HI 0x80E00000u
+ 
+-enum { M_CHR, M_FOBJ, M_LOBJ, M_GOBJ, M_N };
+-static const char* const mode_name[M_N] = {"chr", "fobj", "lobj", "gobj"};
++enum { M_CHR, M_FOBJ, M_LOBJ, M_GOBJ, M_TEAM, M_N };
++static const char* const mode_name[M_N] = {"chr", "fobj", "lobj", "gobj", "team"};
+ static int opt_mode = -1;
+ static const char* opt_mode_args = NULL;
+ 
+@@ -543,6 +571,7 @@
+     R_FOBJ, R_FOBJDESC, R_RATE,
+     R_LOBJ, R_COLOR, R_LDESC, R_LANIM, R_LINFO,
+     R_GOBJ, R_PROC,
++    R_TCHR, R_TCHR2, R_TNODE, R_TNODE2,
+     R_N
+ };
+ #define MB(m) (1u << (m))
+@@ -578,8 +607,12 @@
+     [R_LINFO] = {"linfo", MB(M_LOBJ) | MB(M_GOBJ), 0},
+     [R_GOBJ] = {"gobj", MB(M_GOBJ), 0},
+     [R_PROC] = {"proc", MB(M_GOBJ), 0},
++    [R_TCHR] = {"tchr", MB(M_TEAM), 0},
++    [R_TCHR2] = {"tchr2", MB(M_TEAM), 0},
++    [R_TNODE] = {"tnode", MB(M_TEAM), 0},
++    [R_TNODE2] = {"tnode2", MB(M_TEAM), 0},
+ };
+-static const int mode_primary[M_N] = {R_CHR, R_FOBJ, R_LOBJ, R_GOBJ};
++static const int mode_primary[M_N] = {R_CHR, R_FOBJ, R_LOBJ, R_GOBJ, R_TCHR};
+ /* nombre de parámetro → papel (se usa el primero que monte el modo); ints = 1: también en argumentos enteros */
+ typedef struct Alias {
+     const char* arg;
+@@ -609,6 +642,8 @@
+     {"info", R_LINFO, 0}, {"linfo", R_LINFO, 0},
+     {"gobj", R_GOBJ, 0},
+     {"proc", R_PROC, 0},
++    {"cp", R_TCHR, 0}, {"self", R_TCHR, 0}, {"ap", R_TCHR, 0}, {"bp", R_TCHR2, 0},
++    {"np", R_TNODE, 0}, {"nap", R_TNODE, 0}, {"nbp", R_TNODE2, 0},
+ };
+ 
+ static int arg_role[PD_MAXARGS];   /* papel de cada argumento (-1: aleatorio) */
+@@ -1182,6 +1217,120 @@
+ }
+ 
+ /* el mundo del caso y los argumentos con papel */
++/* ---- team (privado, T5.51 chrB): listas de equipo con personajes coherentes ---- */
++static uint32_t t_chrs[16];
++static int t_nchr;
++static uint32_t t_sent[4];
++static uint32_t mk_tnode_coll(void) {   /* nodo de colisión de +0x170: +0x34 cuenta, +0x3C tabla de 8 entradas */
++    uint32_t n = m_alloc(0x80), tab = m_alloc(8 * 0x40);
++    wr32(n + 0x34, rn(8) == 0 ? 0 : 1 + rn(5));
++    wr32(n + 0x3C, tab);
++    for (uint32_t k = 0; k < 8; k++) wr32(tab + k * 0x40, rbits(0x3u, 3) | rbits(0xF0u, 2));
++    return n;
++}
++static uint32_t mk_tchr(int team) {
++    uint32_t a = m_alloc(0xA10);
++    wr32(a + 0x0, rbits(0x01818011u, 2));
++    {   /* T5.51 revisión: PD_T0_OR=máscara: cada bit de la máscara en +0x0 con probabilidad 1/2 */
++        const char* e = getenv("PD_T0_OR");
++        if (e) wr32(a + 0x0, rd32(a + 0x0) | rbits((uint32_t)strtoul(e, NULL, 0), 2));
++    }
++    wr32(a + 0x4, rn(5));
++    wr32(a + 0x40, 0);
++    wr32(a + 0x110, mk_model(1));
++    wr32(a + 0x128, rbits(0x5C9F8811u, 3));
++    {   /* T5.51 revisión: PD_T128_<equipo>=valor fija +0x128 de los personajes de ese equipo */
++        char nm[16];
++        snprintf(nm, sizeof nm, "PD_T128_%d", team);
++        const char* e = getenv(nm);
++        if (e) wr32(a + 0x128, (uint32_t)strtoul(e, NULL, 0));
++    }
++    wr32(a + 0x12C, rbits(0x6780A0A2u, 3) | rbits(0x20000000u, 2));
++    wr32(a + 0x130, rbits(0x00300002u, 4));
++    wr32(a + 0x134, rbits(0x808u, 4));
++    wr32(a + 0x140, rbits(0x80000001u, 2));
++    wr32(a + 0x148, rbits(0xFu, 2));
++    wr32(a + 0x14C, rbits(0x10000u, 4));
++    wr32(a + 0x150, rbits(0x4u, 5));
++    wr32(a + 0x854, rbits(0x200u, 5));
++    wr32(a + 0x858, rn(4) == 0 ? 0 : rn(200));
++    wr32(a + 0x868, rn(5) == 0 ? rn(3) : 0);
++    wr32(a + 0x2BC, rn(6) == 0 ? (uint32_t)-(int)rn(300) : rn(300));
++    wr32(a + 0x1B0, rn(0x10000) - 0x8000);
++    wr32(a + 0x2B8, rn(0x10000) - 0x8000);
++    wr32(a + 0x2C0, rn(0x10000) - 0x8000);
++    wr32(a + 0x2C8, rn(400));
++    wr32(a + 0x19C, fbits(m_coord()));
++    wr32(a + 0x1A0, fbits(m_coord()));
++    wr32(a + 0x1A4, fbits(m_coord()));
++    wr16(a + 0x164, rn(50));
++    wr16(a + 0x166, rn(50));
++    wr32(a + 0x170, mk_tnode_coll());
++    wr32(a + 0x16C, mk_tnode_coll());
++    wr32(a + 0x168, mk_tnode_coll());
++    wr32(a + 0x970, t_sent[team]);
++    wr32(a + 0x954, 0);
++    wr32(a + 0x958, 0);
++    return a;
++}
++static void world_team(void) {
++    for (int i = 0; i < 12; i++) lbl_802261D8.chr[i] = 0;
++    t_nchr = 0;
++    for (int tm = 0; tm < 4; tm++) {
++        t_sent[tm] = m_alloc(0x20);
++        wr32(t_sent[tm] + 0x0, 1);
++        wr32(t_sent[tm] + 0xC, 0);
++        wr32(0x802261C8u + 4u * (uint32_t)tm, t_sent[tm]);
++    }
++    uint32_t nodes[16];
++    int nn = 0;
++    for (int tm = 0; tm < 4; tm++) {
++        int cnt = tm < 2 ? (int)rn(3) + (rn(4) != 0) : (int)rn(3);   /* equipos 0/1 casi siempre con alguien */
++        uint32_t prev = t_sent[tm];
++        for (int k = 0; k < cnt && nn < 12; k++) {
++            uint32_t n = m_alloc(0x20), c = mk_tchr(tm);
++            wr32(n + 0x0, c);
++            wr32(n + 0x4, 0);
++            wr32(n + 0x8, 0);
++            wr32(n + 0xC, 0);
++            wr32(n + 0x10, prev);
++            wr32(prev + 0xC, n);
++            wr32(c + 0x974, n);
++            prev = n;
++            nodes[nn] = n;
++            t_chrs[nn++] = c;
++        }
++    }
++    t_nchr = nn;
++    for (int i = 0; i < nn && i < 12; i++) lbl_802261D8.chr[i] = t_chrs[i];   /* GameCfg.chr[] (fn_8003779C) */
++    for (int i = 0; i < nn; i++) {   /* compañeros, rivales y enlaces de +0x954/+0x958 */
++        uint32_t c = t_chrs[i];
++        if (rn(3) == 0 && nn > 1) wr32(nodes[i] + 0x4, nodes[rn((uint32_t)nn)]);
++        if (rn(3) == 0 && nn > 1) wr32(nodes[i] + 0x8, nodes[rn((uint32_t)nn)]);
++        if (rn(3) == 0 && nn > 1) {   /* agarre: a veces cruzado (c+0x954 = d y d+0x958 = c) */
++            uint32_t d = t_chrs[rn((uint32_t)nn)];
++            wr32(c + 0x954, d);
++            if (rn(2)) wr32(d + 0x958, c);
++        }
++        if (rn(3) == 0 && nn > 1) {
++            uint32_t d = t_chrs[rn((uint32_t)nn)];
++            wr32(c + 0x958, d);
++            if (rn(2)) wr32(d + 0x954, c);
++        }
++        wr32(c + 0x40, nn > 1 ? t_chrs[rn((uint32_t)nn)] : 0);
++        if (rn(8) == 0) wr32(c + 0x970, rn(2) ? 0 : t_sent[rn(4)]);
++    }
++    {
++        uint32_t sw = m_alloc(0x170);
++        wr32(sw + 0x3C, rn(4) ? m_alloc(0x80) : 0);
++        lbl_802261D8.sceneWork = sw;
++    }
++    role_val[R_TCHR] = nn ? t_chrs[rn((uint32_t)nn)] : 0;
++    role_val[R_TCHR2] = nn ? t_chrs[rn((uint32_t)nn)] : 0;
++    role_val[R_TNODE] = nn ? nodes[rn((uint32_t)nn)] : 0;
++    role_val[R_TNODE2] = nn ? nodes[rn((uint32_t)nn)] : 0;
++}
++
+ static void mode_apply(Input* in) {
+     memset(role_val, 0, sizeof role_val);
+     memset(role_fval, 0, sizeof role_fval);
+@@ -1192,6 +1341,7 @@
+     case M_FOBJ: world_fobj(); break;
+     case M_LOBJ: world_lobj(); break;
+     case M_GOBJ: world_gobj(); break;
++    case M_TEAM: world_team(); break;
+     }
+     for (int i = 0; i < pd_target.nargs; i++) {
+         int r = arg_role[i];
+@@ -1463,7 +1613,9 @@
+     }
+ }
+ 
++extern int gmem_scon4;
+ int main(int argc, char** argv) {
++    if (getenv("PD_SCON4")) gmem_scon4 = 1;   /* T5.51 revisión: C de SG4JDA (pasar la ISO de SCON4) */
+     const char* iso = NULL;
+     for (int i = 1; i < argc; i++) {
+         if (!strcmp(argv[i], "--cases") && i + 1 < argc) opt_cases = atoi(argv[++i]);
+@@ -1543,6 +1695,18 @@
+         if (opt_vm) make_vm(&in, cs);
+         else make_generic(&in);
+         if (opt_mode >= 0) mode_apply(&in);
++        {   /* T5.51 revisión: PD_POKE=addr:val[,addr:val…]; val «rN» = aleatorio en [0, N) por caso */
++            const char* e = getenv("PD_POKE");
++            while (e && *e) {
++                char* q;
++                uint32_t a = (uint32_t)strtoul(e, &q, 0);
++                if (*q != ':') break;
++                q++;
++                uint32_t v = (*q == 'r') ? rn((uint32_t)strtoul(q + 1, &q, 0)) : (uint32_t)strtoul(q, &q, 0);
++                wr32(a, v);
++                e = (*q == ',') ? q + 1 : NULL;
++            }
++        }
+         memcpy(snap, mem(), MEM_SZ);
+         Out A, C;
+         run_asm(&in, &A);

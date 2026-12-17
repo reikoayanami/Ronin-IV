@@ -1,0 +1,487 @@
+diff -ruN a/include/game/seq.h b/include/game/seq.h
+--- a/include/game/seq.h	2026-10-15 20:46:06.989589828 +0200
++++ b/include/game/seq.h	2026-10-15 20:46:07.000590035 +0200
+@@ -91,7 +91,9 @@
+ void seq_trace(const void* seq, const void* r, const void* pc);  /* port/src/os/seqtrace.c (SCON4_SEQ_TRACE) */
+ /* T5.20: grupo portado solo en parte en el port (el DOL enlaza su asm entero): subopcode sin portar → aviso y cede */
+ void* seq_unimpl_case(const char* fn, const void* pc);
+-#define SEQ_CASE_UNIMPL(pc) return (seqw*)seq_unimpl_case(__func__, pc)
++/* T5.66 (pad), SOLO ÁRBOL PRIVADO: con SCON4_HYBRID=1 el subopcode se interpreta (port/src/hyb.c) */
++void* seq_unimpl_case2(const char* fn, void* seq, void* r, const void* pc);
++#define SEQ_CASE_UNIMPL(pc) return (seqw*)seq_unimpl_case2(__func__, (void*)seq, (void*)r, pc)
+ /* RKO (02/10/26 20:20) — T5.49: un SEQ-UNIMPL dentro de un manejador (evento, mensaje, fin, hook) lo corta con llamadas sin
+  * desapilar: la pila del hilo 1 baja en cada evento hasta pisar memoria ajena (T5.49: 8 B por evento 0x200 → tabla de
+  * modelos; luego +0x958 de un personaje). Los sitios que ejecutan un manejador guardan el SP al empezar y, si hubo un
+diff -ruN a/port/CMakeLists.txt b/port/CMakeLists.txt
+--- a/port/CMakeLists.txt	2026-10-15 20:46:06.982589696 +0200
++++ b/port/CMakeLists.txt	2026-10-15 20:46:07.001590053 +0200
+@@ -17,7 +17,8 @@
+   add_link_options(-fsanitize=undefined)
+ endif()
+ 
+-add_library(scon4_guest STATIC src/guestmem.c src/dolload.c src/sha1.c src/guestfn.c src/boot.c src/coro.c src/coro_x86_64.S)
++add_library(scon4_guest STATIC src/guestmem.c src/dolload.c src/sha1.c src/guestfn.c src/boot.c src/coro.c src/coro_x86_64.S
++            src/hyb.c src/hyb_x86_64.S ../tools/ppcdiff/ppc_interp.c)  # T5.66 (pad): híbrido, SOLO ÁRBOL PRIVADO
+ target_include_directories(scon4_guest PUBLIC include ../include)
+ target_compile_definitions(scon4_guest PUBLIC TARGET_PC)
+ 
+diff -ruN a/port/src/hyb.c b/port/src/hyb.c
+--- a/port/src/hyb.c	1970-01-01 01:00:00.000000000 +0100
++++ b/port/src/hyb.c	2026-10-15 20:46:06.998589997 +0200
+@@ -0,0 +1,331 @@
++/* RKO (15/10/26 20:12) — T5.66 (pad), SOLO ÁRBOL PRIVADO: modo híbrido de EXPLORACIÓN (SCON4_HYBRID=1).
++ * Lo que el port no tiene en C (stubs UNIMPL y subopcodes de la VM que avisan con SEQ-UNIMPL) se ejecuta con el
++ * intérprete Gekko de ppcdiff (tools/ppcdiff/ppc_interp.c) sobre la misma RAM de consola, leyendo el asm original del DOL.
++ * Las llamadas que hace ese asm van al C del port si la función está portada (puente x86-64: r3-r10 → rdi..r9 + pila,
++ * f1-f8 → xmm0-7 como float) y se siguen interpretando si es otro stub. Sirve para ver la frontera completa detrás de un
++ * bloqueo sin portar nada. NO valida nada: floats/dobles adivinados, sin pila de host en los punteros, etc.
++ * Informe: SCON4_HYBRID_REPORT=fichero.tsv (direccion nombre llamadas orden), una fila por función interpretada (desde el
++ * C o desde el asm) y una por subopcode de la VM («seq_opcode_group_XX:SS»). */
++#define _GNU_SOURCE
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <dlfcn.h>
++
++#include "coro.h"
++#include "guestfn.h"
++#include "guestmem.h"
++#include "../../tools/ppcdiff/ppc_interp.h"
++#include "hyb_deny.h"
++
++static int denied(uint32_t a) {
++    for (unsigned i = 0; i < sizeof(hyb_deny) / sizeof(hyb_deny[0]); i++)
++        if (a >= hyb_deny[i][0] && a < hyb_deny[i][1]) return 1;
++    return 0;
++}
++
++typedef struct HybRegs {
++    uint64_t gpr[6], stk[2], xmm[8], addr, caller;
++} HybRegs;
++
++
++
++void hyb_call_host(void* fn, HybRegs* h);
++extern unsigned int gunimpl_any_hits;  /* guestfn.c */
++
++static int hyb_mode = -1;
++static FILE* hyb_textlog;
++static int hyb_on(void) {
++    if (hyb_mode < 0) {
++        const char* e = getenv("SCON4_HYBRID");
++        hyb_mode = e && *e && *e != '0';
++    }
++    return hyb_mode;
++}
++
++/* ---- recuento para el informe ---- */
++#define NEXTRA 512
++static unsigned* fcount;
++static unsigned* forder;
++static unsigned next_order = 1;
++static struct { char name[48]; uint32_t key; unsigned count, order; } extra[NEXTRA];
++static int nextra;
++static void hyb_report(void);
++static void ensure_init(void) {
++    if (!fcount) {
++        fcount = calloc(gfn_count, sizeof(*fcount));
++        forder = calloc(gfn_count, sizeof(*forder));
++        atexit(hyb_report);
++    }
++}
++static void count_fn(const GuestFn* g) {
++    unsigned i;
++    ensure_init();
++    i = (unsigned)(g - gfn_table);
++    if (fcount[i]++ == 0) {
++        forder[i] = next_order++;
++        fprintf(stderr, "HYB: interpreto %s (0x%08X)\n", g->name, g->addr);
++    }
++}
++static void count_seq(const char* fn, uint32_t key) {
++    for (int i = 0; i < nextra; i++)
++        if (extra[i].key == key) { extra[i].count++; return; }
++    ensure_init();
++    if (nextra < NEXTRA) {
++        snprintf(extra[nextra].name, sizeof(extra[nextra].name), "%s:%02X", fn, key & 0xFF);
++        extra[nextra].key = key, extra[nextra].count = 1, extra[nextra].order = next_order++;
++        fprintf(stderr, "HYB: interpreto el subopcode %s\n", extra[nextra].name);
++        nextra++;
++    }
++}
++static void hyb_report(void) {
++    const char* path = getenv("SCON4_HYBRID_REPORT");
++    FILE* f = path ? fopen(path, "w") : NULL;
++    if (!f) return;
++    fprintf(f, "direccion\tnombre\tllamadas\torden\n");
++    for (unsigned i = 0; i < gfn_count; i++)
++        if (fcount[i]) fprintf(f, "0x%08X\t%s\t%u\t%u\n", gfn_table[i].addr, gfn_table[i].name, fcount[i], forder[i]);
++    for (int i = 0; i < nextra; i++) fprintf(f, "SEQ\t%s\t%u\t%u\n", extra[i].name, extra[i].count, extra[i].order);
++    fclose(f);
++}
++
++/* ---- pilas del intérprete (huecos de corrutina de 256 KiB) ---- */
++#define NSLOT 24
++static uint32_t slot_lo[NSLOT];
++static int slot_busy[NSLOT];
++static int slot_get(void) {
++    for (int i = 0; i < NSLOT; i++) {
++        if (slot_busy[i]) continue;
++        if (!slot_lo[i] && !(slot_lo[i] = gstack_alloc())) break;
++        slot_busy[i] = 1;
++        return i;
++    }
++    fprintf(stderr, "HYB: sin pilas libres para el intérprete\n");
++    abort();
++}
++
++/* ---- funciones del host con double (MSL) y variádicas ---- */
++static int wants_double(const char* n) {
++    static const char* const d[] = {"sin", "cos", "tan", "atan", "atan2", "asin", "acos", "sqrt", "pow", "fmod", "floor",
++                                    "ceil", "exp", "log", "log10", "modf", "frexp", "ldexp", "fabs", "sprintf",
++                                    "OSReport", "printf", "snprintf", "vsprintf", NULL};
++    for (int i = 0; d[i]; i++)
++        if (!strcmp(n, d[i])) return 1;
++    return 0;
++}
++
++static void text_spy(uint32_t p);
++static int hook(PpcCpu* c, uint32_t t, int tail, void* user);
++
++static PpcResult run_asm(uint32_t addr, PpcCpu* c) {
++    int s = slot_get();
++    PpcResult r;
++    c->r[1] = slot_lo[s] + CORO_STACK_SIZE - 0x100;
++    c->r[2] = 0x8027FCA0u;   /* _SDA2_BASE_ */
++    c->r[13] = 0x8027E920u;  /* _SDA_BASE_ */
++    c->lr = PPC_RET_MAGIC;
++    c->pc = addr;
++    r = ppc_run(c, hook, NULL, 400000000ull);
++    slot_busy[s] = 0;
++    return r;
++}
++
++static void report_fail(const char* what, PpcResult* r) {
++    static uint32_t seen[256];
++    static int n;
++    char d[64];
++    for (int i = 0; i < n; i++)
++        if (seen[i] == r->pc) return;
++    if (n < 256) seen[n++] = r->pc;
++    const GuestFn* g = NULL;
++    for (unsigned i = 0; i < gfn_count; i++)  /* función que contiene el pc */
++        if (gfn_table[i].addr <= r->pc && (!g || gfn_table[i].addr > g->addr)) g = &gfn_table[i];
++    fprintf(stderr, "HYB-FALLO en %s: estado %d pc=0x%08X (%s+0x%X) %s addr=0x%08X insn=%08X %s\n", what, r->st, r->pc,
++            g ? g->name : "?", g ? r->pc - g->addr : 0, ppc_disasm(r->insn, r->pc, d, sizeof d), r->addr, r->insn, r->msg);
++}
++
++/* llamada desde el asm interpretado */
++static int hook(PpcCpu* c, uint32_t t, int tail, void* user) {
++    void* host = NULL;
++    const char* name = "?";
++    (void)tail, (void)user;
++    if (t >= GFN_SYNTH_BASE) {
++        host = gfn_host_of(t);
++    } else {
++        const GuestFn* g = gfn_by_guest(t);
++        if (!g) return PPC_CALL_FOLLOW;          /* no es el inicio de una función */
++        name = g->name;
++        if (!strcmp(name, "print_shift_jis")) text_spy(c->r[9]);
++        if (!strcmp(name, "__assert")) {  /* fichero, línea y expresión del assert del juego (HSD) */
++            const char* fl = c->r[3] >= 0x80000000u && c->r[3] < 0x81800000u ? (const char*)gmem_host(c->r[3]) : "?";
++            const char* ex = c->r[5] >= 0x80000000u && c->r[5] < 0x81800000u ? (const char*)gmem_host(c->r[5]) : "?";
++            const uint8_t* fr = gmem_host(0x80223460u);
++            fprintf(stderr, "HYB-ASSERT f=%u %s:%u «%s» (lr=0x%08X)\n", (uint32_t)fr[0] << 24 | fr[1] << 16 | fr[2] << 8 | fr[3],
++                    fl, c->r[4], ex, c->lr);
++        }
++        if (gfn_is_unimpl(g)) {
++            if (denied(t)) {                     /* SDK sin portar: como el stub (0), contado aparte */
++                gunimpl_hit(t, g->name, __builtin_return_address(0));
++                c->r[3] = 0;
++                c->f[1].d = 0.0;
++                return PPC_CALL_HANDLED;
++            }
++            count_fn(g);
++            return PPC_CALL_FOLLOW;              /* otro stub: se sigue interpretando su asm */
++        }
++        host = g->host;
++    }
++    if (!host) return PPC_CALL_FOLLOW;
++    {
++        HybRegs h;
++        int dbl = wants_double(name);
++        memset(&h, 0, sizeof h);
++        for (int k = 0; k < 6; k++) h.gpr[k] = c->r[3 + k];
++        h.stk[0] = c->r[9], h.stk[1] = c->r[10];
++        for (int k = 0; k < 8; k++) {
++            if (dbl) {
++                memcpy(&h.xmm[k], &c->f[1 + k].d, 8);
++            } else {
++                float f = (float)c->f[1 + k].d;
++                memcpy(&h.xmm[k], &f, 4);
++            }
++        }
++        hyb_call_host(host, &h);
++        c->r[3] = (uint32_t)h.gpr[0];
++        if (dbl) {
++            memcpy(&c->f[1].d, &h.xmm[0], 8);
++        } else {
++            float f;
++            memcpy(&f, &h.xmm[0], 4);
++            c->f[1].d = f;
++        }
++        c->ps1[1] = c->f[1].d;
++    }
++    return PPC_CALL_HANDLED;
++}
++
++static void load_args(PpcCpu* c, const HybRegs* h) {
++    for (int k = 0; k < 6; k++) c->r[3 + k] = (uint32_t)h->gpr[k];
++    c->r[9] = (uint32_t)h->stk[0], c->r[10] = (uint32_t)h->stk[1];
++    for (int k = 0; k < 8; k++) {
++        uint32_t hi = (uint32_t)(h->xmm[k] >> 32);
++        if (hi == 0) {  /* float en los 32 bits bajos (lo normal con prototipo f32) */
++            float f;
++            memcpy(&f, &h->xmm[k], 4);
++            c->f[1 + k].d = f;
++        } else {        /* double (llamada sin prototipo: promoción) */
++            memcpy(&c->f[1 + k].d, &h->xmm[k], 8);
++        }
++        c->ps1[1 + k] = c->f[1 + k].d;
++    }
++}
++
++/* stub llamado desde el C del port (hyb_stub_entry) */
++uint64_t hyb_stub_c(HybRegs* h);
++uint64_t hyb_stub_c(HybRegs* h) {
++    uint32_t addr = (uint32_t)h->addr;
++    const GuestFn* g = gfn_by_guest(addr);
++    PpcCpu c;
++    PpcResult r;
++    if (!hyb_on() || !g || denied(addr)) {
++        h->xmm[0] = 0;
++        return gunimpl_hit(addr, g ? g->name : "?", (void*)h->caller);
++    }
++    count_fn(g);
++    if (!strcmp(g->name, "print_shift_jis")) text_spy((uint32_t)h->stk[0]);
++    if (!strcmp(g->name, "__assert")) {
++        uint32_t a3 = (uint32_t)h->gpr[0], a5 = (uint32_t)h->gpr[2];
++        const uint8_t* fr = gmem_host(0x80223460u);
++        Dl_info di;
++        const char* who = dladdr((void*)h->caller, &di) && di.dli_sname ? di.dli_sname : "?";
++        fprintf(stderr, "HYB-ASSERT (desde C: %s) f=%u %s:%u «%s»\n", who, (uint32_t)fr[0] << 24 | fr[1] << 16 | fr[2] << 8 | fr[3],
++                a3 >= 0x80000000u && a3 < 0x81800000u ? (const char*)gmem_host(a3) : "?", (uint32_t)h->gpr[1],
++                a5 >= 0x80000000u && a5 < 0x81800000u ? (const char*)gmem_host(a5) : "?");
++    }
++    memset(&c, 0, sizeof c);
++    load_args(&c, h);
++    r = run_asm(addr, &c);
++    if (r.st != PPC_OK) {
++        report_fail(g->name, &r);
++        gunimpl_any_hits++;
++        h->xmm[0] = 0;
++        return 0;
++    }
++    {
++        float f = (float)c.f[1].d;
++        uint64_t x = 0;
++        memcpy(&x, &f, 4);
++        h->xmm[0] = x;
++    }
++    return c.r[3];
++}
++
++/* subopcode sin portar de un grupo de la VM portado en parte: el asm del grupo entero */
++void* hyb_seq_case(const char* fn, void* seq, void* regs, const void* pc);
++void* hyb_seq_case(const char* fn, void* seq, void* regs, const void* pc) {
++    static const GuestFn* cache[64];
++    static const char* cname[64];
++    static int nc;
++    const GuestFn* g = NULL;
++    PpcCpu c;
++    PpcResult r;
++    uint32_t w;
++    if (!hyb_on()) return (void*)1;  /* 1 = sin modo híbrido: el llamador sigue como siempre */
++    for (int i = 0; i < nc; i++)
++        if (cname[i] == fn) g = cache[i];
++    if (!g) {
++        size_t n = strlen(fn);
++        for (unsigned i = 0; i < gfn_count && !g; i++)
++            if (!strncmp(gfn_table[i].name, fn, n) && (gfn_table[i].name[n] == 0 || gfn_table[i].name[n] == '_'))
++                g = &gfn_table[i];
++        if (!g) return (void*)1;
++        if (nc < 64) cname[nc] = fn, cache[nc++] = g;
++    }
++    w = ((const uint8_t*)pc)[0] << 24 | ((const uint8_t*)pc)[1] << 16;
++    count_seq(fn, w >> 16);
++    memset(&c, 0, sizeof c);
++    c.r[3] = (uint32_t)(uintptr_t)seq, c.r[4] = (uint32_t)(uintptr_t)regs, c.r[5] = (uint32_t)(uintptr_t)pc;
++    r = run_asm(g->addr, &c);
++    if (r.st != PPC_OK) {
++        report_fail(fn, &r);
++        return NULL;
++    }
++    return (void*)(uintptr_t)c.r[3];
++}
++
++/* textos del menú (Shift-JIS) que dibuja print_shift_jis: SCON4_HYBRID_TEXT=fichero, uno por texto distinto */
++static void text_spy(uint32_t p) {
++    static uint32_t seen[2048];
++    static int n, opened;
++    uint32_t hsh = 2166136261u;
++    uint8_t buf[512];
++    int k = 0;
++    if (!opened) {
++        const char* e = getenv("SCON4_HYBRID_TEXT");
++        opened = 1;
++        hyb_textlog = e ? fopen(e, "w") : NULL;
++    }
++    if (!hyb_textlog || p < 0x80000000u || p >= 0x81800000u) return;
++    for (int guard = 0; guard < 400; guard++, p += 4) {
++        const uint8_t* q = gmem_host(p);
++        uint32_t wv = (uint32_t)q[0] << 24 | q[1] << 16 | q[2] << 8 | q[3];
++        if (wv == 0x1A) break;
++        hsh = (hsh ^ wv) * 16777619u;
++        if ((q[3] >= 0x80 && q[3] <= 0x9F) || q[3] >= 0xE0) {
++            if (k < 500) buf[k++] = q[3], buf[k++] = q[2];
++        } else if (k < 510) {
++            buf[k++] = q[3];
++        }
++    }
++    for (int i = 0; i < n; i++)
++        if (seen[i] == hsh) return;
++    if (n < 2048) seen[n++] = hsh;
++    {
++        const uint8_t* fr = gmem_host(0x80223460u);
++        fprintf(hyb_textlog, "%u ", (uint32_t)fr[0] << 24 | fr[1] << 16 | fr[2] << 8 | fr[3]);
++        for (int i = 0; i < k; i++) fprintf(hyb_textlog, "%02x", buf[i]);
++        fputc('\n', hyb_textlog);
++        fflush(hyb_textlog);
++    }
++}
+diff -ruN a/port/src/hyb_deny.h b/port/src/hyb_deny.h
+--- a/port/src/hyb_deny.h	1970-01-01 01:00:00.000000000 +0100
++++ b/port/src/hyb_deny.h	2026-10-15 20:46:06.999590016 +0200
+@@ -0,0 +1,10 @@
++/* RKO (15/10/26 20:16) — T5.66 (pad), SOLO ÁRBOL PRIVADO: rangos de .text que el híbrido NO interpreta (de splits.txt: SDK de
++ * dolphin con sus huecos, TRK, hvqm4 y musyx): tocan hardware; se quedan como stub (devuelven 0) */
++static const unsigned hyb_deny[][2] = {
++    {0x80088390u, 0x80090DE0u},  /* tarjeta de memoria (code_80088390.c, memory_card.c, code_8008eba0.c): como en HEAD,
++                                  * stubs que devuelven 0 (si no, el juego entra en los diálogos de la tarjeta) */
++    {0x800C9DCCu, 0x800CC43Cu},  /* HVQM4PlayerEx.c (vídeo, h4m_play): el port no tiene vídeo; como en HEAD */
++    {0x80164DE8u, 0x8018E044u},
++    {0x80196824u, 0x8019A9B4u},
++    {0x801D975Cu, 0x801FD7E8u},
++};
+diff -ruN a/port/src/hyb_x86_64.S b/port/src/hyb_x86_64.S
+--- a/port/src/hyb_x86_64.S	1970-01-01 01:00:00.000000000 +0100
++++ b/port/src/hyb_x86_64.S	2026-10-15 20:46:06.999590016 +0200
+@@ -0,0 +1,76 @@
++/* RKO (15/10/26 20:10) — T5.66 (pad), SOLO ÁRBOL PRIVADO: trampolines del modo híbrido de exploración (hyb.c).
++ * HybRegs: gpr[6] (rdi..r9) 0-40, stk[2] 48-56, xmm[8] 64-120, addr 128, caller 136 (160 B con relleno). */
++    .text
++    .globl hyb_stub_entry
++    .type hyb_stub_entry, @function
++hyb_stub_entry:                 /* r11 = dirección del DOL del stub; argumentos del llamador intactos */
++    pushq %rbp
++    movq %rsp, %rbp
++    subq $160, %rsp
++    movq %rdi, 0(%rsp)
++    movq %rsi, 8(%rsp)
++    movq %rdx, 16(%rsp)
++    movq %rcx, 24(%rsp)
++    movq %r8, 32(%rsp)
++    movq %r9, 40(%rsp)
++    movq 16(%rbp), %rax
++    movq %rax, 48(%rsp)
++    movq 24(%rbp), %rax
++    movq %rax, 56(%rsp)
++    movq %xmm0, 64(%rsp)
++    movq %xmm1, 72(%rsp)
++    movq %xmm2, 80(%rsp)
++    movq %xmm3, 88(%rsp)
++    movq %xmm4, 96(%rsp)
++    movq %xmm5, 104(%rsp)
++    movq %xmm6, 112(%rsp)
++    movq %xmm7, 120(%rsp)
++    movq %r11, 128(%rsp)
++    movq 8(%rbp), %rax
++    movq %rax, 136(%rsp)
++    movq %rsp, %rdi
++    call hyb_stub_c
++    movq 64(%rsp), %xmm0
++    leave
++    ret
++    .size hyb_stub_entry, .-hyb_stub_entry
++
++    .globl hyb_call_host
++    .type hyb_call_host, @function
++hyb_call_host:                  /* rdi = función del host, rsi = HybRegs* (entrada y salida: rax → gpr[0], xmm0 → xmm[0]) */
++    pushq %rbp
++    movq %rsp, %rbp
++    pushq %rbx
++    pushq %r12
++    movq %rsi, %rbx
++    movq %rdi, %r12
++    subq $16, %rsp
++    movq 48(%rbx), %rax
++    movq %rax, 0(%rsp)
++    movq 56(%rbx), %rax
++    movq %rax, 8(%rsp)
++    movq 64(%rbx), %xmm0
++    movq 72(%rbx), %xmm1
++    movq 80(%rbx), %xmm2
++    movq 88(%rbx), %xmm3
++    movq 96(%rbx), %xmm4
++    movq 104(%rbx), %xmm5
++    movq 112(%rbx), %xmm6
++    movq 120(%rbx), %xmm7
++    movq 0(%rbx), %rdi
++    movq 8(%rbx), %rsi
++    movq 16(%rbx), %rdx
++    movq 24(%rbx), %rcx
++    movq 32(%rbx), %r8
++    movq 40(%rbx), %r9
++    movl $8, %eax
++    call *%r12
++    movq %rax, 0(%rbx)
++    movq %xmm0, 64(%rbx)
++    addq $16, %rsp
++    popq %r12
++    popq %rbx
++    popq %rbp
++    ret
++    .size hyb_call_host, .-hyb_call_host
++    .section .note.GNU-stack,"",@progbits
+diff -ruN a/port/src/os/seqtrace.c b/port/src/os/seqtrace.c
+--- a/port/src/os/seqtrace.c	2026-10-15 20:46:06.986589772 +0200
++++ b/port/src/os/seqtrace.c	2026-10-15 20:46:07.009776460 +0200
+@@ -63,3 +63,11 @@
+     fprintf(stderr, "SEQ-UNIMPL: manejador %08X de seq %08X cortado con la pila descuadrada (%d B); SP restaurado\n",
+             key, (uint32_t)(uintptr_t)seq, (int)(sp0 - sp));
+ }
++
++/* RKO (15/10/26 20:14) — T5.66 (pad), SOLO ÁRBOL PRIVADO: modo híbrido (port/src/hyb.c) para los subopcodes sin portar */
++void* hyb_seq_case(const char* fn, void* seq, void* regs, const void* pc);
++void* seq_unimpl_case2(const char* fn, void* seq, void* r, const void* pc) {
++    void* h = hyb_seq_case(fn, seq, r, pc);
++    if (h != (void*)1) return h;
++    return seq_unimpl_case(fn, pc);
++}
+diff -ruN a/tools/gen_guest.py b/tools/gen_guest.py
+--- a/tools/gen_guest.py	2026-10-15 20:46:06.993589903 +0200
++++ b/tools/gen_guest.py	2026-10-15 20:46:07.000590035 +0200
+@@ -102,8 +102,10 @@
+           "#pragma GCC diagnostic ignored \"-Wstrict-prototypes\"",
+           "#pragma GCC diagnostic ignored \"-Wold-style-definition\""]
+     for s in funcs:
+-        fn.append(f"__attribute__((weak, noinline, section(\"gunimpl_stubs\"))) unsigned long long {s['c']}() "
+-                  f"{{ return gunimpl_hit(0x{s['addr']:08X}u, \"{s['name']}\", __builtin_return_address(0)); }}")
++        # RKO (15/10/26 20:10) — T5.66 (pad), SOLO ÁRBOL PRIVADO: stubs desnudos → hyb_stub_entry (port/src/hyb*.{c,S}),
++        # que guarda los registros de argumentos y llama a gunimpl_hit o, con SCON4_HYBRID=1, al intérprete Gekko
++        fn.append(f"__attribute__((weak, naked, section(\"gunimpl_stubs\"))) unsigned long long {s['c']}() "
++                  f"{{ __asm__(\"movl $0x{s['addr']:08X}, %r11d\\n\\tjmp hyb_stub_entry\"); }}")
+     fn += ["", "const GuestFn gfn_table[] = {"]
+     fn += [f"    {{0x{s['addr']:08X}u, \"{s['name']}\", (void*){s['c']}}}," for s in funcs]
+     fn += ["};", f"const unsigned gfn_count = {len(funcs)};", ""]

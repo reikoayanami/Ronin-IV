@@ -1,0 +1,85 @@
+# RKO (29/10/26 09:04) — T5.76 (C): SCON4, Battle Mode → 4 Player Battle (derecha 2; modo 20) con DOS mandos (ports 2): el subopcode 61/4E cuenta
+# los mandos conectados seguidos desde el 1, así que los huecos 3 y 4 son de la CPU (en G4NJDA hay un diálogo de «プレイヤーの人数»; en
+# SCON4 no). Mismo guion que sg4_modo20.pad sin las pulsaciones de P3 y P4: P1 y P2 confirman, las A de los dos pasan lo que pida la
+# selección de la CPU y el escenario; combate de cuatro con dos de la CPU, 1.ª ronda, confirmaciones y 2.ª ronda. Ritmo del port.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Battle Mode sin pasos + 84 de espera; 4 Player Battle = izquierda 2 (antes derecha 2) (mapa y comprobación: build/t577/p5/).
+ports 2
+@200 START 5
++84 -                   # Battle Mode (１人から４人) es la opción inicial: sin pasos (antes, 2 abajo; 2 × 44, mismos frames)
++40 A 4
++60 SX- 4               # submenú: izquierda 2 = 4 Player Battle (modo 20; anillo de 5; antes, derecha 2)
++60 SX- 4
++60 A 4                 # escena 5 (selección) hacia el frame 616
++200 -
++100 A 4                # P1 (8)
++100 A 4
++100 P2:A 4             # P2 (38)
++100 P2:A 4
++100 - 4             # P3 (1)
++100 - 4
++100 - 4             # P4 (37)
++100 - 4
+repeat 8
++150 A,P2:A 4 # confirmaciones y escenario
+end
+@3100 -                 # combate: escena 6 hacia el 2878, personajes hacia el 3008
+repeat 8
++10 SX+ 30
++4 A 4
++4 A,P2:A 4
++4 A,P2:B 4
++4 A 4
++10 B,P2:SX- 4
++8 SX+,B 4
++8 SY-,B,P2:A 4
++10 Y 4
++6 A,P2:A 4
++10 SX-,R 24
++10 X,P2:X 40           # chakra y técnica
++4 B,P2:X 4
++10 Z 4
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B 4
++20 X,A,P2:A 4
+end
++60 -                   # 1.ª ronda, 2.º bloque: moverse, saltar, sustitución, guardia, agarres
+repeat 8
++8 SX-,P2:SX+ 16
++4 Y 4
++6 A,P2:B 4
++4 SX+,A 4
++4 X,A,P2:X,P2:B 4
++20 L 4
++8 R,P2:R 30
++6 Z,P2:Z 4
++6 SY-,A 4
++6 SY+,B 4
++10 A,P2:A 4
++4 A,P2:A 4
++4 A,P2:A 4
++10 X,B 4
++20 -
+end
+@13200 -                # fin de la 1.ª ronda: las cuatro confirmaciones y la 2.ª ronda
+repeat 14
++60 A,P2:A 4
+end
+@14400 -                # 2.ª ronda: carreras, saltos con golpe, técnicas y guardia
+repeat 16
++6 SX+,P2:SX- 4
++4 SX+,P2:SX- 24
++4 Y,P2:Y 4
++4 A,P2:A 4
++8 B,SY+ 4
++10 X 30
++4 A,P2:Z 4
++12 R 20
++6 SX-,B,P2:SX+,P2:A 4
++8 L,P2:L 4
++10 A,P2:A 4
++4 B,P2:B 4
++20 -
+end
++900 -
+tail 900

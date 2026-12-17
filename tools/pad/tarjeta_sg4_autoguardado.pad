@@ -1,0 +1,65 @@
+# RKO (16/11/26 17:35) — T8.6 (C): SG4JDA con SCON4_TARJETA=ref: un combate con Autosave, como tarjeta_g4_autoguardado.pad. Options (arriba 4) → Game
+# Options: Rounds 1 (izquierda 1), Match Time 60 (izquierda 1: 90 → 60), Attack Power derecha 1 (con la dificultad sin tocar; aun así el
+# combate dura ~8000 frames) → Back → Memory Card: Autosave (por defecto No) a Yes y Save (crea SNARUTO4_DATA_sys) → Back, B → Single Player
+# (abajo 3 desde Options) → VS COM (izquierda 1) → 10 contra la CPU (8), sin tocar nada: gana la CPU (hacia el frame 12 970) → en la
+# selección, B: al salir de GAME_Battle, fn_8009B7DC(0x10) = el autoguardado (sobrescribe sin preguntar). Anclado al estado de la
+# máquina de la tarjeta (mem=0x8020CD7C) y al menú. Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++40 SY+ 4               # Options: arriba 4 desde Battle Mode
++16 SY+ 4
++16 SY+ 4
++16 SY+ 4
++56 A 4
++196 A 4                # Game Options (la carta inicial)
++196 -                  # Difficulty: sin tocar
++76 SY- 4               # Rounds: izquierda 1
++36 SX- 4
++76 SY- 4               # Match Time: izquierda 1 (90 → 60)
++36 SX- 4
++76 SY- 4               # 3v3
++76 SY- 4               # Attack Power: derecha 1
++36 SX+ 4
++76 SY- 4               # Rumble
++76 SY- 4               # Menu Background
++76 SY- 4               # Back
++76 A 4                 # vuelve a las cartas
++200 SX+ 4              # Memory Card (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # Autosave (abajo 2): No → Yes
++36 SY- 4
++56 SX+ 4
++56 SY+ 4               # Save (arriba 2) → Yes → crear: Yes
++36 SY+ 4
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,17 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # Back (abajo 3)
++36 SY- 4
++36 SY- 4
++56 A 4
++200 B 4                # menú principal (cursor en Options)
++200 SY- 4              # Single Player: abajo 3 desde Options
++36 SY- 4
++36 SY- 4
++56 A 4
++60 SX- 4               # VS COM
++124 -
++60 A 4
++200 -
+repeat 10
++30 SY- 4               # P1: 10
+end
++100 A 4                # P1 confirma
++200 A 4                # rival 8
++150 A 4                # escenario
++8500 B 4               # tras el combate, en la selección: B sale de GAME_Battle → autoguardado
+ancla mem=0x8020CD7C,18 tope=600
++400 -

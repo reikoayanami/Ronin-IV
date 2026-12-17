@@ -1,0 +1,46 @@
+# RKO (29/10/26 09:42) — T5.76 (B): SCON4: ストーリーモード/Story Mode (3 abajo) → つづきから/Continue (derecha 1): sin partida guardada
+# RKO (29/10/26 09:57) — T5.76 (B): medido (v7) en 36 000 frames (historia 50 000) con build/t576/b/esc.sh: real: llega; sin partida guardada la A no hace nada (tarjeta en bloque hasta F8); luego el stick vuelve a はじめから (G4NJDA; con SCON4, ver build/t576/b/escenarios.tsv)
+# RKO (29/10/26 10:12) — T5.76 (R): usa la palanca C (CY+): la tabla sale de tools/pad/padgen.py (padgen_c.py unido en padgen.py en T5.76; tabla idéntica byte a byte).
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Story Mode = 1 abajo (antes 3) + 84 de espera; Continue = izquierda 1 (antes derecha 1); un SX+ tras la 20.ª A (4 frames antes) para que la palanca mantenida del bucle (3 pasos) acabe en Start Story como antes (mapa y comprobación: build/t577/p5/).
+@200 START 5            # título → menú principal
++40 SY- 4               # 1 abajo desde Battle Mode: Story Mode (antes, 3 abajo)
++84 -                   # lo que duraban los otros 2 pasos (2 × 44)
++40 A 4                 # entrar en el modo
++60 SX- 4               # Continue: izquierda 1 en el anillo de 3 (Chapter Select en medio; antes, derecha 1)
++60 A 4                 # submodo → selección (escena 5)
++200 -
+repeat 19
++60 A 4
+end
++56 A 4                 # la 20.ª A, 4 frames antes (Continue sin partida: nada)
++0 SX+ 4                # Continue → Start Story: con los 3 pasos del bucle se vuelve a Start Story, como antes
+repeat 10
++10 SX+ 30              # avanzar
++4 A 4                  # combo A A A A
++4 A 4
++4 A 4
++4 A 4
++8 SX+,A 4
++8 SY-,A 4
++10 B 4                 # ninjutsu
++8 SX+,B 4
++10 Y 4                 # salto + ataque en el aire
++6 A 4
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++8 SY+,A 4
++10 SX-,R 16            # guardia
++10 X 30                # chakra y técnica
++4 B 4
++10 Z 4
++10 SY+ 12              # profundidad
++6 SY- 12
++10 A,B 4
++20 X,A 4
++20 START 4             # saltar escena (o pausa: la A siguiente la cierra con 再開)
++40 A 4
++40 CY+ 6
+end
+tail 600

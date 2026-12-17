@@ -1,0 +1,36 @@
+# RKO (05/11/26 21:58) — T7.15 (C): CONFIRMACIÓN de la pausa del entrenamiento con START (T7.14: el usuario la vio abrirse solo con START
+# mantenido). G4NJDA, camino de ssim_g4_entreno.pad hasta el entrenamiento (Ino contra el muñeco) y cuatro pulsaciones de START de
+# 2, 4, 30 y 60 frames, cada una seguida de 120 frames quietos y de A (再開, el cursor sale ahí: cierra la pausa si se abrió; si no,
+# es un golpe al aire). Se mira por imagen en qué frame sale la pausa (si sale) tras cada START, en el port y en Dolphin.
+#   START 2: ancla 2 + 900    START 4: + 1028    START 30: + 1158    START 60: + 1314   (A de cierre: +120 tras soltar)
+ancla escena=3 tope=9000         # 0: título
++400 START 5
++120 -
+repeat 4
++40 SY- 4                        # しゅぎょう
+end
++60 A 4
++80 SX- 4                        # 1人でしゅぎょう
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -
+repeat 10
++30 SY- 4                        # Ino
+end
++400 A 4
++700 A 4                         # el muñeco
++700 SY- 4                       # escenario: parar la lista
++100 A 4
+ancla escena=6 tope=2000         # 2: entrenamiento
++900 START 2
++120 A 4
++0 -
++0 START 4
++120 A 4
++0 -
++0 START 30
++120 A 4
++0 -
++0 START 60
++120 A 4
++300 -

@@ -1,0 +1,368 @@
+<!doctype html>
+<!-- RKO (24/10/26 21:42) — T7.11: el visor 2D del port (sección nueva con una captura; img/ solo va en el artefacto) -->
+<!-- RKO (22/10/26 22:07) — subpágina del Manual del port: el entrenamiento de depuración de SCON4 (documentado desde el C portado) y la propuesta de nuestro propio entrenamiento -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrenamiento y hitboxes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Maquetación: la misma del manual (columna de lectura con índice fijo a la izquierda); los diagramas de palabras y el
+   código anotado son los únicos bloques que pueden desplazarse en horizontal. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #1b2130;
+  --muted: #576173;
+  --line: #dce0e8;
+  --accent: #c7470c;
+  --accent-soft: #fbe9df;
+  --ok: #2f7d3b;
+  --ok-soft: #e3f2e5;
+  --todo: #6b7483;
+  --todo-soft: #eceef2;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d6;
+  --code-bg: #eceef3;
+  --b-grp: #c7470c;
+  --b-sub: #2f6fb3;
+  --b-op1: #2f7d3b;
+  --b-op2: #8a5a00;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+    --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+    --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+    --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+  --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+  --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+  --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+.page { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+@media (min-width: 980px) { .page { grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; } }
+main { min-width: 0; max-width: 780px; }
+nav.toc { min-width: 0; }
+@media (min-width: 980px) { nav.toc .inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); max-height: calc(100vh - 48px); overflow-y: auto; } }
+nav.toc details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; }
+@media (min-width: 980px) { nav.toc details { border: 0; background: transparent; padding: 0; } nav.toc summary { display: none; } }
+nav.toc summary { cursor: pointer; font-weight: 600; }
+nav.toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+nav.toc li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+nav.toc li a:hover, nav.toc li a:focus-visible { color: var(--ink); background: var(--todo-soft); }
+nav.toc .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; font-size: 1.05rem; margin: 0 0 6px 8px; display: none; }
+@media (min-width: 980px) { nav.toc .brand { display: block; } }
+nav.toc .back { display: inline-block; margin: 0 0 10px 8px; font-size: 0.88rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.hero { padding-block: 8px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; scroll-margin-top: 16px; }
+h3 { font-size: 1.12rem; font-weight: 600; margin: 1.8rem 0 0.5rem; text-wrap: balance; scroll-margin-top: 16px; }
+p { margin: 0.6rem 0; }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 64ch; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.25rem 0; }
+code, kbd { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 1rem 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.cmt { color: var(--muted); }
+.kw { color: var(--accent); font-weight: 500; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--todo-soft); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.analogy { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 1rem 0; padding: 0; list-style: none; }
+.analogy li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.analogy b { display: block; font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; color: var(--accent); }
+/* diagrama de una palabra de bytecode: 4 bytes big-endian */
+.word { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; margin: 1rem 0 0.4rem; min-width: 300px; }
+.wordwrap { overflow-x: auto; }
+.byte { border: 2px solid currentColor; border-radius: 6px; padding: 8px 6px; text-align: center; background: var(--surface); }
+.byte .hex { display: block; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 500; }
+.byte .lab { display: block; font-size: 0.78rem; color: var(--muted); }
+.byte.g { color: var(--b-grp); } .byte.s { color: var(--b-sub); } .byte.a { color: var(--b-op1); } .byte.b { color: var(--b-op2); }
+.bits { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; min-width: 300px; }
+.bits span { text-align: center; }
+.frame { counter-reset: paso; list-style: none; padding: 0; display: grid; gap: 8px; margin: 1rem 0; }
+.frame li { counter-increment: paso; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; margin: 0; align-items: start; }
+.frame li::before { content: counter(paso); font-family: var(--font-display); font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; text-align: center; line-height: 2rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+<style>
+.fd-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 1rem 0; }
+.fd-tools input, .fd-tools select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); min-width: 0; flex: 1 1 220px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.tabs button:focus-visible, .fd-tools input:focus-visible, .fd-tools select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+td.pos { color: var(--ok); font-weight: 600; } td.neg { color: var(--accent); font-weight: 600; }
+td.mov { font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+td.pj { white-space: nowrap; }
+.fd-tools select { flex: 0 1 220px; }
+.empty { color: var(--muted); font-style: italic; padding: 1rem 0; }
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="toc" aria-label="Índice">
+  <div class="inner">
+    <p class="brand">Entrenamiento</p>
+    <a class="back" href="../manual.html">← Manual del port</a>
+    <details open>
+      <summary>Índice</summary>
+      <ol>
+        <li><a href="#llegar">Cómo se llega</a></li>
+        <li><a href="#debug">La pausa de depuración</a></li>
+        <li><a href="#screen">SCREEN</a></li>
+        <li><a href="#game">GAME</a></li>
+        <li><a href="#touch">TOUCH: las hitboxes del juego</a></li>
+        <li><a href="#mess">MESS: texto de depuración</a></li>
+        <li><a href="#normal">La pausa normal de SCON4</a></li>
+        <li><a href="#port">En el port</a></li>
+        <li><a href="#visor">El visor 2D del port (T7.11)</a></li>
+        <li><a href="#sobre">El visor sobre la imagen (T7.21a)</a></li>
+        <li><a href="#menu">El menú de entrenamiento (T7.21b)</a></li>
+        <li><a href="#nuestro">Nuestro entrenamiento (propuesta)</a></li>
+      </ol>
+    </details>
+  </div>
+</nav>
+<main>
+<header class="hero">
+  <div class="eyebrow">Manual del port SCON4 · Entrenamiento</div>
+  <h1>El entrenamiento de depuración de SCON4</h1>
+  <p class="lede">GNT4 trae en su ejecutable una pausa de depuración que nadie instala; SCON4 la activa en el entrenamiento 1 contra 1. Entre otras cosas,
+  dibuja las <strong>cajas de golpe, las esferas de recepción y la colisión de cuerpo</strong> de cada personaje. Esta página la documenta a partir
+  del C ya portado (T5.51, T5.68, T5.72) y propone, sobre ella, el entrenamiento propio del port.</p>
+</header>
+
+<h2 id="llegar">Cómo se llega</h2>
+<ul>
+  <li><strong>SCON4, entrenamiento 1 contra 1 (技や連弾):</strong> START abre la <strong>DEBUG PAUSE</strong>. Lo hace el código del mod «3MC Training Mode is 1v1 Training Mode and 1v1 Training Mode Uses Fight Debug Menu», un gancho en <code>training_mode_css_init</code> que instala <code>start_menu_debug</code> como manejador de la pausa.</li>
+  <li><strong>SCON4, entrenamiento de スリーマンセル:</strong> SCON4 lo convierte en 1 contra 1 pero deja la <a href="#normal">pausa normal</a>, con las opciones en inglés.</li>
+  <li><strong>GNT4 original (G4NJDA):</strong> el código de la pausa de depuración está en el DOL, pero ningún modo lo instala.</li>
+  <li>En la pausa de depuración se mueve el cursor con el stick y START entra en un submenú o lo cierra. Un gancho de SCON4 en su salida (<code>start_menu_debug+0x428</code>) apaga el visor de entradas del juego («Training Mode Default Show Inputs: OFF»).</li>
+</ul>
+
+<h2 id="debug">La pausa de depuración</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>Opción</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td>CONTINUE</td><td>Cierra la pausa (en 4 frames) y sigue el combate.</td></tr>
+    <tr><td><a href="#screen">SCREEN</a></td><td>Ajustes de vídeo y de dibujo.</td></tr>
+    <tr><td><a href="#game">GAME</a></td><td>Qué se dibuja de cada personaje y del escenario: modelos, ejes, hitboxes, texto de depuración, HUD, efectos, luces, niebla, la CPU.</td></tr>
+    <tr><td>MEMORY</td><td>Vuelca el estado de los montones de memoria (<code>hsdDumpClassStat</code>, portado en T5.72) por <code>OSReport</code>.</td></tr>
+    <tr><td>TASK</td><td>Vuelca la lista de tareas del juego.</td></tr>
+    <tr><td>GOBJ</td><td>Vuelca la lista de objetos de HSD (GObj).</td></tr>
+  </tbody>
+</table></div>
+<p>En el port, los volcados salen por stderr con <code>SCON4_OSREPORT=1</code>.</p>
+
+<h2 id="screen">SCREEN</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>Opción</th><th>Valores</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td>RESOLUTION</td><td class="num">0-8</td><td>Modo de vídeo (tabla de modos de <code>lbl_80208950</code>; aplica <code>HSD_VISetConfigure</code>).</td></tr>
+    <tr><td>BUFFER</td><td class="num">0-2</td><td>Número de búferes de imagen.</td></tr>
+    <tr><td>GAMMA</td><td class="num">0-2</td><td>Gamma de salida (estado de vídeo de HSD, +0x44).</td></tr>
+    <tr><td>Z LIST</td><td>Off / On</td><td>Lista de dibujo ordenada por profundidad.</td></tr>
+    <tr><td>Z SORT</td><td>Off / On</td><td>Ordenación por Z.</td></tr>
+    <tr><td>SNAPSHOT</td><td class="num">0-255</td><td>Número de captura (se guarda con los ajustes de pantalla en <code>lbl_802231A8</code>).</td></tr>
+  </tbody>
+</table></div>
+<p class="eyebrow">Z LIST, Z SORT y SNAPSHOT: significado deducido de los nombres; por confirmar con imagen (T7.14).</p>
+
+<h2 id="game">GAME</h2>
+<p>14 opciones. Las de jugador se guardan por puerto en <code>MenuCursor</code> (0x802233A8: +0x14 DISP, +0x24 MESS, +0x1C TOUCH, 2 bytes por jugador); el resto son bits de <code>MenuCursor+0x4</code>.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Opción</th><th>Valores</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td>PLAYER</td><td class="num">0-11</td><td>Jugador cuyos ajustes se editan (DISP, MESS, TOUCH).</td></tr>
+    <tr><td>DISP</td><td>OFF / MODEL / PIVOT / MODEL&amp;PIVOT</td><td>Dibujar el modelo, sus pivotes (huesos) o las dos cosas.</td></tr>
+    <tr><td><a href="#mess">MESS</a></td><td>17 páginas</td><td>Página de texto de depuración del jugador.</td></tr>
+    <tr><td><a href="#touch">TOUCH</a></td><td>(---) … (BDA)</td><td><strong>Cajas de colisión del jugador.</strong></td></tr>
+    <tr><td>STAGE</td><td>OFF / MODEL / PIVOT / MODEL&amp;PIVOT</td><td>Lo mismo para el escenario.</td></tr>
+    <tr><td>TOUCH (escenario)</td><td>(--R) … (OWR)</td><td>Colisiones del escenario.</td></tr>
+    <tr><td>GAUGE</td><td>Off / On</td><td>Barras del HUD (bit 0x4).</td></tr>
+    <tr><td>EFFECT</td><td>Off / On</td><td>Efectos (bit 0x8).</td></tr>
+    <tr><td>MOJI</td><td>Off / On</td><td>Texto en pantalla (bit 0x10).</td></tr>
+    <tr><td>SHADOW</td><td>Off / On</td><td>Sombras (bit 0x20).</td></tr>
+    <tr><td>LIGHT</td><td>Off / On</td><td>Luces (bit 0x80; además cambia la luz de la escena).</td></tr>
+    <tr><td>FOG</td><td>Off / On</td><td>Niebla (bit 0x100).</td></tr>
+    <tr><td>HIRA</td><td>Off / On</td><td>Bit 0x200, al revés (se pone con el valor 0). Significado por confirmar.</td></tr>
+    <tr><td>CPU</td><td>Off / On</td><td>La CPU (bit 0x40). Por confirmar si la detiene.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="touch">TOUCH: las hitboxes del juego</h2>
+<p>Tres bits por jugador; el menú los escribe como B, D y A (8 combinaciones, de «(---)» a «(BDA)»). Los dibuja <code>game_display_touch_update</code> (<code>code_800376b0.c</code>, portada en T5.51) con las primitivas de depuración de HSD:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Bit</th><th>Letra</th><th>Qué dibuja</th><th>Color</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>A</td><td><strong>Cajas de golpe</strong> (el nodo de +0x168), resaltadas cuando tocan al rival; además los ejes del hueso 0, la dirección del golpe (ángulos +0x1B0 + 0x2B8 y +0x2C0) y dos marcas proporcionales al daño (+0x2BC) y al aturdimiento (+0x2C8).</td><td>rojo (las de golpe), verde y azul (los ejes)</td></tr>
+    <tr><td class="num">2</td><td>D</td><td><strong>Esferas de recepción</strong> (+0x16C): donde se puede recibir el golpe.</td><td>azul</td></tr>
+    <tr><td class="num">4</td><td>B</td><td><strong>Colisión de cuerpo</strong> (+0x170): la que empuja a los personajes entre sí (<code>check_chrs_touching</code>).</td><td>verde</td></tr>
+  </tbody>
+</table></div>
+<p>El escenario tiene otros tres bits (R, W y O: grupos de nodos 2, 0x1000 y 4 de <code>lbl_80228F28+0x18</code>, colores distintos); por el nombre, W serían paredes y O objetos. Por confirmar con imagen.</p>
+<p>Son los mismos datos que vuelca el port con <code>SCON4_FRAMEDATA</code> para la <a href="framedata.html">frame data</a> (cajas, esferas y su estado por frame).</p>
+
+<h2 id="mess">MESS: texto de depuración</h2>
+<p>17 páginas por jugador: <code>-----</code> (nada), GAME, POS, PAD, MOVE, SPATK, COMBO, FLAG, ACT, ATK, LIFE, HIT, CPU, MOT, ATK2, MTX y CHK. Por el nombre: posición, mando, movimiento, ataques especiales, combo, flags, acción, ataque, vida, golpes recibidos, CPU, animación, matrices y comprobaciones. Lo que imprime cada página está por leer en el código (sale por <code>GLIB_DPrintf</code>, portado en T5.72).</p>
+
+<h2 id="normal">La pausa normal de SCON4</h2>
+<p>La del entrenamiento de スリーマンセル (y la del original, en japonés). La acción del rival (opción 2) se aplica en cuanto se mueve el cursor, sin cerrar la pausa. Con los valores por defecto de SCON4:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>N.º</th><th>Opción</th><th>Campo</th><th>SCON4</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>Resume (再開)</td><td>—</td><td>cierra la pausa</td></tr>
+    <tr><td class="num">2</td><td>2P Action (相手の動作)</td><td>+0x2C</td><td>por defecto <strong>2P Control</strong> (el original: de pie); también Record, Record:Counter…</td></tr>
+    <tr><td class="num">3</td><td>por confirmar</td><td>+0x38</td><td></td></tr>
+    <tr><td class="num">4</td><td>por confirmar</td><td>+0x42</td><td></td></tr>
+    <tr><td class="num">5</td><td>Chakra Recovery</td><td>+0x40</td><td>por defecto <strong>OFF</strong></td></tr>
+    <tr><td class="num">6</td><td>Guard (相手のガード)</td><td>+0x30</td><td>se dibuja al revés (1 = OFF)</td></tr>
+    <tr><td class="num">7</td><td>por confirmar</td><td>+0x2E</td><td></td></tr>
+    <tr><td class="num">8</td><td>Show Inputs</td><td>+0x32</td><td>por defecto <strong>OFF</strong></td></tr>
+  </tbody>
+</table></div>
+<p>Más SCON4: X+Y no rompe agarres; la grabación de 2P está en 2P Action → Record / Record:Counter; los trajes se eligen con A, Y, X y Z en la selección.</p>
+
+<h2 id="port">En el port</h2>
+<ul>
+  <li>Todo lo anterior ya está en C del port y validado contra el asm (la pausa de depuración y sus submenús en T5.68; las hitboxes del juego en T5.51; el texto de depuración en T5.72).</li>
+  <!-- RKO (12/11/26 08:06) — T7.21a --><li>Desde que el port dibuja (T7.14) el visor del juego se ve tal cual. En T7.21a sirvió de <strong>referencia</strong> para el nuestro: con los luchadores quietos, el 99,2-99,8 % de nuestro contorno cae a ≤ 1,5 px de su trazo; en movimiento, el suyo va un frame por detrás de su modelo (apunta las primitivas durante la lógica y las pinta en el dibujo siguiente).</li>
+  <li>Los datos ya se pueden leer sin imagen: <code>SCON4_FRAMEDATA</code> vuelca cajas, esferas, temporizadores y estado de cada personaje por frame.</li>
+</ul>
+
+<h2 id="visor">El visor 2D del port (T7.11)</h2>
+<p>La primera herramienta de nuestro entrenamiento ya funciona, antes que la imagen: una ventana aparte que dibuja el combate visto de
+lado (sobre la línea que une a los dos jugadores, con la altura) y desde arriba, con los mismos datos que TOUCH. Se abre con
+<code>scon4-core boot ISO --mando --visor</code> y solo lee: el juego no cambia.</p>
+<figure style="margin:1rem 0"><img src="img/t711-visor.png" alt="Visor 2D del port: vista lateral con las esferas de Tenten y su caja de golpe roja del 5B sobre un clon, historial de entrada de cada jugador a los lados, vista cenital y panel de estado y frame data" loading="lazy" style="border:1px solid var(--line);border-radius:8px"><figcaption class="eyebrow">G4NJDA, frame 2544: el 5B de Tenten (caja roja: golpea) sobre un clon; a los lados, el historial de entrada; abajo, la vista cenital y el panel.</figcaption></figure>
+<ul>
+  <li><strong>Cajas de golpe</strong> en rojo cuando golpean y en naranja cuando solo están ocupadas (aún no activas); <strong>esferas de recepción</strong> del color de cada jugador.</li>
+  <li><strong>Historial de entrada</strong> de cada jugador en notación numérica (5, 6, 2B, 5X…), con los frames que duró cada entrada.</li>
+  <li><strong>Panel</strong>: vida, guardia, chakra, acción y su frame, hitstun y blockstun, y la <strong>frame data en vivo</strong> del último movimiento (arranque, activos, recuperación y ventaja en golpe o en bloqueo), con las mismas reglas que la <a href="framedata.html">tabla de frame data</a>: dan las mismas cifras.</li>
+  <li><strong>Capas</strong>: F3 cajas y esferas, F4 panel, F5 historial (en el mando, Back+Norte/Oeste/Este); F7 guarda la vista en PNG.</li>
+  <li><strong>Pausa y avance de frame</strong>: toque de Back (o F1) y RB (o F2); la ventana sigue respondiendo en pausa.</li>
+</ul>
+<!-- RKO (25/10/26 09:12) — T7.12 -->
+<p>Probado jugando el 25/10/26 (T7.12): la vista lateral enseña el lado real cuando los luchadores se cruzan (un teletransporte deja a
+P1 a la derecha, como la cámara del juego), el historial pinta las esquivas como L y R, y los acompañantes van en gris. Lo que aún no
+enseña: las cajas de los <strong>proyectiles</strong> (kunais, viento…), que están en objetos aparte (llegará con los agarres), y el
+<strong>parón al golpear</strong> (hitstop: 1-4 frames en cada golpe, más en los fuertes y en las técnicas finales), que en el visor parece
+un frenazo y sería un buen dato para el panel.</p>
+
+<!-- RKO (12/11/26 08:06) — T7.21a: el visor sobre la imagen -->
+<h2 id="sobre">El visor sobre la imagen (T7.21a)</h2>
+<p>Desde T7.21a, con la ventana del juego (<code>scon4-core boot ISO --ventana --mando</code>), lo mismo va <strong>encima de la imagen</strong>, con la
+interfaz del propio port (ImGui), y el visor 2D queda como vista de depuración:</p>
+<ul>
+  <li><strong>F3, cajas y esferas:</strong> proyectadas con la cámara del combate. Las cajas de golpe son rojas cuando golpean y naranjas si solo
+  están ocupadas; las esferas de recepción, del color del jugador, y grises si están desactivadas (invulnerabilidad por hueso).</li>
+  <li><strong>F4, panel:</strong> el último movimiento en notación numérica, arranque / activos / recuperación, la ventaja (verde si es positiva,
+  roja si es negativa), vida, guardia, chakra y si el personaje está libre. En las franjas negras laterales cuando las hay.</li>
+  <li><strong>F5, historial de entrada:</strong> en columna, lo más reciente arriba, con los frames que duró cada entrada.</li>
+  <li><strong>Pausa (F1) y avance de un frame (RB o F2):</strong> la imagen se queda con «PAUSA» y las cajas de ese frame. Desde T7.21b, el toque de Back abre el menú (abajo).</li>
+  <li><strong>Tarjetas:</strong> abajo, el nombre del mando de cada jugador (P1 a la izquierda, P2 a la derecha); dicen «desconectado» o
+  «pulsa START» cuando toca.</li>
+</ul>
+<p>Detalle técnico que importa para fiarse de las cajas: el juego dibuja cada imagen <em>antes</em> de calcular la lógica de ese frame, así que
+lo que hay en memoria al terminar una imagen ya es lo de la siguiente. El port pinta con la lectura anterior; comprobado contra las matrices
+que el juego manda a la GPU (error ≤ 0,000015) y contra el TOUCH del juego. Nada de esto entra en la imagen del juego, las capturas ni las
+comparaciones.</p>
+
+<!-- RKO (12/11/26 21:12) — T7.21b: el menú de entrenamiento -->
+<h2 id="menu">El menú de entrenamiento (T7.21b)</h2>
+<p>El primer menú propio del port, encima de la imagen y dentro de la pausa. Solo cambia cómo se ve el visor y cómo se asignan los
+mandos: no toca el juego, y nada de lo que se pulse en él llega al combate.</p>
+<ul>
+  <li><strong>Abrir y cerrar:</strong> un toque de <strong>Back/SELECT</strong>, <strong>START</strong> con el port ya en pausa o <strong>F10</strong>
+  lo abren en la última pestaña usada (Visor la primera vez; T7.24a); <strong>F8</strong> lo abre en Mandos. La misma tecla o el mismo toque lo cierra y el juego sigue. B o Esc lo
+  cierran dejando la pausa. La pausa sola es <strong>F1</strong> y el avance de un frame, <strong>F2</strong>.</li>
+  <li><strong>Moverse:</strong> cruceta o stick, A para aceptar, B para volver y LB/RB para cambiar de pestaña. También teclado (flechas,
+  Intro, Esc, RePág/AvPág) y ratón.</li>
+  <li><strong>Visor:</strong> encender y apagar cajas, panel, historial y tarjetas; esferas desactivadas en gris u ocultas; el
+  <strong>rastro de los frames activos</strong> (las cajas rojas del último golpe, que se desvanecen en medio segundo); los acompañantes;
+  ocultar las cajas cuando el juego abre su propio menú de pausa; y el panel compacto, que solo se usa con la ventana en 4:3 (con franjas
+  negras a los lados sale deshabilitado, con «solo en 4:3»).</li>
+  <li><strong>Colores:</strong> el de cada jugador, el de la caja que golpea y la ocupada, la opacidad del relleno de las esferas, el grosor
+  del trazo y el tamaño del panel, con «Restablecer».</li>
+  <li><strong>Mandos:</strong> el asistente para asignar los botones de un mando en pantalla, paso a paso (el mando de GameCube dibujado con
+  el botón que toca). Al guardar, el perfil se escribe en <code>mandos.ini</code> y el mando juega con él al momento.</li>
+</ul>
+<!-- RKO (13/11/26 10:58) — T7.22b --><p><strong>Pantalla (T7.22b):</strong> 4:3 o 16:9. El 16:9 (por defecto) ensancha el escenario sin deformarlo y deja el marcador
+en el centro; título y menús siguen en 4:3 con franjas (sus fondos no se pueden ensanchar). El cambio se aplica al cerrar el menú.</p>
+<!-- RKO (13/11/26 22:07) — T7.24a --><p><strong>Marcador, franjas y marco (T7.24a):</strong> en la misma pestaña. <strong>Marcador</strong> centrado (por defecto) o
+estirado hasta los bordes, como el panorámico de Dolphin (solo en el combate a 16:9; se aplica al seguir). <strong>Franjas</strong>: donde la
+imagen deja bandas a los lados (título, menús y selección a 16:9, o el 4:3 en una ventana ancha), un <strong>marco</strong> (por defecto) o
+negro. <strong>Marco</strong>: el de serie, olas seigaiha tenues que dibuja el port, o un PNG propio de <code>~/.config/scon4/marcos/</code>
+(pensado para 16:9; solo se ve lo que cae fuera de la imagen). F10, START o el toque de Back vuelven a abrir el menú en la última pestaña
+usada; F8, siempre en Mandos.</p>
+<!-- RKO (13/11/26 20:40) — T7.23 --><p><strong>Proyectiles y agarres (T7.23):</strong> dos filas más al final de la pestaña Visor, apagadas por defecto y
+con la capa de cajas encendida. <strong>Cajas de los proyectiles:</strong> kunais, shuriken y técnicas a distancia, rojas mientras pueden
+golpear y del color del dueño cuando ya no (tras golpear o clavarse); el círculo con solo el trazo es la caja de choque entre proyectiles.
+<strong>Rango de agarre:</strong> un sector de ±20° a ras de suelo delante de cada luchador, con el alcance del agarre (11,2; 15 el aéreo),
+<strong>verde si el agarre conectaría ahora</strong> y ámbar si no, y una etiqueta bajo los pies («AGARRA 9.0/11.2», «lejos», «ángulo»,
+«no agarrable», «en el aire / agachado»). El juego no decide el agarre con cajas, sino con esa distancia y ese ángulo (y con que el rival
+sea agarrable); el visor repite su cálculo y acertó todas las Y medidas. Sus colores, en la pestaña Colores. Las acciones del muñeco (de pie,
+salto…) son las de la pausa del propio juego (2P Action).</p>
+<p>Las opciones se guardan en <code>~/.config/scon4/entreno.ini</code> al cerrar el menú, solo si algo cambió. Con 4 jugadores, los paneles se
+colocan como el marcador del juego: P1 y P2 a la izquierda y P3 y P4 a la derecha. El aspecto final del menú se decidirá más adelante; si
+llega la opción 16:9 (T7.22), el formato se elegirá aquí, en una pestaña Pantalla.</p>
+
+<!-- RKO (10/12/26 11:44) — T9.16b -->
+<h2 id="vita">El entrenamiento en la Vita (T9.16b)</h2>
+<p>En la Vita el visor es el mismo código que en el PC (lo que calcula sale byte a byte igual), pero a 960×544 en una tele los paneles no se leen. Por eso, en la Vita se ven <b>las cajas y las esferas</b> y, encima de cada luchador, <b>la ventaja en grande</b>: «+12» en verde si el que golpeó puede moverse 12 frames antes que el rival, en rojo si es negativa. La cifra se pone sobre la esfera más alta del luchador y nunca encima de las barras de vida; si no cabe, va a su lado. Su tamaño se cambia en la pestaña Colores («Tamaño de la ventaja»).</p>
+<p>El menú se abre manteniendo Select+Start. Pestaña <b>Visor</b>: cajas, proyectiles, agarre, esferas desactivadas y rastro. Pestaña <b>Colores</b>: colores de P1 y P2, de la caja que golpea y de la ocupada, relleno, grosor y tamaño de la ventaja. Pestaña <b>Mandos</b>: cada botón del mando de GameCube se asigna a uno de la Vita; de serie Z es una esquina de arriba del panel trasero (R2 en la PSTV). Todo va al mismo <code>entreno.ini</code> y <code>mandos.ini</code> que el PC.</p>
+
+<h2 id="nuestro">Nuestro entrenamiento (propuesta)</h2>
+<p>Un menú propio del port (ImGui, encima de la imagen; ADR 006, T7.11 y T7.21), pensado para el juego competitivo y diseñado a nuestro gusto. No usa la pausa de depuración del juego ni cambia su estado (el visor solo lee), así que funciona igual en GNT4 y en SCON4 y no rompe el determinismo ni las grabaciones.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Herramienta</th><th>Qué hace</th><th>Base que ya existe</th></tr></thead>
+  <tbody>
+    <tr><td>Hitboxes</td><td>Cajas de golpe, esferas de recepción y colisión de cuerpo de cada jugador, con colores configurables, la caja activa resaltada y el rastro de los frames activos del último golpe; las cajas de los proyectiles y el rango de agarre (T7.23).</td><td>los mismos datos que TOUCH; <strong>ya en el visor 2D (T7.11)</strong>; falta la colisión de cuerpo y el rastro</td></tr>
+    <tr><td>Frame data en vivo</td><td>Arranque, activos, recuperación, ventaja en golpe y en bloqueo, daño y aturdimiento del último golpe, al momento.</td><td><strong>ya en el visor 2D (T7.11)</strong>, con las reglas de <code>tools/framedata/</code></td></tr>
+    <tr><td>Historial de entradas</td><td>Las entradas de cada jugador en notación numérica, con los frames que duró cada una.</td><td><strong>ya en el visor 2D (T7.11)</strong>, desde la entrada interpretada del personaje</td></tr>
+    <tr><td>Pausa y avance de frame</td><td>Congelar y avanzar de uno en uno.</td><td>ya en el port (T7.3; desde T7.4: toque de Back para pausar y, en la pausa, RB avanza un frame y LB guarda la partida)</td></tr>
+    <tr><td>Grabar y reproducir al muñeco</td><td>Grabar una secuencia del rival y repetirla en bucle (como el Record de SCON4, pero con cualquier entrada).</td><td>grabación bit a bit (T7.3)</td></tr>
+    <tr><td>Guardar y cargar posición</td><td>Estados guardados instantáneos para repetir una situación.</td><td>estado serializable (ADR 005; la base del rollback)</td></tr>
+    <tr><td>Muñeco</td><td>De pie, agachado, salto, guardia siempre o tras el primer golpe, contraataque, esquiva.</td><td>las opciones del entrenamiento del juego</td></tr>
+    <tr><td>Recursos</td><td>Vida y chakra infinitos o fijos, reinicio rápido de la ronda y de las posiciones.</td><td>campos del ChrP conocidos</td></tr>
+    <tr><td>Velocidad</td><td>Cámara lenta (½, ¼) para ver los golpes.</td><td>el limitador del port (T7.2)</td></tr>
+  </tbody>
+</table></div>
+<p class="eyebrow">Propuesta abierta: la lista y el diseño de los menús se deciden con el usuario antes de T7.21. Las herramientas que escriben estado (vida infinita, cargar posición) se marcan como «de entrenamiento» y se desactivan en partidas en red.</p>
+
+<footer>
+  <p>Documentado el 22/10/26 a partir del C portado; el visor 2D, el 24/10/26 (T7.11). <a href="../manual.html">Volver al manual</a> · <a href="framedata.html">Frame data</a> · <a href="scripting-personaje.html">El script de un personaje</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

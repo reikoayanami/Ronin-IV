@@ -1,0 +1,45 @@
+# RKO (04/11/26 18:25) — T5.80 (P1): la pausa del espectador (fn_800459A4, con el dibujo fn_8004578C) recorrida entera. Parte de
+# tools/pad/sg4_modo_ver_1v1.pad (Watch Mode → Single, la CPU contra la CPU; el manejador se crea en el 1839) y, en el combate,
+# START abre la pausa (2001), abajo 2 → Strings del puerto que pausó (2058; B la cierra), abajo 3 → Camera (fn_8004572C →
+# camera_task, 2180: abajo, abajo, arriba y A acepta la 1, 2317; fn_800459A4 la copia en el objeto +0x40 de la escena), otra
+# vez Camera (2350: empieza en la 1 que guardó la escena; arriba y B cancela con -1, 2419), abajo 4 → Quit (fn_8004B454, 2476;
+# A en «No», 2511), arriba ×3 y A en 1 la cierra; la segunda pausa (3221) va a 4, «Yes» y A (3395): el combate acaba (3408) y
+# vuelve al menú (escena 3, 3409). Frames de la traza de gdb de build/t580/p1/traza.gdb. Ejecutarlo con SCON4_MAX_FRAMES=4000.
+@200 START 5            # título → menú principal
+@300 SY- 4              # Watch Mode: 3 abajo desde Battle Mode
++20 SY- 4
++20 SY- 4
+@500 A 4
+@600 SX+ 4              # Single: derecha 1
+@700 A 4
+repeat 6
++146 A 4                # personajes y escenario
+end
+@2000 START 4           # pausa del espectador (fn_800459A4; el manejador existe desde el 1839)
++30 DOWN 4              # 2 Strings (técnicas del puerto que pausó)
++20 A 4
++60 B 4
++30 DOWN 4              # 3 Camera (fn_8004572C → camera_task)
++20 A 4
++30 DOWN 4
++30 DOWN 4
++30 UP 4
++30 A 4                 # acepta: GameState+0x5C → objeto +0x40 de la escena
++30 A 4                 # otra vez
++30 UP 4
++30 B 4                 # cancela (-1: no copia)
++30 DOWN 4              # 4 Quit (fn_8004B454)
++20 A 4
++30 A 4                 # No
++30 UP 4
++20 UP 4
++20 UP 4
++20 A 4                 # 1 Resume
++600 START 4            # otra vez
++30 DOWN 4
++20 DOWN 4
++20 DOWN 4
++20 A 4
++30 LEFT 4
++30 A 4                 # Yes
+tail 600

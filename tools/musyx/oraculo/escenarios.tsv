@@ -1,0 +1,15 @@
+# RKO (18/11/26 23:32) — T8.10 (A): pasado de build/t89/c/ a tools/musyx/oraculo/ (lo leen bateria.sh y compara.py).
+# RKO (18/11/26 20:43) — T8.9 (C): la batería de MusyX (bateria.sh), con SCON4_SONIDO=1 (hasta T8.14, también SCON4_MUSYX=c). Tabla del mando = la de T5.80
+# (build/t580/rev/esc/<n>/real.tsv) o un .pad de tools/pad (padgen --anclada). frames = SCON4_MAX_FRAMES (recortados).
+# nombre	iso	tabla	frames	qué recorre
+vscom	G4NJDA	t580	3000	arranque, título, menú, selección y un combate 1v1 contra la CPU (gruñidos, +0x840)
+sg4_vscom	SG4JDA	t580	3000	lo mismo en SCON4
+chr_vs_kak_nej	G4NJDA	t580	3000	combate 1v1 (Kakashi/Neji): gruñidos y efectos de golpes
+entreno	G4NJDA	t580	3000	entrenamiento
+sg4_entreno	SG4JDA	t580	3000	entrenamiento de SCON4
+sg4_4p	SG4JDA	t580	3000	combate de 4
+modo_4p_4p	G4NJDA	t580	6000	menús del modo de 4 y un combate de 4
+modo_historia	G4NJDA	t580	6000	la historia (escenas, grupos de story)
+sg4_modo_historia	SG4JDA	t580	6000	la historia de SCON4
+sg4_modo_entreno_charsel	SG4JDA	t580	5040	selección de personaje (carga y descarga de grupos)
+modo_reglas_opciones	G4NJDA	t580	5000	menús de opciones con efectos (sndOutputMode)

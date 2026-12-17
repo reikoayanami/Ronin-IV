@@ -1,0 +1,10 @@
+# RKO (16/11/26 18:46) — T8.6 (R): G4NJDA con SCON4_TARJETA=raw:<imagen de build/t86/r/imagen_dep.py> (la partida de tarjeta_g4_partida con los 16
+# primeros bytes de los datos = la clave de lbl_80276950 negada): al arrancar, save_data_process → fn_8001B5C8 pone el nivel de depuración a 1
+# (lbl_802233A8) y m_frame.c fn_80011A58 dibuja en cada frame el HUD de depuración (fn_801D6D54 y fn_801D63E4/64A8/600C/67F8/6948 de
+# code_801d5ed8.c; fn_801D5ED8 no: pide alfa en lbl_80276F80). Los HSD_Perf* (sin C) salen en el UNIMPL del port: la referencia se hace con un
+# híbrido que tampoco los interprete (build/t86/r/hibp: hyb_deny.h con 0x801CACB4-0x801CAEA4). La FIFO no se compara con el híbrido: el asm de
+# las primitivas escribe directamente en el WGPipe (0xCC008000) y el intérprete no lo lleva a la FIFO del port (para eso, ppcdiff --fifo).
+# Mismo guion que tarjeta_g4_partida.pad. Anclado a la escena. Ritmo del port.
+ancla escena=3 tope=600
++112 START 5
++300 -

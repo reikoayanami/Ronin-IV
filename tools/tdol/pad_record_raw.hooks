@@ -1,0 +1,8 @@
+# RKO (26/09/26 19:15) — T4.6 s2: grabación de la entrada CRUDA por frame lógico + estado del juego.
+# - HSD_PadRenewMasterStatus@pad_record: la entrada de la cola (PADStatus[4] + estado) que va a consumir este frame.
+# - handle_controller_inputs@state_hash: hash del estado estático del juego al empezar el frame (divergencias).
+# - HSD_PadRenewCopyStatus: HSD_PadMasterStatus ya calculado + semillas: HSD_Rand usa *(0x80276F00) = 0x80276EF8
+#   (el `last_rnd` de 0x80276FB8 del mapa NO es su semilla) y get_random (juego) usa 0x80277030. (RKO 26/09/26 23:40, T4.7)
+HSD_PadRenewMasterStatus@pad_record
+handle_controller_inputs@state_hash
+HSD_PadRenewCopyStatus=PAD %08x | %08x %08x %08x | %08x | %08x %08x\n;m:0x80223460,m:0x8024C7F4,m:0x8024C80C,m:0x8024C810,m:0x8024C838,m:0x80276EF8,m:0x80277030

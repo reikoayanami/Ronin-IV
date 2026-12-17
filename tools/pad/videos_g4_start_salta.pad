@@ -1,0 +1,8 @@
+# RKO (23/11/26 21:31) — T8.24 (B): START EN LA APERTURA TRAS MÁS DE 10 FOTOGRAMAS (decisión 17 de la ADR 007): START 2 frames en el fotograma 30 de
+# la apertura. Esperado: fn_800CC43C sube GameState+0x4C (2 → 3), el vídeo para (fn_800CCDB0) y la escena 1 acaba mucho antes; el
+# mismo frame de salida de la escena que en Dolphin. Anclas como videos_g4_start_temprano.pad. Escenario de build/ref_videos.
+ancla escena=1 tope=400
+ancla mem=0x8024039C,150 tope=900     # Tomy
+ancla mem=0x8024039C,80 tope=900      # 8ing
+ancla mem=0x8024039C,30 tope=900      # apertura, fotograma 30
++0 START 2

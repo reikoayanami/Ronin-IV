@@ -1,0 +1,632 @@
+<!doctype html>
+<!-- RKO (13/10/26 08:08) — T5.63: subpágina 1 del scripting del Manual del port: la VM SEQ explicada para programadores -->
+<!-- RKO (14/10/26 21:26) — T5.64: enlaces a la subpágina 2 (la VM de efectos) -->
+<!-- RKO (07/11/26 18:25) — T7.12b: los operandos son direcciones de consola también con la RAM en otra dirección (la Vita) -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La VM SEQ de GNT4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Maquetación: la misma del manual (columna de lectura con índice fijo a la izquierda); los diagramas de palabras y el
+   código anotado son los únicos bloques que pueden desplazarse en horizontal. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #1b2130;
+  --muted: #576173;
+  --line: #dce0e8;
+  --accent: #c7470c;
+  --accent-soft: #fbe9df;
+  --ok: #2f7d3b;
+  --ok-soft: #e3f2e5;
+  --todo: #6b7483;
+  --todo-soft: #eceef2;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d6;
+  --code-bg: #eceef3;
+  --b-grp: #c7470c;
+  --b-sub: #2f6fb3;
+  --b-op1: #2f7d3b;
+  --b-op2: #8a5a00;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+    --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+    --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+    --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+  --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+  --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+  --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+.page { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+@media (min-width: 980px) { .page { grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; } }
+main { min-width: 0; max-width: 780px; }
+nav.toc { min-width: 0; }
+@media (min-width: 980px) { nav.toc .inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); max-height: calc(100vh - 48px); overflow-y: auto; } }
+nav.toc details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; }
+@media (min-width: 980px) { nav.toc details { border: 0; background: transparent; padding: 0; } nav.toc summary { display: none; } }
+nav.toc summary { cursor: pointer; font-weight: 600; }
+nav.toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+nav.toc li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+nav.toc li a:hover, nav.toc li a:focus-visible { color: var(--ink); background: var(--todo-soft); }
+nav.toc .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; font-size: 1.05rem; margin: 0 0 6px 8px; display: none; }
+@media (min-width: 980px) { nav.toc .brand { display: block; } }
+nav.toc .back { display: inline-block; margin: 0 0 10px 8px; font-size: 0.88rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.hero { padding-block: 8px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; scroll-margin-top: 16px; }
+h3 { font-size: 1.12rem; font-weight: 600; margin: 1.8rem 0 0.5rem; text-wrap: balance; scroll-margin-top: 16px; }
+p { margin: 0.6rem 0; }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 64ch; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.25rem 0; }
+code, kbd { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 1rem 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.cmt { color: var(--muted); }
+.kw { color: var(--accent); font-weight: 500; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--todo-soft); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.analogy { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 1rem 0; padding: 0; list-style: none; }
+.analogy li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.analogy b { display: block; font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; color: var(--accent); }
+/* diagrama de una palabra de bytecode: 4 bytes big-endian */
+.word { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; margin: 1rem 0 0.4rem; min-width: 300px; }
+.wordwrap { overflow-x: auto; }
+.byte { border: 2px solid currentColor; border-radius: 6px; padding: 8px 6px; text-align: center; background: var(--surface); }
+.byte .hex { display: block; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 500; }
+.byte .lab { display: block; font-size: 0.78rem; color: var(--muted); }
+.byte.g { color: var(--b-grp); } .byte.s { color: var(--b-sub); } .byte.a { color: var(--b-op1); } .byte.b { color: var(--b-op2); }
+.bits { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; min-width: 300px; }
+.bits span { text-align: center; }
+.frame { counter-reset: paso; list-style: none; padding: 0; display: grid; gap: 8px; margin: 1rem 0; }
+.frame li { counter-increment: paso; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; margin: 0; align-items: start; }
+.frame li::before { content: counter(paso); font-family: var(--font-display); font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; text-align: center; line-height: 2rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="toc" aria-label="Índice">
+  <div class="inner">
+    <p class="brand">Scripting · 1</p>
+    <a class="back" href="../manual.html">← Manual del port</a>
+    <details open>
+      <summary>Índice</summary>
+      <ol>
+        <li><a href="#idea">La idea</a></li>
+        <li><a href="#origen">De dónde salen los scripts</a></li>
+        <li><a href="#anatomia">Anatomía de un script</a></li>
+        <li><a href="#hilos">Hilos y registros</a></li>
+        <li><a href="#frame">Qué pasa en cada frame</a></li>
+        <li><a href="#instruccion">Formato de una instrucción</a></li>
+        <li><a href="#operandos">Operandos</a></li>
+        <li><a href="#ejemplo">Un ejemplo real</a></li>
+        <li><a href="#flujo">Control de flujo</a></li>
+        <li><a href="#grupos">Mapa de grupos</a></li>
+        <li><a href="#alc">Del script al C</a></li>
+        <li><a href="#congela">Un manejador sin portar congela</a></li>
+        <li><a href="#efectos">La VM de efectos</a></li>
+        <li><a href="#queda">Lo que queda de la VM</a></li>
+        <li><a href="#modos">Cómo llega un modo al C</a></li>
+        <li><a href="#registros">Los registros de la VM</a></li>
+        <li><a href="#celdas">Las celdas de los menús</a></li>
+        <li><a href="#mod">La grabación de SCON4</a></li>
+        <li><a href="#texto">Las órdenes del texto</a></li>
+        <li><a href="#leer">Leer un script tú mismo</a></li>
+        <li><a href="#interpretar">Cómo interpretar el juego</a></li>
+      </ol>
+    </details>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Manual del port SCON4 · Scripting 1 de 3</div>
+  <h1>La VM SEQ de GNT4</h1>
+  <p class="lede">Casi todo lo que hace el juego (menús, combates, golpes, cámaras, efectos) está escrito en scripts de bytecode
+  <code>.seq</code> que una máquina virtual interpreta cada frame. El C que portamos es sobre todo ese intérprete y las primitivas
+  que los scripts llaman. Esta página explica cómo funciona, para que puedas leer el juego aunque el port sea una recomp.</p>
+</header>
+
+<h2 id="idea">La idea</h2>
+<p>Piensa en un motor de juego con un lenguaje de scripting incrustado, como Lua en muchos juegos de PC. La diferencia es que aquí no
+hay código fuente del script: Eighting escribió los scripts con una herramienta interna y en el disco solo queda el bytecode
+compilado. El ejecutable (<code>main.dol</code>) trae el intérprete, la VM SEQ, y cientos de primitivas en C que el bytecode invoca.</p>
+<p>Esto explica dos cosas del proyecto:</p>
+<ul>
+  <li><strong>SCON4 es casi todo datos.</strong> Sus cambios de jugabilidad están en scripts <code>.seq</code> nuevos o modificados;
+  del ejecutable solo cambian 7902 bytes. Por eso el port puede correr SCON4 sin un DOL propio: basta con leer los scripts de su ISO.</li>
+  <li><strong>El C del juego parece «de bajo nivel».</strong> Las funciones que portamos colocan una cámara, crean un proyectil o
+  cambian un flag. La decisión de <em>cuándo</em> hacerlo (la combinación de botones, el frame en que sale el golpe, la secuencia
+  del menú) la toma el script.</li>
+</ul>
+<p>Si vienes de otros lenguajes, estas equivalencias ayudan:</p>
+<ul class="analogy">
+  <li><b>hilo del script</b>corrutina cooperativa: corre hasta que cede y sigue el frame siguiente</li>
+  <li><b>r21 (acumulador)</b>el «flag de condición»: lo dejan las operaciones y lo miran los saltos</li>
+  <li><b>bl / blr del script</b>llamada y retorno de subrutina, con la pila del propio hilo</li>
+  <li><b>rutina por frame</b>callback que se ejecuta entera una vez por frame</li>
+  <li><b>evento / temporizador</b>interrupción con su manejador</li>
+  <li><b>mensaje de tarea</b>señal que el resto del juego envía al script</li>
+</ul>
+
+<h2 id="origen">De dónde salen los scripts</h2>
+<p>Los scripts viajan dentro de los paquetes <code>.fpk</code> del disco (comprimidos con LZS). El juego los carga con
+<code>LoadObj(ruta, OBJ_SEQ)</code> y crea una <strong>tarea</strong> que los ejecuta:</p>
+<ul>
+  <li><code>SEQ_ReqLoadNext(ruta, prioridad, arg)</code> o <code>SEQ_ReqLoadPrev</code> cargan el fichero y reservan la tarea en el
+  planificador del juego (30 prioridades). Las variantes <code>SEQ_ReqSet*</code> arrancan un script que ya está en memoria, desde un
+  desplazamiento.</li>
+  <li>Cada frame, el planificador llama a <code>SEQ_Task</code>, que llama a <code>SEQ_Exec</code>: ahí corre el script.</li>
+  <li>Cuando ningún hilo sigue vivo, la tarea termina sola: <code>SEQ_Exit</code>, <code>SEQ_Free</code> y se libera.</li>
+</ul>
+<p>Hay scripts de escena (el de carga es <code>kuro/loading.seq</code>, el título <code>maki/m_title.seq</code>), de menú, de
+escenario y uno por personaje. El del personaje usa como zona global la estructura del luchador en memoria (en el port,
+<code>ChrP</code>, 0xA08 B), así que sus «variables globales» son literalmente el estado del personaje.</p>
+
+<h2 id="anatomia">Anatomía de un script</h2>
+<p>Un <code>.seq</code> es una lista de palabras de 32 bits en big-endian. Empieza con una cabecera de cuatro palabras y el código del
+primer hilo va justo detrás:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Desplaz.</th><th>Campo</th><th>En <code>kuro/loading.seq</code></th></tr></thead>
+  <tbody>
+    <tr><td class="num">+0x00</td><td>número de hilos − 1</td><td class="num">0x0E → 15 hilos</td></tr>
+    <tr><td class="num">+0x04</td><td>palabras de la zona global</td><td class="num">0x40 → 64</td></tr>
+    <tr><td class="num">+0x08</td><td>palabras de pila por hilo</td><td class="num">0x40 → 64</td></tr>
+    <tr><td class="num">+0x0C</td><td>sin uso conocido</td><td class="num">0</td></tr>
+    <tr><td class="num">+0x10</td><td>primera instrucción del hilo 1</td><td class="num">0x3600000A…</td></tr>
+  </tbody>
+</table></div>
+<p>Los demás hilos no tienen punto de entrada fijo: otro hilo los arranca con una instrucción que da el desplazamiento de su código
+(grupo 0x01, subopcodes 02/03). Todos los saltos usan desplazamientos desde el inicio del script, nunca direcciones absolutas, así que
+un script funciona cargado en cualquier sitio.</p>
+
+<h2 id="hilos">Hilos y registros</h2>
+<p>Cada hilo tiene <strong>24 registros de 32 bits</strong> (<code>r0</code>-<code>r23</code>, struct <code>SREG_T</code> de 0x60 B).
+La mayoría son de propósito general, pero algunos tienen un papel fijo:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Registro</th><th>Papel</th></tr></thead>
+  <tbody>
+    <tr><td class="num">r0</td><td>Espera pendiente, en frames con 8 bits de fracción (formato 8.8).</td></tr>
+    <tr><td class="num">r1</td><td>pc de la <strong>rutina por frame</strong> del hilo (0 = ninguna).</td></tr>
+    <tr><td class="num">r19</td><td>Segundo resultado de algunas primitivas (ficheros, celdas 2D).</td></tr>
+    <tr><td class="num">r20</td><td>Contador de bucle (lo usan <code>bdnz</code> y los bucles con contador).</td></tr>
+    <tr><td class="num">r21</td><td><strong>Acumulador</strong>: resultado de la última operación. Los saltos condicionales lo comparan con 0.</td></tr>
+    <tr><td class="num">r22</td><td>pc guardado del hilo (0 = hilo terminado).</td></tr>
+    <tr><td class="num">r23</td><td>Puntero de pila del hilo, que crece hacia abajo.</td></tr>
+  </tbody>
+</table></div>
+<p>El <strong>hilo 0 es especial</strong>: no ejecuta código. Sus registros son el estado global de la VM y además son los
+<em>registros globales</em> 0x18-0x2F que cualquier hilo puede usar como operando (el descriptor 0x18 + n es el r<i>n</i> del hilo 0).
+Los más útiles para leer una traza:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Registro del hilo 0</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td class="num">r1 del hilo 0 · SG_TID</td><td>Quién se está ejecutando: <code>n</code> = hilo n; <code>0xFFFE0000+n</code> = rutina por frame del hilo n; <code>0xFFFF0001</code> = manejador de eventos; <code>0xFFFD0001</code> = mensaje.</td></tr>
+    <tr><td class="num">r2 · SG_FLAGS</td><td>1 = se para con la pausa; 8 = no terminar al recibir el mensaje 1; 0x10 = sin mensajes.</td></tr>
+    <tr><td class="num">r3, r4, r5</td><td>Evento en curso, máscara de eventos con manejador y pc del manejador.</td></tr>
+    <tr><td class="num">r7 · SG_FRAME</td><td>Frames ejecutados desde que arrancó el script.</td></tr>
+    <tr><td class="num">r8-r10</td><td>Tres temporizadores que disparan los eventos 0x400, 0x800 y 0x1000 al llegar a 0.</td></tr>
+    <tr><td class="num">r11 · SG_SPEED</td><td>Velocidad de las esperas: 0x100 = un frame por frame. Con un valor menor, las esperas duran más (cámara lenta).</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="frame">Qué pasa en cada frame</h2>
+<p><code>SEQ_Exec</code> hace siempre lo mismo, en este orden:</p>
+<ol class="frame">
+  <li><div><strong>Eventos.</strong> Si el script tiene eventos con manejador, descuenta los temporizadores activos. Si hay un evento
+  pendiente (un temporizador que llegó a 0, un mensaje…), ejecuta el manejador de eventos con los registros del hilo 1 hasta que
+  termina.</div></li>
+  <li><div><strong>Rutina por frame del hilo 1</strong>, entera.</div></li>
+  <li><div><strong>Cada hilo, del 1 al último.</strong> Si el script se para con la pausa y el juego está en pausa, lo salta. Si el
+  hilo está durmiendo, le resta <code>SG_SPEED</code> a su espera y lo salta mientras quede al menos un frame. Si no, ejecuta
+  instrucciones en cadena: cada una devuelve el pc de la siguiente y el bucle sigue <strong>dentro del mismo frame</strong> hasta que
+  una devuelve NULL, que significa «cedo hasta el frame siguiente». Después, la rutina por frame de ese hilo.</div></li>
+  <li><div><strong>Contador de frames</strong> +1 y devuelve cuántos hilos siguen vivos. Si son 0, la tarea se termina.</div></li>
+</ol>
+<p>Es multitarea <strong>cooperativa</strong>: un hilo que nunca cede bloquea el juego, y uno que cede en cada instrucción avanza una
+instrucción por frame. Las primitivas que esperan algo (que acabe una carga, que termine una animación) devuelven NULL y el hilo
+vuelve a ejecutar <em>esa misma instrucción</em> el frame siguiente, porque el pc guardado (r22) sigue apuntando a ella. Así se
+implementan todas las esperas, sin colas ni callbacks:</p>
+<pre><code><span class="cmt">// simplificado de SEQ_Exec (src/game/seq_main.c)</span>
+<span class="kw">for</span> (i = 1; i &lt; nthreads; i++) {
+    r = &amp;regs[i];
+    <span class="kw">if</span> (!r-&gt;pc) <span class="kw">continue</span>;                      <span class="cmt">// hilo terminado</span>
+    <span class="kw">if</span> (r-&gt;wait &gt; 0 &amp;&amp; (r-&gt;wait -= speed) / 256 &gt; 0) <span class="kw">goto</span> hook;  <span class="cmt">// sigue durmiendo</span>
+    pc = r-&gt;pc;
+    <span class="kw">while</span> ((pc = opcode_table[*pc &gt;&gt; 24](seq, r, pc)) != NULL)
+        r-&gt;pc = pc;                                <span class="cmt">// avanza dentro del frame</span>
+hook:
+    <span class="kw">if</span> (r-&gt;hook) run_until_null(r-&gt;hook);
+}</code></pre>
+<p>Dos instrucciones de control usan esto: «ceder» (grupo 0x00, subopcode 00) devuelve NULL sin mover el pc, así que deja el hilo
+parado en ese punto; en una rutina por frame o un manejador marca su final. «Dormir N frames» (grupo 0x01, subopcode 00) suma
+<code>N·256</code> a r0, mueve el pc a la instrucción siguiente y devuelve NULL.</p>
+<div class="note">Esto es lo que hace peligroso un <strong>stub</strong> en el port: una función sin portar devuelve 0, que para la VM
+es NULL. El hilo repite la instrucción cada frame y, si esa instrucción había escrito estado global antes de llamar al stub, lo
+vuelve a escribir sin parar. Por eso la frontera de UNIMPL prioriza los manejadores de la VM.</div>
+
+<h2 id="instruccion">Formato de una instrucción</h2>
+<p>Cada instrucción empieza con una palabra de 32 bits. El byte alto elige el <strong>grupo</strong> (índice en la tabla
+<code>lbl_802103A0</code>, de 101 entradas) y el siguiente el <strong>subopcode</strong> dentro del grupo. Los dos bytes bajos suelen
+ser los <strong>descriptores</strong> de los operandos:</p>
+<div class="wordwrap">
+  <div class="word" role="img" aria-label="Palabra 0x04037C00: grupo 0x04, subopcode 0x03, descriptor del operando 1 0x7C, descriptor del operando 2 0x00">
+    <div class="byte g"><span class="hex">04</span><span class="lab">grupo</span></div>
+    <div class="byte s"><span class="hex">03</span><span class="lab">subopcode</span></div>
+    <div class="byte a"><span class="hex">7C</span><span class="lab">operando 1</span></div>
+    <div class="byte b"><span class="hex">00</span><span class="lab">operando 2</span></div>
+  </div>
+  <div class="bits"><span>bits 31-24</span><span>23-16</span><span>15-8</span><span>7-0</span></div>
+</div>
+<p>Con un solo operando, su descriptor va en el byte bajo. Detrás de la palabra pueden ir <strong>palabras de extensión</strong>:
+desplazamientos, inmediatos, destinos de salto o cadenas en línea. La longitud total la decide cada subopcode, así que no hay un
+formato fijo que un desensamblador pueda aplicar a ciegas.</p>
+
+<h2 id="operandos">Operandos</h2>
+<p>Un operando no es un valor sino la <strong>dirección de una celda de 32 bits</strong>. Por eso la misma instrucción puede leer o
+escribir un registro, un campo de una estructura del juego o una constante del propio script. El descriptor dice dónde está la celda:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Descriptor</th><th>La celda es…</th></tr></thead>
+  <tbody>
+    <tr><td class="num">0x00-0x17</td><td>el registro r0-r23 del hilo</td></tr>
+    <tr><td class="num">0x18-0x2F</td><td>un registro global (un registro del hilo 0)</td></tr>
+    <tr><td class="num">0x30-0x3D</td><td>el inicio de una estructura global del juego (tabla de abajo)</td></tr>
+    <tr><td class="num">0x3E, 0x3F</td><td>una palabra del propio script (inmediato en línea); las dos variantes solo difieren en cuántas palabras avanza el pc</td></tr>
+    <tr><td class="num">bit 0x40</td><td><code>[base + imm32]</code>: la base es el valor del registro, o la estructura, y el desplazamiento va en la palabra siguiente</td></tr>
+    <tr><td class="num">bit 0x80</td><td><code>[base + registro + imm16]</code>: en la palabra siguiente van el desplazamiento (mitad alta) y el índice (mitad baja)</td></tr>
+  </tbody>
+</table></div>
+<p>Las estructuras accesibles directamente desde un script (<code>SEQ_RegGP</code>):</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Descriptor</th><th>Estructura</th><th>Qué sabemos</th></tr></thead>
+  <tbody>
+    <tr><td class="num">0x30</td><td><code>GameState</code> (0x8022342C)</td><td>Estado de la partida en curso; los eventos de escena escriben aquí el sujeto (+0x860) y el evento activo (+0x58).</td></tr>
+    <tr><td class="num">0x39</td><td>partida (0x802231E8)</td><td>Datos de la partida que inicia <code>GAME_InitSave</code>.</td></tr>
+    <tr><td class="num">0x3A</td><td><code>MenuCursor</code> (0x802233A8)</td><td>Nivel de depuración, HUD 2D y opciones visuales (bit 0x8 de +4: estelas de los golpes).</td></tr>
+    <tr><td class="num">0x3B</td><td>pausa (0x80222FB0)</td><td>Distinto de 0 mientras el juego está en pausa.</td></tr>
+    <tr><td class="num">0x3C</td><td><code>GameCfg</code> (0x802261D8)</td><td>Configuración y flags de sesión (0x200 de +0 = intro vista); en +0x221C, el trabajo de la escena.</td></tr>
+    <tr><td class="num">0x32, 0x33, 0x34, 0x3D</td><td>0x80222EB0, 0x80222E70, 0x802231A8, 0x80222E64</td><td>Sin nombre todavía.</td></tr>
+  </tbody>
+</table></div>
+<p><!-- RKO (07/11/26 18:25) — T7.12b -->Esas celdas se direccionan siempre con <strong>direcciones de consola</strong> (0x8xxxxxxx), y la VM suma los
+desplazamientos en 32 bits, dejando que «den la vuelta» como en el asm (un desplazamiento 0xFFFFFFFC es −4). En el port,
+<code>seq_ptr_add</code> lo hace sobre la dirección de consola: la saca del puntero (<code>GA_RAW</code>), suma en 32 bits y vuelve a puntero
+(<code>GP_RAW</code>). Antes truncaba el puntero del host a 32 bits, que solo vale si el puntero del host <em>es</em> la dirección de consola (Linux
+por defecto); con la RAM de consola en otra dirección (la PS Vita, T7.12b, o el preset <code>linux-gcc-base</code>, con la RAM por encima de
+4 GB) daba otra celda. Por la misma razón, una celda puede guardar un entero, una dirección o un float indistintamente: las dos
+conversiones son exactas en los dos sentidos.</p>
+
+<h2 id="ejemplo">Un ejemplo real, anotado</h2>
+<p>Estas son las palabras +0x20 a +0x37 de <code>kuro/loading.seq</code>, el script de la pantalla de carga, tal como las vuelca
+<code>tools/seq_dump.py</code>, con su lectura:</p>
+<pre><code>+0x20  04037C00   <span class="kw">I.test</span>  [GameCfg + 0x0], #0x200   <span class="cmt">; grupo 04 (enteros), sub 03 (test)</span>
++0x24  00000000                                 <span class="cmt">; operando 1: desc 0x7C = 0x40|0x3C → GameCfg + imm32 (= 0)</span>
++0x28  3F000000                                 <span class="cmt">; operando 2: desc 0x3F → inmediato en línea…</span>
++0x2C  00000200                                 <span class="cmt">; …= 0x200.  r21 = GameCfg.flags &amp; 0x200</span>
++0x30  01340000   <span class="kw">SEQ2.bnz</span> +0x118               <span class="cmt">; grupo 01 (flujo), sub 34: salta si r21 != 0</span>
++0x34  00000118                                 <span class="cmt">; destino, desde el inicio del script</span></code></pre>
+<p>En C sería <code>if (GameCfg.flags &amp; 0x200) goto L_0118;</code>: si la intro ya se ha visto, la carga salta a otra rama. Es un
+patrón que se repite en todos los scripts: una operación deja su resultado en r21 y un salto condicional lo consulta.</p>
+
+<h2 id="flujo">Control de flujo</h2>
+<p>Los grupos 0x00 y 0x01 son el «lenguaje» en sí; todos los demás son primitivas del juego.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Grupo · sub</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td class="num">00 · 00</td><td>Ceder sin avanzar (fin de rutina o hilo parado)</td></tr>
+    <tr><td class="num">00 · 01 / 02</td><td>Terminar el hilo / terminar todos los hilos y sus rutinas por frame</td></tr>
+    <tr><td class="num">01 · 00 / 01</td><td>Dormir N frames (inmediato / operando)</td></tr>
+    <tr><td class="num">01 · 02-08</td><td>Arrancar el hilo n en un desplazamiento, pararlo, esperar a que acabe</td></tr>
+    <tr><td class="num">01 · 32</td><td>Salto incondicional (<code>b</code>)</td></tr>
+    <tr><td class="num">01 · 33-3A</td><td>Saltos según r21: == 0, != 0, &gt; 0, ≥ 0, &lt; 0, ≤ 0…</td></tr>
+    <tr><td class="num">01 · 3B</td><td><code>bdnz</code>: decrementa r20 y salta si no es 0 (con r20 negativo, salta siempre)</td></tr>
+    <tr><td class="num">01 · 3C-44</td><td>Llamada a subrutina (<code>bl</code>), incondicional o según r21; el retorno va a la pila del hilo</td></tr>
+    <tr><td class="num">01 · 45-4D</td><td>Retorno (<code>blr</code>), incondicional o según r21</td></tr>
+    <tr><td class="num">01 · 4E / 4F</td><td>Bucle con contador: r20 = operando y apila el inicio / vuelta del bucle</td></tr>
+    <tr><td class="num">01 · 50 / 51</td><td>Tabla de saltos (un <code>switch</code>): índice = operando, con o sin retorno</td></tr>
+  </tbody>
+</table></div>
+<p>Con eso basta para reconocer las estructuras de siempre: <code>if</code> = operación + salto según r21; <code>for</code> = 4E…4F o
+r20 + <code>bdnz</code>; <code>switch</code> = 50; funciones = <code>bl</code>/<code>blr</code>. El grupo 0x09 (<code>SEQ_CmdP</code>)
+tiene las variantes con el destino en un operando, que sirven para punteros a función del script.</p>
+
+<h2 id="grupos">Mapa de grupos</h2>
+<p>La tabla sale de leer <code>lbl_802103A0</code> en el DOL. Las entradas vacías (0x35, 0x45, 0x4E, 0x4F, 0x51-0x54, 0x57-0x5A,
+0x5D-0x60 y 0x62-0x64) no se usan. «Fichero» es la TU del repo donde está su asm y el C del port.</p>
+<p><!-- RKO (11/12/26 08:54) — T9.18b --><strong>Un grupo fuera de la tabla (T9.18b).</strong> Los scripts de SCON4 traen un caso real: en el modo
+3 contra CPU (puntuación), un hilo de Tayuya llega a una palabra con el byte alto <code>0xCC</code>, más allá de las 101 entradas. La consola no lo
+comprueba: lee <code>tabla[0xCC]</code> fuera de la tabla, salta a media <code>get_song</code> (sin su prólogo), intenta abrir
+<code>audio/bgm/m480.trk</code> y vuelve a una dirección de pila ajena; en Dolphin, «m480.trk was not found» y una excepción. El port no imita
+el cuelgue: <code>SEQ_CMD</code> pasa por <code>seq_cmd_de</code>, y un grupo ≥ 101 o con la entrada vacía va a <code>seq_op_fuera</code>
+(<code>port/src/os/seqtrace.c</code>), que escribe una vez por pc «SEQ-FUERA: opcode CC fuera de la tabla … hilo terminado» y termina ese hilo
+(<code>ST_PC = 0</code>; en un manejador solo corta el manejador). El resto del juego sigue igual: hasta ese frame, todas las filas coinciden.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Grupo</th><th>Función</th><th>Qué hace</th><th>Fichero</th></tr></thead>
+  <tbody>
+    <tr><td class="num">00, 01</td><td><code>SEQ_CmdSEQ1/2</code></td><td>Control del script y flujo (sección anterior)</td><td><code>seq_cmdcmn2.c</code></td></tr>
+    <tr><td class="num">02</td><td><code>SEQ_CmdTSK</code></td><td>Tareas: pedir otro script, del mismo fichero o de otro</td><td><code>seq_cmdcmn.c</code></td></tr>
+    <tr><td class="num">03</td><td><code>SEQ_CmdREG</code></td><td>Mover valores entre operandos y la pila del hilo</td><td><code>seq_cmdcmn.c</code></td></tr>
+    <tr><td class="num">04-07</td><td><code>SEQ_CmdI/IC/IS/IL</code></td><td>Enteros de 32 bits: mov, test, + − × ÷, desplazamientos, clamp, aleatorio; IC e IS hacen lo mismo con operandos de 8 y 16 bits con signo; IL está sin documentar</td><td><code>seq_cmdcmn.c</code>, <code>seq_cmdcmn4.c</code></td></tr>
+    <tr><td class="num">08</td><td><code>SEQ_CmdF</code></td><td>Coma flotante: + − × ÷, raíz, seno/coseno de tabla con ángulos de 16 bits, atan2, aleatorio</td><td><code>seq_cmdcmn4.c</code></td></tr>
+    <tr><td class="num">09</td><td><code>SEQ_CmdP</code></td><td>Punteros: direcciones de operandos, desplazamiento ↔ puntero, saltos a destino variable</td><td><code>seq_cmdcmn3.c</code></td></tr>
+    <tr><td class="num">0A-0D</td><td><code>SEQ_CmdIV/FV/FM/RGB</code></td><td>Vectores enteros y float, matrices y colores</td><td><code>seq_cmdcmn5.c</code></td></tr>
+    <tr><td class="num">0E</td><td><code>SEQ_CmdMEM</code></td><td>Memoria</td><td><code>seq11.c</code></td></tr>
+    <tr><td class="num">0F</td><td><code>SEQ_CmdFILE</code></td><td>Ficheros: cargar, comprobar, caché, paquetes <code>.fpk</code>; resultado en r19/r21</td><td><code>seq3.c</code></td></tr>
+    <tr><td class="num">10-14</td><td><code>SEQ_CmdOBJ</code> y otros</td><td>Objetos gráficos de HSD (GObj), caché de objetos, modelos, animaciones, huesos dinámicos</td><td><code>seq7.c</code></td></tr>
+    <tr><td class="num">15</td><td><code>SEQ_CmdPAUSE</code></td><td>Mandos y pausa</td><td><code>seq4.c</code></td></tr>
+    <tr><td class="num">19</td><td><code>SEQ_CmdPRT</code></td><td>Texto de depuración en pantalla</td><td><code>seq.c</code></td></tr>
+    <tr><td class="num">1D</td><td>—</td><td>Escenario y personajes de los menús</td><td><code>seq9.c</code></td></tr>
+    <tr><td class="num">22</td><td>—</td><td>Cámara de combate (42 subopcodes)</td><td><code>seq12.c</code></td></tr>
+    <tr><td class="num">23</td><td>—</td><td>Escenario</td><td><code>seq12.c</code></td></tr>
+    <tr><td class="num">24</td><td>—</td><td>Acciones del personaje en combate; SCON4 lo engancha («Turn off grab break while DEF or SDEF is active»)</td><td><code>seq12.c</code></td></tr>
+    <tr><td class="num">27, 28</td><td>—</td><td>Trayectorias y cámaras de objetos</td><td><code>seq10.c</code></td></tr>
+    <tr><td class="num">2A</td><td>—</td><td>Efectos (<code>EFT_*</code>), submodelos y <strong>eventos de escena</strong> (2A/00)</td><td><code>seq12.c</code></td></tr>
+    <tr><td class="num">34</td><td>—</td><td>Sistema 2D</td><td><code>seq12.c</code></td></tr>
+    <tr><td class="num">36-3C, 3E</td><td>—</td><td>Celdas y texturas 2D (TCG): menús, HUD, peticiones de otros scripts</td><td><code>seq_cmdtcg*.c</code></td></tr>
+    <tr><td class="num">3D</td><td>—</td><td>Fundidos de pantalla</td><td><code>seq2.c</code></td></tr>
+    <tr><td class="num">40-42</td><td>—</td><td>Órdenes de sistema: purga de caché, color de fondo, opciones, menús</td><td><code>seq5.c</code></td></tr>
+    <tr><td class="num">46-4D</td><td>—</td><td>Proyectiles: crearlos, sus flags y parámetros, huesos y vectores</td><td><code>seq6.c</code></td></tr>
+    <tr><td class="num">50</td><td>—</td><td>Memoria libre, agua del escenario, daño a todos o a los rivales</td><td><code>seq6.c</code></td></tr>
+    <tr><td class="num">55, 56</td><td>—</td><td>Texturas de ojos y de objetos; SCON4 parchea el 55 («Allow Additional Eye Textures»)</td><td><code>seq11.c</code></td></tr>
+    <tr><td class="num">61</td><td>—</td><td>Menús: estado, celdas, partida guardada, desbloqueos (más de 150 subopcodes)</td><td><code>seq8.c</code></td></tr>
+    <tr><td class="num">16-18, 1A-1C, 1E-21, 25, 26, 29, 2B-33, 3F, 43, 44, 5B, 5C</td><td>—</td><td>Sin documentar aún en este manual; su C está en <code>seq.c</code>, <code>seq9.c</code>, <code>seq12.c</code>, <code>seq10.c</code> y <code>code_800bba48.c</code></td><td>—</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="alc">Del script al C</h2>
+<p>Así llega una instrucción del script a una función del juego:</p>
+<ol class="frame">
+  <li><div><code>SEQ_Exec</code> lee la palabra y llama a <code>lbl_802103A0[grupo]</code>: en el port, la macro <code>SEQ_CMD</code>
+  hace esa llamada con <code>GFNCALL</code>, porque la tabla guarda direcciones de consola.</div></li>
+  <li><div>La función del grupo (<code>seq_opcode_group_XX</code>) hace un <code>switch</code> sobre el subopcode y decodifica sus
+  operandos con <code>SEQ_RegCMD1</code>/<code>SEQ_RegCMD2</code>.</div></li>
+  <li><div>Llama a la función del juego y devuelve el pc de la instrucción siguiente, o NULL para esperar.</div></li>
+</ol>
+<p>Algunos grupos tienen un segundo nivel de despacho. El caso que T5.62 y T5.63 han portado es <strong>2A/00, los eventos de
+escena</strong>. <code>fn_800E9518</code> toma el número de evento y salta por la tabla <code>lbl_80212868</code>. Por ejemplo, el
+evento 0xF (<code>fn_8011E7B8</code>, en <code>code_8011de50.c</code>):</p>
+<ul>
+  <li>guarda al personaje como sujeto de la escena (<code>GameState+0x860</code>);</li>
+  <li>toma la matriz de uno de sus huesos, el que indica el primer operando;</li>
+  <li>calcula un ángulo a partir de otro operando y de la orientación del personaje;</li>
+  <li>con ese ángulo gira un desplazamiento (x, y, z) que va en línea en el script;</li>
+  <li>envía el mensaje 0x800 a las tareas de prioridad 0x10.</li>
+</ul>
+<p>Lee 7 palabras en línea y por eso devuelve <code>pc + 7</code>. Por los campos que toca (una matriz de hueso, una posición y dos
+ángulos en grados), parece fijar un encuadre relativo a un hueso del personaje. Es una deducción: los campos de
+<code>GameState</code> que escribe aún no tienen nombre confirmado.</p>
+<div class="note ok">Cada función portada se valida con <code>tools/ppcdiff.py</code>: se ejecutan el asm original (emulado) y el C
+del port con miles de entradas, y tienen que coincidir byte a byte en memoria y en el pc devuelto. El C que leas en el
+<code>#else</code> de una TU hace exactamente lo mismo que el original.</div>
+
+<!-- RKO (28/10/26 21:30) — T5.75: por qué un manejador sin portar congela al personaje, y la tabla de eventos de escena completa -->
+<h2 id="congela">Un manejador sin portar congela</h2>
+<p>El contrato «devuelve el pc siguiente, o NULL para esperar» tiene una consecuencia que el usuario vio jugando en T7.12: si un
+manejador no está portado, su stub devuelve NULL, y para la VM eso significa «todavía no he terminado». El frame siguiente vuelve a
+ejecutar la misma instrucción, que vuelve a devolver NULL, y así para siempre.</p>
+<ul>
+  <li><strong>El síntoma:</strong> el personaje se queda quieto en la acción de la técnica (la 403, la técnica final, en Temari, Hinata
+  y Anko; la 291 en Tsunade), el contador de frames de la acción no para de crecer y el jugador no recupera el control. No hay ningún
+  error.</li>
+  <li><strong>El rastro:</strong> el informe de UNIMPL (<code>SCON4_UNIMPL_REPORT</code>) enseña el stub con una llamada por frame.
+  Así lo encuentra el barrido de técnicas (<code>tools/framedata/fd_todos.sh</code> y <code>resumen_barrido.py</code>).</li>
+  <li><strong>Por qué no salía antes:</strong> los 21 escenarios del port no hacen técnicas de chakra de todos los personajes. Cada
+  técnica es un trozo de script distinto y llama a sus propios eventos de escena.</li>
+</ul>
+<p>En T5.75 se portaron todos los manejadores que quedaban en <code>lbl_80212868</code>, la tabla de eventos de escena del 2A/00:
+<strong>ya no hay ningún stub en ella</strong>. Son funciones pequeñas con la misma forma que el evento 0xF de arriba: guardan quién
+lanza el evento y sobre quién (<code>GameState+0x860</code>/<code>+0x864</code>), copian una matriz de hueso o unos ángulos que
+vienen en línea en el script, ponen el número de evento en <code>GameState+0x58</code>, envían el mensaje 0x800 y devuelven
+<code>pc + n</code>, donde n son las palabras que han leído.</p>
+<div class="note">Un detalle fino: <code>fn_8011BB64</code> (evento 0x3D, de Hinata) tiene una rama que guarda un registro del
+llamador que nadie le pasa como argumento. En el asm es <code>r31</code>, y siempre apunta a los registros del hilo que ejecuta el
+script, porque <code>fn_800E9518</code> no lo toca. El C del port lo reconstruye con el índice del hilo en curso. Ningún script de las
+dos ISO usa esa rama, pero está portada igual.</div>
+<p>Al portar un manejador, el script sigue y llega al siguiente: Tsunade necesitó cuatro rondas. Para ver de una vez todos los
+eventos que usa un script, un breakpoint de gdb en <code>fn_800E9518</code> que imprima el número de evento, cruzado con los stubs de
+la tabla, da la lista entera.</p>
+
+<h2 id="efectos">La VM de efectos</h2>
+<p>Los efectos visuales (estelas, chispas, auras) tienen <strong>su propio intérprete</strong>, más pequeño, con su propio bytecode
+dentro de los ficheros de efectos. Se explica a fondo en la <a href="scripting-efectos.html">subpágina 2</a>; lo esencial:</p>
+<ul>
+  <li><code>EFT_SEQ_Exec</code> (<code>code_800f7a88.c</code>) es la tarea de cada efecto. Tiene estados: 0 = recién creado, 1 =
+  corriendo, 0xF0 y 0xF1 = terminar. Se para con la pausa y, si va ligado a un personaje, consulta su estado antes de avanzar.</li>
+  <li>Despacha por el byte alto de la palabra con la tabla <code>lbl_80212C40</code> (19 entradas). Los manejadores 0x00-0x09 están en
+  <code>eft_scmd.c</code> y 0x0A-0x11 en <code>code_800e657c.c</code>; el 0x0B (<code>fn_800EF210</code>, 16 KB) es el mayor.</li>
+  <li>Los manejadores siguen el mismo contrato que la VM SEQ: reciben el efecto, su bloque de registros y el pc, y devuelven el pc
+  siguiente o NULL para esperar.</li>
+  <li>Las dos VM se hablan por mensajes. Cuando un evento de escena envía el mensaje 0x800, cada efecto de la escena en curso mira
+  el evento activo (<code>GameState+0x58</code>): el bloque que esperaba ese evento se reanuda, y el evento 0x3E9 termina el efecto.</li>
+</ul>
+
+<!-- RKO (29/10/26 10:52) — T5.76: lo que queda de la VM por portar y cómo un modo de juego llega al C -->
+<h2 id="queda">Lo que queda de la VM</h2>
+<p>El inventario de T5.76 (<code>docs/f5_cierre.md</code>) midió lo que le falta a la VM. Hay dos clases de hueco, y la cifra de
+<code>tools/portcov.py</code> solo ve la primera:</p>
+<ul>
+  <li><strong>Grupos enteros sin C:</strong> IL, 25, 29, 32 y 33. Su función de grupo sigue siendo un stub, así que cualquier
+  instrucción de esos grupos se para en él.</li>
+  <li><strong>Subopcodes sin <code>case</code> dentro de un grupo portado.</strong> El grupo 0x61 (<code>seq8.c</code>) es el más
+  grande: 246 entradas en su tabla de salto y 48 <code>case</code> en el C. Quedan <strong>82 subopcodes</strong> que el asm tiene y el
+  C no, y caen en el <code>default</code>, que es <code>SEQ_CASE_UNIMPL</code>. portcov cuenta la función del grupo como portada.
+  Tampoco basta con ppcdiff_all: solo ve 62 de los 82, porque con entradas al azar el asm de los otros 20 falla antes de llegar a
+  ellos. La forma segura es comparar la tabla de salto del asm con los <code>case</code> del C.</li>
+</ul>
+<p><!-- RKO (29/10/26 16:43) — T5.77 --><strong>Tras T5.77:</strong> los cinco grupos ya tienen C, y también los 34 subopcodes de 0x61 que usan los
+scripts. Quedan los 48 que ningún script usa, que se portan en T5.79 y se validan solo con ppcdiff.</p>
+<p><!-- RKO (30/10/26 15:33) — T5.79 --><strong>Tras T5.79:</strong> el grupo 0x61 está entero (130 <code>case</code>, ninguno «sin portar» en ppcdiff_all), y con él toda la VM SEQ.</p>
+<p><!-- RKO (04/11/26 22:37) — T5.80 --><strong>Tras T5.80 (F5 cerrada):</strong> también las primitivas del texto del grupo 0x31 y las pausas de misiones y Watch; las 82 funciones de la VM pasan ppcdiff_all sin ninguna «sin portar». Lo único del juego sin C es la tarjeta y el vídeo (F8).</p>
+<p>Para saber si un hueco importa, hay que preguntar a los scripts. <code>tools/seq_scan.py --grupo 61 --sub 3C</code> busca ese
+subopcode en todos los <code>.seq</code> de las dos ISO (231 en G4NJDA y 277 en SCON4). Así se supo que 34 de los 82 aparecen en algún
+script (el 61/3C, por ejemplo, en el menú de opciones: cambiar la vibración congela el port) y 48 en ninguno. La búsqueda es por
+palabras, así que una aparición no prueba que se use: un float o un trozo de texto pueden coincidir. Pero «0 apariciones» sí prueba
+que ningún script lo usa.</p>
+
+<h2 id="modos">Cómo llega un modo de juego al C</h2>
+<p>Los modos (スコアアタック, サバイバル, la historia, 4人で対戦…) no tienen un fichero propio: los monta el script del menú. Al
+confirmar una carta, el script fija el número de modo (el «modo de combate» que enseña <code>PAD-ESCENA</code>: 4 = スコアアタック de
+スリーマンセル, 8 = サバイバル de un jugador, 18 = la historia, 20 = 4人で対戦…; la tabla entera está en <code>tools/pad/README.md</code>)
+y llama a la función de inicio de ese modo en <code>code_80057598.c</code>. Esa función prepara la serie de rivales, el marcador y el
+HUD. Si es un stub, el modo arranca a medias:</p>
+<ul>
+  <li>En タイムアタック y サバイバル, el inicio en stub no prepara el HUD y el primer combate lee una textura que nadie ha cargado: el
+  port se cae.</li>
+  <li>En 2人で遊ぶ, el stub no elige al rival de la CPU y el juego crea un personaje vacío (chr = 0).</li>
+  <li>Al perder, otras dos funciones sin portar (<code>fn_8002D8A0</code> y <code>fn_8002DDD8</code>) deciden si hay fin de partida: sin
+  ellas, la historia se queda parada y en スコアアタック la derrota cuenta como victoria.</li>
+</ul>
+<p>Son fallos «silenciosos» del mismo tipo que los manejadores que congelaban en T7.12: el juego sigue, pero con un estado que la
+consola nunca tendría. Por eso los escenarios nuevos de <code>tools/pad/</code> (40, uno por submodo y versión) se miden también en el
+<strong>modo híbrido</strong>, que interpreta el asm de lo que aún no tiene C: lo que el modo híbrido alcanza es la lista de lo que hay
+que portar para que el modo funcione.</p>
+<div class="note">SCON4 tiene además <strong>ganchos C2</strong> en una cueva de código (<code>scon4/exi2_cave.s</code>) que se ejecutan
+al arrancar. Dos de ellos lo desbloquean todo y ponen el cursor inicial en Battle Mode. En el port aún son stubs que no avisan, así que
+el port arranca SCON4 con el menú de una partida nueva. <!-- RKO (29/10/26 16:43) — T5.77 -->Desde T5.77 tienen C: SCON4 arranca desbloqueado, como
+el juego real, con un menú de 9 entradas (aparecen Missions, Watch Mode y Extra). Los inicios de modo de <code>code_80057598.c</code> también
+tienen ya C, y ningún modo se cae.</div>
+
+<!-- RKO (29/10/26 16:43) — T5.77: los registros que deja la VM a sus manejadores -->
+<h2 id="registros">Lo que la VM deja en los registros</h2>
+<p>Al portar un manejador aparece a veces un registro que el asm lee sin haberlo escrito: un no volátil (r14-r31) que viene del
+llamador, o del llamador del llamador. Parece basura, pero casi nunca lo es, y el C tiene que darle el mismo valor que tendría en la
+consola. Para saberlo hay que subir por los llamadores en el asm:</p>
+<ul>
+  <li><strong><code>__init_registers</code></strong>, al arrancar, pone r14-r31 a 0. Ni <code>main</code>, ni GAME_Main/Battle/Mission,
+  ni el planificador de tareas (TsksExec, TskExec) tocan después r24, r25 ni r26. Un registro que nadie escribe en todo el camino vale 0.</li>
+  <li><strong><code>SEQ_Exec</code></strong> guarda r26-r31 y deja en <strong>r26 la dirección de la tabla de opcodes</strong>
+  (<code>lbl_802103A0</code>). Así, una función que lee r26 sin escribirlo da un resultado distinto según se llegue por la VM o por una
+  tarea: es el caso de <code>fn_8005AF08</code>, cuyo anillo de escenarios empieza en el 7 si se llega por la VM y en el 1 si se llega
+  por la tarea de los menús.</li>
+  <li>En el grupo 2A, <strong>r31 apunta a los registros del hilo</strong> que ejecuta el script (lo vimos en T5.75 con
+  <code>fn_8011BB64</code>).</li>
+</ul>
+<p><code>tools/nvread.py FUNC</code> lista esas lecturas. Si el C reproduce el valor de la consola y ppcdiff o el modo híbrido arrancan
+el registro a 0, la función se valida con una copia que pase 0, y el valor de verdad se comprueba leyendo el asm de los llamadores.</p>
+
+<!-- RKO (29/10/26 21:42) — T5.78: las celdas 2D de los menús (TCG) -->
+<h2 id="celdas">Las celdas de los menús</h2>
+<p>Los menús no tienen un fichero por pantalla: el script de cada menú (los <code>.seq</code> de <code>aki/</code>, <code>ki/</code>…)
+crea <strong>celdas</strong> 2D con los grupos 0x36-0x3E de la VM (textura, posición, texto) y una tarea, <code>TCGSEQ_Task</code>, las
+recorre cada frame con <code>TCG_UpdateCellData</code>. Cada celda tiene un <strong>tipo</strong>, y el tipo elige qué función la actualiza
+y la dibuja:</p>
+<ul>
+  <li><strong>Tipos normales</strong> (imagen, texto, número): en <code>tcg_upd.c</code>.</li>
+  <li><strong>Tipos especiales</strong> (≥ 100), por <code>fn_800D8B98</code> y <code>fn_800D8D50</code>: las barras, los marcadores, la
+  tabla de la ランキング (tipo 45, <code>fn_80158710</code>), el contador del Kumite (127-128), la ネームエントリー (114), la ficha del Registry,
+  el radar de Nin's Files… Viven en <code>code_800cf300.c</code>, <code>code_800d9434.c</code>, <code>code_8009a044.c</code> y
+  <code>code_80156bfc.c</code>.</li>
+  <li><strong>Los registros que leen</strong> (récords, nombres, puntuaciones) los copia el script con el subopcode 61/04 en una tabla de
+  registros de 0x70 B; las celdas los leen por índice.</li>
+</ul>
+<p>Si el tipo de una celda no tiene C, la celda no se dibuja o no avanza (antes de T5.78, la ランキング salía con 分 y 秒 pero sin cifras).
+Ojo con los datos: una celda pide «la imagen n de la textura k», y si el fichero de texturas tiene menos imágenes, el juego lee fuera. Es
+lo que pasa en SCON4 con Extra → Unlocked Items: el mod cambió <code>omake/0010.txg</code> (5 imágenes en vez de 15) sin cambiar el script.
+La consola lee una dirección sin mapear; Dolphin devuelve 0, y el port hace lo mismo, con un aviso.</p>
+
+<!-- RKO (30/10/26 15:33) — T5.79: un mod que cambia los scripts (la grabación de SCON4) -->
+<h2 id="mod">Un mod que cambia los scripts: la grabación de SCON4</h2>
+<p>SCON4 no solo parchea el DOL: también cambia <strong>datos</strong>, y a veces eso basta para que aparezca una función nueva. La
+grabación de la entrada del entrenamiento («Record» y «Record:Counter» en las opciones del muñeco) es el ejemplo más claro:</p>
+<ul>
+  <li>El hilo del muñeco, en el script de cada personaje (<code>hr/&lt;pj&gt;/0010.seq</code>), salta por una tabla indexada por la opción
+  elegida (<code>cpu</code> 0x11-0x1B).</li>
+  <li>En G4NJDA los bloques de grabación están en las entradas 0x1C/0x1D de esa tabla, y ninguna opción del menú lleva ahí: el código existe
+  pero el juego no lo usa.</li>
+  <li>SCON4 cambia las entradas 0x11/0x12 para que apunten a esos bloques y renombra las dos opciones. El código C de la grabación
+  (<code>handle_record</code>, <code>handle_playback</code>, <code>finish_recording</code> en <code>gfx2d2.c</code>) es el mismo en las dos
+  versiones; lo que cambia es que ahora algo lo llama.</li>
+</ul>
+<p>Cómo se encontró: filtrando la traza de la VM (<code>SCON4_SEQ_TRACE</code>) por las parejas (desplazamiento, palabra) del volcado de
+<code>tools/seq_dump.py</code> para ver en qué bloque anda el hilo, y comparando el volcado de las dos ISO. Para un programador que mire el
+port, la lección es que «el mismo DOL» no significa «el mismo juego»: las diferencias de SCON4 están tanto en <code>docs/scon4/inventory.csv</code>
+(código) como en los <code>.seq</code> y las texturas (datos), y los escenarios de <code>tools/pad/</code> son la única forma de verlas.</p>
+
+<!-- RKO (04/11/26 22:37) — T5.80: las órdenes del búfer de texto (grupo 0x31) -->
+<h2 id="texto">Las órdenes del texto</h2>
+<p>El texto que sale en pantalla (diálogos, menús de pausa, contadores) no es una cadena fija: el script la <strong>construye</strong> en un
+búfer, orden a orden, con el grupo 0x31 de la VM. Cada primitiva escribe en la posición de escritura del texto en curso un byte de orden,
+sus operandos en big-endian y un 0 de cierre; quien lo lee y lo dibuja es <code>read_text_opcode</code>. Las primitivas están en
+<code>src/game/code_8007f7e0.c</code> (todas con C del port desde T5.80) y las llama <code>seq12.c</code>.</p>
+<ul>
+  <li><strong>Sin texto en curso no se escribe nada:</strong> ni si no hay posición de escritura, ni mientras <code>GameState.padQueue</code>
+  no es 0. Por eso, un script que «no pinta» suele ser uno que escribe antes de abrir el texto.</li>
+  <li><strong>Las órdenes tienen 1, 3 o más bytes de operandos:</strong> de 1 B (0x85, 0x89, 0x8A, 0x8C-0x8E), de 3 B (0x83, 0x88, 0x92), de
+  dos palabras (0x95-0x97) o de cuatro medias palabras (0x93, 0x98). La 0x8B fija la posición del siguiente trozo. La 0x90 y la 0x91 son atajos
+  que solo cambian bits de las flags del texto (&amp;= ~0x100 y |= 0x80000100).</li>
+  <li><strong>La orden 0x82 es un número en línea:</strong> el script le pasa un valor y unas flags (anchura en los 4 bits bajos, relleno con
+  ceros o espacios, «todo nueves» si no cabe) y la primitiva escribe <code>82</code>, la longitud y las cifras. Es lo que pinta el porcentaje
+  de la grabación del entrenamiento de SCON4 (<code>sg4_modo_entreno_grabar</code>): hasta T5.80 esa función no tenía C y el contador no salía.</li>
+</ul>
+<p>Un detalle que confunde al comparar escenarios: el búfer no se borra entero. Una orden nueva deja restos <em>pasado</em> su 0 final, así
+que el hash del montón (columna 7 de <code>SCON4_PAD_LOG</code>) queda distinto para siempre aunque lo que se dibuja ya sea igual. Se
+explica con un volcado de la RAM (<code>SCON4_PAD_DUMP</code>): hasta el 0, el búfer es idéntico.</p>
+
+<h2 id="leer">Leer un script tú mismo</h2>
+<ol class="frame">
+  <li><div><strong>Volcarlo:</strong> <code>python3 tools/seq_dump.py orig/G4NJDA/G4NJDA.iso fpack/seq0000.fpk kuro/loading.seq</code>
+  imprime el script por palabras, con la cabecera y las cadenas en línea marcadas. La salida va a tu terminal o a
+  <code>build/</code>, nunca al repo: es un dato del juego.</div></li>
+  <li><div><strong>Verlo correr:</strong> <code>SCON4_SEQ_TRACE=1</code> al lanzar <code>scon4-core boot</code> traza cada
+  instrucción ejecutada: frame, hilo, registros, desplazamiento en el script y palabras del opcode. Con la traza sabes cuántas palabras
+  ocupa cada instrucción, que es lo que el volcado solo no puede decir.</div></li>
+  <li><div><strong>Buscar la primitiva:</strong> con el grupo y el subopcode, abre el fichero de la tabla anterior y busca el
+  <code>case</code> en el <code>#else</code> (el C del port). Si dice <code>SEQ_CASE_UNIMPL</code>, ese subopcode aún no está portado.</div></li>
+</ol>
+<p>Todavía no hay un desensamblador completo, porque haría falta la tabla de operandos de cada subopcode (cientos). Es una herramienta
+candidata para una fase de herramientas.</p>
+
+<h2 id="interpretar">Cómo interpretar el juego</h2>
+<ul>
+  <li><strong>Busca la lógica arriba, en el script.</strong> Si una función de C parece no decidir nada (pone un valor, crea un
+  objeto), es una primitiva: quien decide es el script que la llama. La frontera de UNIMPL y la traza te dicen qué grupo y
+  subopcode la invocan.</li>
+  <li><strong>Las «variables» del script son memoria del juego.</strong> Un <code>I.test [GameCfg + 0x0]</code> lee el mismo campo
+  que el C ve como <code>GameCfg.flags</code>. Los nombres de campos de <code>include/game/*.h</code> sirven para leer los dos.</li>
+  <li><strong>Una espera es una instrucción que devuelve NULL.</strong> Cuando algo «tarda N frames», busca un dormir (01/00) o una
+  primitiva que espera una condición.</li>
+  <li><strong>SCON4 está en los scripts.</strong> Para entender un cambio de SCON4, compara el <code>.seq</code> de su ISO con el
+  original; sus parches del DOL (<code>docs/scon4/inventory.md</code>) tocan pocas primitivas, como los grupos 0x24 y 0x55.</li>
+</ul>
+
+<footer>
+  <p>Subpágina 1 del scripting, escrita en T5.63 (13/10/26). Siguientes: <a href="scripting-efectos.html">2 · La VM de efectos</a> y <a href="scripting-personaje.html">3 · El
+  script de un personaje</a> (acciones, golpes y la zona <code>ChrP</code>). Se amplían con lo que aprende cada tramo.
+  <a href="../manual.html">Volver al manual</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

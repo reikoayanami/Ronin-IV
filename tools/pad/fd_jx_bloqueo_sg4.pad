@@ -1,0 +1,48 @@
+# RKO (25/10/26 08:49) — T7.12: técnicas de chakra en el aire (j.X, ↑X y j.X tarde, pegado al muñeco; y j.X al aire), que las pasadas
+# de frame data no tenían; a petición del usuario, para buscar atascos como el de Temari en todos los personajes. Los menús
+# y las opciones son los de tools/pad/fd_bloqueo_sg4.pad (copiados hasta «@2500 -»); fd_todos.sh: ESCENARIOS="jx_bloqueo_sg4".
+# con la ISO de SCON4 (ISO=SG4JDA) en las condiciones del entrenamiento de G4NJDA: por スリーマンセル (la pausa
+# normal), 2P Action = Record, Chakra Recovery = ON, Guard = ON; ataques desde @2500. Ver fd_sg4.py y tools/framedata/README.md.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): menú principal: Practice = 2 abajo (antes 4) + 84 frames de espera; el resto, igual (mapa y comprobación: build/t577/p5/).
+@200 START 5             # título → menú principal
+repeat 2
++40 SY- 4               # 2 abajo desde Battle Mode: Practice (練習, menú 4)
+end
++84 -                   # lo que duraban los otros 2 pasos del menú de 6 (2 × 44): lo demás cae en los mismos frames
++40 A 4
++60 A 4                 # submenú en スリーマンセル (modo 7): SCON4 lo convierte en 1 contra 1 con la pausa normal
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en la lista → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8, nar)
++150 A 4
++150 A 4                # combate: escena 6 hacia el 1250-2070 según la casilla, libres ~190 frames después
+@2300 START 4           # pausa normal del entrenamiento (cursor en la 1, 再開)
++20 SY- 4               # 2: 2P Action
++20 SX- 4
++20 SX- 4               # 2P Control (por defecto en SCON4) → Record:Counter → Record (de pie, cpu 0x11)
+repeat 3
++20 SY- 4               # bajar hasta la 5: Chakra Recovery
+end
++20 SX+ 4               # Chakra Recovery: OFF (por defecto en SCON4) → ON, como en G4NJDA
++20 SY- 4               # 6: Guard
++20 SX+ 4               # Guard: OFF → ON (se dibuja al revés: 1 = OFF)
++20 START 4             # cerrar y aplicar las opciones
+@2500 -
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4               # j.X: salto…
++6 X 4                  # …y X en el aire
++600 -                  # pausa: la técnica (y la final que sigue si conecta) terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+,X 4             # ↑X (salto y X a la vez)
++600 -
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4               # j.X tarde: salto…
++16 X 4                 # …y X en la caída
++600 -
++60 SX- 200   # atrás hasta la pared izquierda: j.X al aire
++30 SY+ 4
++6 X 4
++400 -

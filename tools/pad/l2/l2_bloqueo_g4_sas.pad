@@ -1,0 +1,107 @@
+# RKO (12/11/26 21:35) — T7.22 (B): generado por tools/pad/l2/l2_pad.py tools/pad/fd_bloqueo.pad 1 --libres 1528 (versión G4NJDA).
+# Personaje 1 (+1 pasos en el anillo) contra el muñeco (8); menú con márgenes y anclas para Dolphin, ancla «libres» y
+# el combate de la plantilla con sus marcas @T relativas al ancla (el ancla = frame 1528 del original). Cabecera de la plantilla:
+#   RKO (16/10/26 18:38) — T5.68 (framedata): frame data de los ataques básicos de ino (9, G4NJDA) BLOQUEADOS. Como
+#   fd_golpe.pad, pero antes se abre la pausa del entrenamiento y se cambia la opción 6 (相手のガード, +0x30 del bloque;
+#   se dibuja al revés: 1 = OFF) a ON; al cerrar, training_mode_menu_handler la aplica (GameState+0x68) y el muñeco
+#   guarda. Necesita además training_mode_option con C (code_80042de8.c, trabajo «escenarios» de T5.68): con el stub, la
+#   opción no cambia y todos los golpes conectan.
+#   RKO (21/10/26 19:17) — T5.71 s2 (framedata): más entradas detrás de X, sin mover nada de lo anterior: ↓X, →X, j.Y, ←X y X
+#   otra vez. La dirección va 6 frames antes que X y se mantiene (la cadena de la tabla de entrada del script pide X
+#   pulsado sin dirección nueva; con la dirección y X a la vez no sale). ←X va al final porque en Sasuke, Kakashi y
+#   Naruto cambia de modo (bit 2 de +0x854) y la X de después sale en ese modo. Pausas de 600 tras cada técnica: la
+#   técnica final que sigue a X cuando conecta dura hasta ~530 frames.
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal
++120 -                           # margen: el menú se carga
+repeat 4
++40 SY- 4                        # 4 abajo: しゅぎょう (練習)
+end
++60 -
++0 A 4                           # submenú
++80 SX- 4                        # izquierda 1: 1人でしゅぎょう (技や連弾, modo 6)
++80 A 4
+ancla escena=5 tope=2000         # 1: selección
++300 -                           # margen: retratos y modelos
+repeat 1
++30 SY- 4               # P1: 1 abajo en el anillo → 1
+end
++400 A 4                         # P1 confirma (en Dolphin cada paso del cursor carga el retrato)
++700 A 4                         # rival: el muñeco (8); en Dolphin su cursor sale ≈ 420 tras confirmar a P1
++700 SY- 4                       # escenario: la lista gira hasta tocar el stick; se para en 三竦み
++100 A 4
+ancla escena=6 tope=2000         # 2: entrenamiento
+ancla mem=0x80243A20,1 tope=3000 # 3: luchadores libres (T7.16: desfase 0 estable frente a Dolphin)
++572 START 4           # pausa del entrenamiento (cursor en la opción 1, 再開)  # (@2100 del original)
++20 SY- 4               # bajar hasta la 6: 相手のガード
++20 SY- 4               # bajar hasta la 6: 相手のガード
++20 SY- 4               # bajar hasta la 6: 相手のガード
++20 SY- 4               # bajar hasta la 6: 相手のガード
++20 SY- 4               # bajar hasta la 6: 相手のガード
++20 SX+ 4               # OFF → ON
++20 START 4             # cerrar y aplicar las opciones
++28 -  # (@2300 del original)
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 B 4                 # B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SX+,B 4             # →B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SX-,B 4             # ←B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY-,B 4             # ↓B
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+,B 4             # ↑B (salto y B a la vez)
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4                # B en el aire: salto…
++6 B 4                  # …y el botón en el aire
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 A 4                 # A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SX+,A 4             # →A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SX-,A 4             # ←A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY-,A 4             # ↓A
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+,A 4             # ↑A (salto y A a la vez)
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4                # A en el aire: salto…
++6 A 4                  # …y el botón en el aire
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 Y 4                 # Y
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 X 4                 # X
++600 -                  # pausa larga: la técnica final (continuación de X) puede durar ~530 frames
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY- 6                # ↓X (2X): la dirección primero…
++0 SY-,X 4            # …y X con la dirección mantenida
++600 -                  # pausa larga: la técnica y su continuación terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SX+ 6                # →X (6X): la dirección primero…
++0 SX+,X 4            # …y X con la dirección mantenida
++600 -                  # pausa larga: la técnica y su continuación terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SY+ 4                # Y en el aire: salto…
++6 Y 4                  # …y Y en el aire (j.Y)
++240 -                  # pausa: la acción y la reacción del muñeco terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 SX- 6                # ←X (4X; en algunos personajes, cambio de modo): la dirección primero…
++0 SX-,X 4            # …y X con la dirección mantenida
++600 -                  # pausa larga: la técnica y su continuación terminan
++60 SX+ 200   # adelante hasta pegarse al muñeco en la esquina
++30 X 4                 # X otra vez (tras ←X: en el modo, si lo hay)
++600 -                  # pausa larga: la técnica y su continuación terminan
+tail 600

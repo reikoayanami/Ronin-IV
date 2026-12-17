@@ -1,0 +1,48 @@
+# RKO (22/11/26 20:14) — T8.18 (A): ganchos de SONIDO del T-DOL (formato SV1, pactado con B en build/t818/AVISOS.md: el port escribe las
+# MISMAS líneas en SCON4_SONIDO_TRAZA). Se usan con tools/oracle/sonido_dolphin.sh (tdol_anclado.sh --hooks este fichero), que
+# añade siempre tools/tdol/alinear.hooks: las referencias de sonido salen SIEMPRE con estos mismos ganchos (cuestan ciclos emulados).
+#   «SV1 <EV> <f> <rt> <tb> <a> <b> <c> <d>»: f = frame lógico (0x80223460, %u); rt = palabra baja de synthRealTime (0x80277B2C:
+#   +256 por ms de audio, +1280 por tic de 5 ms); tb = palabra baja del time base (mftb, 40,5 MHz); a-d = argumentos (%08x).
+# «!» delante (RKO 22/11/26 20:19): el stub no guarda los FPR (hookpatch.py): casi todos corren en una interrupción con MSR[FP] = 0
+# (DVD, AI, el tic de MusyX) y el stfd del stub tumbaba el juego al arrancar («Non-recoverable Exception 7»). Ninguna lleva argumentos
+# en coma flotante.
+# Mismas direcciones en G4NJDA y SG4JDA (hookpatch las toma por nombre de config/<V>/symbols.txt).
+# --- voces de MusyX (la vida de cada voz de la DSP) ---
+!hwStart=SV1 VS %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4
+!salDeactivateVoice=SV1 VE %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,m:0x80277C10
+!hwBreak=SV1 VB %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!hwKeyOff=SV1 VK %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!hwInitSamplePlayback=SV1 SP %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4
+!sndFXStartPara=SV1 FX %u %08x %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4,r5,r6
+# (RKO 22/11/26 20:17: fuera por espacio; el corte llega a la voz como VK —hwKeyOff— en el mismo tic)
+# sndFXKeyOff=SV1 FK %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!sndVolume=SV1 MV %u %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4,r5
+!sndMasterVolume=SV1 MM %u %08x %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4,r5,r6
+# --- DVD-stream (DTK): EMISIÓN de cada orden (a = bloque o DVDFileInfo, b = callback) ---
+!DVDPrepareStreamAsync=SV1 DP %u %08x %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4,r5,r6
+!DVDCancelStreamAsync=SV1 DX %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4
+!DVDStopStreamAtEndAsync=SV1 DE %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4
+# (RKO 22/11/26 20:17: fuera por espacio —la sección del T-DOL no pasa de 0x1700 B—; la EMISIÓN de DS es la entrada de fn_800CDFF8 [DC 800cdff8,
+#  su único llamador, src/game/dtk.c] y la de DA la de fn_800CDFB0 [AI] si hay pista; el FIN de las dos, DI y su DC)
+# DVDGetStreamErrorStatusAsync=SV1 DS %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4
+# DVDGetStreamPlayAddrAsync=SV1 DA %u %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4
+# --- FIN de cada orden: entrada del callback del DTK (a = su dirección, literal; b = r3 resultado) ---
+!fn_800CDF2C=SV1 DC %u %08x %08x 800cdf2c %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!__DTKCallbackForStop=SV1 DC %u %08x %08x 800cdeec %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!fn_800CE180=SV1 DC %u %08x %08x 800ce180 %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!fn_800CE1C4=SV1 DC %u %08x %08x 800ce1c4 %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!fn_800CDFF8=SV1 DC %u %08x %08x 800cdff8 %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!fn_800CE208=SV1 DC %u %08x %08x 800ce208 %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!fn_800CDFB0=SV1 AI %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+# --- solo Dolphin: FIN de cada orden en la unidad (entrada de la interrupción del DI; también DE, que va sin callback).
+#     a = DICMDBUF0 (orden), b = DICMDBUF1, c = DICMDBUF2, d = DIIMMBUF (resultado de E2). Filtrar a>>24 ∈ {E1, E2} ---
+!__DVDInterruptHandler=SV1 DI %u %08x %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,m:0xCC006008,m:0xCC00600C,m:0xCC006010,m:0xCC006020
+# --- AI-stream: volumen y play ---
+!AISetStreamVolLeft=SV1 AV %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+# (RKO 22/11/26 20:17: fuera por espacio; el juego pone siempre el mismo volumen a los dos lados: fn_800CDB50(v, v) en
+#  code_800cf300.c y los ceros de dtk.c)
+# AISetStreamVolRight=SV1 AR %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+!AISetStreamPlayState=SV1 AP %u %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3
+# --- auxiliares: fn_800D0010 pone los envíos a la reverb y al eco (controladores 0x5B/0x5D, orden SEQ 0x0C; censo de T8.17).
+#     Sirve para saber si un escenario usa los auxiliares (a-d = r3-r6) ---
+!fn_800D0010=SV1 RV %u %08x %08x %08x %08x %08x %08x\n;m:0x80223460,m:0x80277B2C,tbl,r3,r4,r5,r6

@@ -1,0 +1,53 @@
+# RKO (22/11/26 20:27) — T8.18 (A): tools/pad/modo_3mc_tiempo.pad ANCLADO para Dolphin (contrato tools/pad/ANCLAS.md v2): el escenario de T8.17 que más
+# manda a los auxiliares (reverb HI y eco) y el del frame sin dibujar de los 3 contra 3 (T8.15). Mismo camino y mismas pulsaciones que el
+# original, con anclas en el título, la selección y el combate y márgenes para las cargas de Dolphin (cada paso del cursor carga el
+# retrato). El combate es contra la CPU: desde el ancla 3 el mando es el del original, pero el combate se separa con el azar (T7.15-T7.22).
+ancla escena=3 tope=9000         # 0: título (en Dolphin, tras los vídeos)
++400 START 5                     # título → menú principal
++150 -                           # margen: el menú se carga
++0 SY+ 4                         # ゲーム設定 (arriba 1)
++150 A 4
++300 A 4                         # ゲームオプション
++300 SX- 4                       # むずかしさ: 2 → 1
++80 SY- 4                        # ラウンド数: 2 → 1
++40 SX- 4
++80 SY- 4                        # 試合時間: 60 → 30
++40 SX- 4
++80 SY- 4                        # 試合時間(3vs3): sin cambiar
++80 SY- 4                        # 攻撃力: 2 → 3
++40 SX+ 4
++80 SY- 4                        # 振動: sin tocar
++80 SY- 4                        # 戻る
++80 A 4
++300 B 4                         # menú principal, cursor en ゲーム設定
++300 SY- 4                       # 1 abajo: スリーマンセル
++60 A 4                          # entrar en el modo
++120 SX+ 4                       # タイムアタック
++120 A 4                         # submodo → selección
+ancla escena=5 tope=3000         # 1: selección
++400 -                           # margen: retratos y modelos
++0 A 4                           # 1.º del equipo
++400 SY- 4
++400 A 4                         # 2.º
++400 SY- 4
++400 A 4                         # 3.º
++700 A 4
++300 A 4
++300 A 4
++300 A 4
+ancla escena=6 tope=3000         # 2: combate (carga)
+ancla mem=0x80243A20,1 tope=3000 # 3: personajes cargados (primer combate desde el arranque)
++100 -
+repeat 8                         # (el original: 52; aquí basta el primer combate: la tabla cabe)
+repeat 8
++6 SX+ 12                        # acercarse
++2 X 4                           # técnica (X, B)
++2 B 4
++4 A 3                           # A A
++3 A 3
++4 R 20                          # guardia
++10 -
+end
++10 START 4                      # ネームエントリー → 終了
++40 A 4
+end

@@ -1,0 +1,50 @@
+# RKO (16/10/26 18:40) — T5.68 (personajes): tools/pad/entreno.pad rehecho para el port con la corrección de handle_stick_movement
+# (pad0.c): mismo combate (P1 = 9 contra el muñeco 8, escenario 0x08, la misma entrada). Propuesta para sustituirlo.
+@200 START 5
+repeat 2
++40 SY+ 4               # 2 arriba: 練習
+end
++40 A 4
++60 SX- 4               # 技や連弾の練習
++60 A 4
++200 -
+repeat 10
++30 SY- 4               # P1: 8 → 9 (abajo 10)
+end
++100 A 4
++200 -
++100 A 4                # muñeco 8
++250 -
+repeat 2
++80 SY- 4               # escenario: al azar → 0x08
+end
++80 A 4
++150 A 4
++500 -
+repeat 30
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SY+,B 4
++8 SY-,B 4
++8 SX-,B 4
++10 Y 4
++4 B 4
++10 X 60                # chakra a fondo
++4 B 4
++4 B 4
++10 R 30
++4 SX-,R 10
++10 L 4
++10 Z 4
++10 SX-,SY- 20
++6 SX+,SY+ 20
++10 SX+,A 4
++4 SX+,A 4
++10 A,B 4
+end
+tail 3000

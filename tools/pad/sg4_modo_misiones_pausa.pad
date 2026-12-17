@@ -1,0 +1,40 @@
+# RKO (04/11/26 18:25) — T5.80 (P1): la pausa de las misiones (mission_menu_handler, con el dibujo fn_80046E18) recorrida entera. Parte
+# de tools/pad/sg4_modo_misiones.pad (la 1.ª misión de la tabla, Score Attack con Naruto; el manejador se crea en el 2191) y,
+# en el combate, START abre la pausa (2301), abajo 2 → 技表/Strings (menu_select_strings, 2358; B la cierra, 2423), abajo 3 →
+# condición de la misión (fn_80048BF0 → menu_mission_display, 2480; A la cierra, 2545), abajo 4 → ¿salir? (menu_select_quit →
+# mission_quit_task, 2602: izquierda «はい», derecha «いいえ» y A en «いいえ», 2705), arriba ×3 y A en 1 la cierra; la segunda
+# pausa (2915) va a 4, «はい» y A (3089): la misión acaba (estado 2 → 0xF0, 3102) y vuelve a la tabla de misiones (escena 3,
+# 3127). Frames de la traza de gdb de build/t580/p1/traza.gdb (los del guion coinciden con los del juego: sin frames sin cola
+# desde el combate). Ejecutarlo con SCON4_MAX_FRAMES=3600.
+@200 START 5            # título → menú principal
+@300 SY+ 4              # Missions: 3 arriba desde Battle Mode
++20 SY+ 4
++20 SY+ 4
+@500 A 4
+@700 A 4                # 1.ª misión de la tabla (rango C)
+@1314 A 4               # la confirma: escena 6, modo 2
+@1400 -
+@2300 START 4           # pausa (la de las misiones, mission_menu_handler; el manejador existe desde el 2191)
++30 DOWN 4              # 2 技表
++20 A 4
++60 B 4
++30 DOWN 4              # 3 クリア条件 (fn_80048BF0 → menu_mission_display)
++20 A 4
++60 A 4
++30 DOWN 4              # 4 終了 (mission_quit_task)
++20 A 4
++30 LEFT 4
++30 RIGHT 4
++30 A 4                 # いいえ
++30 UP 4
++20 UP 4
++20 UP 4
++20 A 4                 # 1 再開
++100 START 4            # otra vez
++30 DOWN 4
++20 DOWN 4
++20 DOWN 4
++20 A 4
++30 LEFT 4
++30 A 4                 # はい
+tail 600

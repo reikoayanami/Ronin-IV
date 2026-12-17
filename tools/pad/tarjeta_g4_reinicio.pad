@@ -1,0 +1,21 @@
+# RKO (17/11/26 14:51) — T8.7 (C): G4NJDA con SCON4_TARJETA=raw:build/t87/c/img/llena.raw (copia de solo lectura de la de build/t86/c/imagenes.py:
+# 59 bloques, llena): «本体メモリーカード画面へ» = OSResetSystem(1, 0, 1) → VUELTA AL ARRANQUE dentro del port (decisión del usuario de T8.0).
+# El arranque se para en el estado 21 «空き容量がないか…» → A → estado 11 con tres opciones (はい, いいえ, 本体メモリーカード画面へ; el cursor
+# empieza en いいえ) → abajo + A: el juego reinicia (stderr «REINICIO 1 …», «# REINICIO» en SCON4_PAD_LOG; el frame lógico sigue contando).
+# El juego vuelve a arrancar (OSGetResetCode = 0x80000000: CheckHotReset mira el disco y sigue), con la misma tarjeta, y se para otra vez en el
+# 21 → A → 11 → arriba + A (はい: seguir sin poder guardar) → 23 → título → menú principal. Con SCON4_TARJETA=ninguna el 11 solo tiene dos
+# opciones (la operación +0x46 = 1, «sin tarjeta»: la tercera sale con 0xF, 0x11 o 0x13), así que el reinicio desde el aviso necesita una
+# tarjeta puesta. Anclado al estado de la máquina de la tarjeta (mem=0x8020CD7C: lbl_8020CD78+4) y a la escena. Ritmo del port.
+ancla mem=0x8020CD7C,21 tope=400
++60 A 4
+ancla mem=0x8020CD7C,11 tope=300
++60 SY- 4               # 本体メモリーカード画面へ (abajo 1)
++60 A 4                 # → OSResetSystem(1, 0, 1): vuelta al arranque
+ancla mem=0x8020CD7C,21 tope=600
++60 A 4
+ancla mem=0x8020CD7C,11 tope=300
++60 SY+ 4               # はい
++60 A 4
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++300 -

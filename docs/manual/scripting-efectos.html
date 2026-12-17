@@ -1,0 +1,369 @@
+<!doctype html>
+<!-- RKO (14/10/26 21:26) — T5.64: subpágina 2 del scripting del Manual del port: la VM de efectos explicada para programadores -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La VM de efectos de GNT4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Maquetación: la misma del manual (columna de lectura con índice fijo a la izquierda); los diagramas de palabras y el
+   código anotado son los únicos bloques que pueden desplazarse en horizontal. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #1b2130;
+  --muted: #576173;
+  --line: #dce0e8;
+  --accent: #c7470c;
+  --accent-soft: #fbe9df;
+  --ok: #2f7d3b;
+  --ok-soft: #e3f2e5;
+  --todo: #6b7483;
+  --todo-soft: #eceef2;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d6;
+  --code-bg: #eceef3;
+  --b-grp: #c7470c;
+  --b-sub: #2f6fb3;
+  --b-op1: #2f7d3b;
+  --b-op2: #8a5a00;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+    --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+    --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+    --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --surface: #161b25; --ink: #e5e8ee; --muted: #9ba4b4; --line: #283041;
+  --accent: #ff8547; --accent-soft: #3a2216; --ok: #6fcf7f; --ok-soft: #1c3322; --todo: #8a93a3; --todo-soft: #222936;
+  --warn: #f2c14e; --warn-soft: #3a3119; --code-bg: #1c2230;
+  --b-grp: #ff8547; --b-sub: #7fb2ff; --b-op1: #6fcf7f; --b-op2: #f2c14e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+.page { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+@media (min-width: 980px) { .page { grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; } }
+main { min-width: 0; max-width: 780px; }
+nav.toc { min-width: 0; }
+@media (min-width: 980px) { nav.toc .inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); max-height: calc(100vh - 48px); overflow-y: auto; } }
+nav.toc details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; }
+@media (min-width: 980px) { nav.toc details { border: 0; background: transparent; padding: 0; } nav.toc summary { display: none; } }
+nav.toc summary { cursor: pointer; font-weight: 600; }
+nav.toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+nav.toc li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+nav.toc li a:hover, nav.toc li a:focus-visible { color: var(--ink); background: var(--todo-soft); }
+nav.toc .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; font-size: 1.05rem; margin: 0 0 6px 8px; display: none; }
+@media (min-width: 980px) { nav.toc .brand { display: block; } }
+nav.toc .back { display: inline-block; margin: 0 0 10px 8px; font-size: 0.88rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.hero { padding-block: 8px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; scroll-margin-top: 16px; }
+h3 { font-size: 1.12rem; font-weight: 600; margin: 1.8rem 0 0.5rem; text-wrap: balance; scroll-margin-top: 16px; }
+p { margin: 0.6rem 0; }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 64ch; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.25rem 0; }
+code, kbd { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 1rem 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.cmt { color: var(--muted); }
+.kw { color: var(--accent); font-weight: 500; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--todo-soft); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.analogy { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 1rem 0; padding: 0; list-style: none; }
+.analogy li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.analogy b { display: block; font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; color: var(--accent); }
+/* diagrama de una palabra de bytecode: 4 bytes big-endian */
+.word { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; margin: 1rem 0 0.4rem; min-width: 300px; }
+.wordwrap { overflow-x: auto; }
+.byte { border: 2px solid currentColor; border-radius: 6px; padding: 8px 6px; text-align: center; background: var(--surface); }
+.byte .hex { display: block; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 500; }
+.byte .lab { display: block; font-size: 0.78rem; color: var(--muted); }
+.byte.g { color: var(--b-grp); } .byte.s { color: var(--b-sub); } .byte.a { color: var(--b-op1); } .byte.b { color: var(--b-op2); }
+.bits { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: 4px; min-width: 300px; }
+.bits span { text-align: center; }
+.frame { counter-reset: paso; list-style: none; padding: 0; display: grid; gap: 8px; margin: 1rem 0; }
+.frame li { counter-increment: paso; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; margin: 0; align-items: start; }
+.frame li::before { content: counter(paso); font-family: var(--font-display); font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; text-align: center; line-height: 2rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="toc" aria-label="Índice">
+  <div class="inner">
+    <p class="brand">Scripting · 2</p>
+    <a class="back" href="../manual.html">← Manual del port</a>
+    <details open>
+      <summary>Índice</summary>
+      <ol>
+        <li><a href="#idea">La idea</a></li>
+        <li><a href="#tipos">Dos clases de efecto</a></li>
+        <li><a href="#nace">Cómo nace un efecto</a></li>
+        <li><a href="#anatomia">Anatomía de la tarea</a></li>
+        <li><a href="#frame">Qué pasa en cada frame</a></li>
+        <li><a href="#manejadores">Los 18 manejadores</a></li>
+        <li><a href="#sincro">Sincronizar con el guion</a></li>
+        <li><a href="#estela">Ejemplo: la estela de un golpe</a></li>
+        <li><a href="#hilos">Ejemplo: los hilos de Karasu</a></li>
+        <li><a href="#proyectiles">El patrón de los proyectiles</a></li>
+        <li><a href="#port">Qué falta en el port</a></li>
+        <li><a href="#interpretar">Cómo interpretarlo</a></li>
+      </ol>
+    </details>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Manual del port SCON4 · Scripting 2 de 3</div>
+  <h1>La VM de efectos</h1>
+  <p class="lede">Los efectos visuales (auras, chispas, rayos, cuerdas, estelas) tienen su propio intérprete, más pequeño que la
+  <a href="scripting-vm.html">VM SEQ</a> y pensado para animar modelos: cada efecto es una tarea con varios hilos de bytecode que
+  mueven las copias de un modelo, lanzan partículas y se terminan solos.</p>
+</header>
+
+<h2 id="idea">La idea</h2>
+<p>La VM SEQ lleva la partida: menús, personajes, golpes. Cuando un golpe necesita un destello o un aura, no lo dibuja él: crea un
+<strong>efecto</strong>, que vive por su cuenta unos frames y desaparece. Muchos efectos están escritos en un segundo bytecode que
+interpreta <code>EFT_SEQ_Exec</code> (en <code>code_800f7a88.c</code>).</p>
+<p>Si ya conoces la VM SEQ, esta te resultará familiar: hilos que ceden devolviendo NULL, operandos con descriptor, una tabla de
+manejadores indexada por el byte alto de la palabra. Las diferencias están en para qué sirve:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Aspecto</th><th>VM SEQ</th><th>VM de efectos</th></tr></thead>
+  <tbody>
+    <tr><td>Qué ejecuta</td><td>la lógica de escena, menú o personaje</td><td>la vida de un efecto visual</td></tr>
+    <tr><td>Despacho</td><td>101 grupos (<code>lbl_802103A0</code>)</td><td>19 entradas (<code>lbl_80212C40</code>), 18 en uso</td></tr>
+    <tr><td>Unidad de trabajo</td><td>hilo con 24 registros</td><td>bloque de registros con pc, espera y dos rutinas</td></tr>
+    <tr><td>Sobre qué actúa</td><td>estructuras de todo el juego</td><td>sus propias copias de modelo: «pilas» y sus «huecos» (huesos)</td></tr>
+    <tr><td>Fin</td><td>cuando no queda ningún hilo vivo</td><td>con un estado de fin (0xF0 o 0xF1) o un mensaje</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="tipos">Dos clases de efecto</h2>
+<p>No todo efecto pasa por el bytecode. En el código hay dos formas de hacer uno:</p>
+<ul>
+  <li><strong>Efectos con guion.</strong> Una tarea <code>EFT_SEQ_Exec</code> ejecuta bytecode de efectos sobre las copias de un
+  modelo. Es el caso general: auras, cambios de material, partículas.</li>
+  <li><strong>Efectos escritos en C.</strong> Una función «creadora» reserva su estado, registra un <em>GObj</em> de HSD con una
+  función de dibujo y una tarea que lo actualiza cada frame, y un liberador que lo deshace todo. Así son las estelas, los rayos y las
+  cuerdas: geometría que cambia cada frame y que el bytecode no sabría describir. Las TU de los huecos registradas en T5.64
+  (<code>code_8014849c.c</code>, <code>code_8014fdf0.c</code>, <code>code_80156bfc.c</code>, <code>code_8015f048.c</code>) están
+  llenas de este tipo de creadores.</li>
+</ul>
+
+<h2 id="nace">Cómo nace un efecto</h2>
+<p>Un efecto con guion se crea con <code>EFT_SeqTskSet(modelo, script, n1, n2, prioridad)</code>, o con
+<code>EFT_SeqTskSetMem</code> si no lleva modelo. Las dos reservan la tarea en el planificador del juego, con su prioridad. La
+llamada puede venir de tres sitios:</p>
+<ol class="frame">
+  <li><div><strong>Del guion de la partida</strong>: los grupos 0x2A (<code>EFT_*</code>) y 0x4B (efectos de personaje) de la VM SEQ.</div></li>
+  <li><div><strong>Del C del juego</strong>: un golpe que conecta, un proyectil que nace o un evento de escena.</div></li>
+  <li><div><strong>De otro efecto</strong>: el manejador 0x02 (<code>EFT_CmdTSK</code>) crea efectos hijos y deja su tarea en un
+  registro para poder mandarles mensajes.</div></li>
+</ol>
+
+<h2 id="anatomia">Anatomía de la tarea</h2>
+<p>La tarea de un efecto (struct <code>_EFTSEQ_T</code> en los nombres del DOL) guarda, entre otras cosas:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Desplaz.</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td class="num">+0x00</td><td>Flags. Por ejemplo, 4 = va ligado a un personaje; 0x10 = suspendido este frame (sus modelos se ocultan).</td></tr>
+    <tr><td class="num">+0x04</td><td>Estado: 0 = recién creado, 1 = corriendo, 0xF0 = terminar con limpieza, 0xF1 = terminar ya.</td></tr>
+    <tr><td class="num">+0x08</td><td>Personaje dueño (o 0).</td></tr>
+    <tr><td class="num">+0x0C</td><td>Escena a la que pertenece; se compara con <code>GameState+0x54</code> al recibir eventos.</td></tr>
+    <tr><td class="num">+0x10…</td><td>Punteros a los bloques de registros; su número, en +0x30.</td></tr>
+    <tr><td class="num">+0x34…</td><td>Las «pilas»: copias del modelo que el efecto anima; su número, en +0x54.</td></tr>
+  </tbody>
+</table></div>
+<p>Cada <strong>bloque de registros</strong> (<code>_tag_EFT_REG_T</code>) es el equivalente de un hilo de la VM SEQ. Sus campos con
+papel fijo:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Desplaz.</th><th>Papel</th></tr></thead>
+  <tbody>
+    <tr><td class="num">+0x60</td><td>pc del hilo.</td></tr>
+    <tr><td class="num">+0x70</td><td>Espera en frames. Un valor negativo deja el hilo parado hasta que llegue un evento.</td></tr>
+    <tr><td class="num">+0x74</td><td>pc de la rutina por frame (se ejecuta entera cada frame).</td></tr>
+    <tr><td class="num">+0x78 / +0x5C</td><td>Evento de escena que espera y pc donde reanuda cuando llega.</td></tr>
+    <tr><td class="num">+0x7C</td><td>pc de la rutina de fin (se ejecuta al terminar el efecto).</td></tr>
+  </tbody>
+</table></div>
+<p>Las copias de modelo tienen <strong>huecos</strong> de 0xB4 bytes, uno por hueso que el efecto controla: flags, tres vectores de
+cuatro floats, ángulos en radianes, una matriz 3×4 y el JObj de HSD que dibuja. Casi todo lo que hacen los manejadores grandes es
+leer y escribir esos huecos.</p>
+
+<h2 id="frame">Qué pasa en cada frame</h2>
+<p><code>EFT_SEQ_Exec(tarea, mensaje)</code> se llama una vez por frame con mensaje 0 y, aparte, cada vez que alguien manda un
+mensaje a la tarea.</p>
+<h3>Con un mensaje</h3>
+<ul>
+  <li><strong>Mensaje 1</strong>: el efecto pasa al estado 0xF1 y termina en cuanto vuelva a ejecutarse.</li>
+  <li><strong>Mensaje 0x800</strong> (un evento de escena, ver más abajo): si el evento activo es 0x3E9, el efecto termina (salvo con
+  el flag 2). Si el evento es de su escena, cada bloque que esperaba ese número de evento salta a su pc de reanudación.</li>
+</ul>
+<h3>Sin mensaje, cada frame</h3>
+<ol class="frame">
+  <li><div><strong>Estado.</strong> Un efecto recién creado pasa a «corriendo»; uno en 0xF0 o 0xF1 va directo al final.</div></li>
+  <li><div><strong>Cada bloque de registros.</strong> Con el juego en pausa, solo su rutina por frame. Si el efecto va ligado a un
+  personaje, primero mira su estado: puede suspenderse este frame o terminar. Si el bloque espera, descuenta un frame. Si no,
+  ejecuta instrucciones en cadena hasta que una devuelve NULL, igual que un hilo de la VM SEQ, y después su rutina por frame.</div></li>
+  <li><div><strong>Visibilidad.</strong> Oculta las copias del modelo si el efecto está suspendido y aplica las demás reglas de
+  visibilidad según los flags.</div></li>
+  <li><div><strong>Fin.</strong> Si el estado es de fin, hace la limpieza (salvo con el flag 1), ejecuta la rutina de fin de cada
+  bloque y libera la tarea.</div></li>
+</ol>
+
+<h2 id="manejadores">Los 18 manejadores</h2>
+<p>La palabra de instrucción tiene el mismo formato que en la VM SEQ: byte alto = manejador, siguiente = subopcode, y operandos con
+descriptor (<code>EFT_REG_CMD1/CMD2/GP</code>). Los diez primeros son el «lenguaje» y copian la VM SEQ en pequeño; los demás son
+primitivas de efectos.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th class="num">Byte</th><th>Función</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td class="num">00</td><td><code>EFT_CmdSEQ0</code></td><td>Control del hilo: ceder, terminar</td></tr>
+    <tr><td class="num">01</td><td><code>EFT_CmdSEQ1</code></td><td>Flujo: saltos, llamadas, bucles</td></tr>
+    <tr><td class="num">02</td><td><code>EFT_CmdTSK</code></td><td>Tareas: crear efectos hijos (con o sin modelo), ejecutar o mandar mensajes a una tarea, copiar registros a otra</td></tr>
+    <tr><td class="num">03-05</td><td><code>EFT_CmdI/IS/IC</code></td><td>Enteros de 32, 16 y 8 bits</td></tr>
+    <tr><td class="num">06</td><td><code>EFT_CmdF</code></td><td>Coma flotante</td></tr>
+    <tr><td class="num">07</td><td><code>EFT_CmdP</code></td><td>Punteros</td></tr>
+    <tr><td class="num">08, 09</td><td><code>EFT_CmdV/M</code></td><td>Vectores y matrices</td></tr>
+    <tr><td class="num">0A</td><td><code>fn_800F3480</code></td><td>Propiedades de los huecos en HSD: flags de JObj, materiales (MObj) y texturas (TObj)</td></tr>
+    <tr><td class="num">0B</td><td><code>fn_800EF210</code></td><td>Transformar los huecos de las copias del modelo: sus vectores, ángulos y matriz (el mayor, 16 KB)</td></tr>
+    <tr><td class="num">0C</td><td><code>fn_800EED54</code></td><td>Posiciones y ángulos de huecos desde vectores, flags por selector, matrices</td></tr>
+    <tr><td class="num">0D</td><td><code>fn_800EC934</code></td><td>Animaciones (27 subopcodes): trayectorias, direcciones al azar en un cono, vectores hacia un hueco</td></tr>
+    <tr><td class="num">0E</td><td><code>fn_800EC63C</code></td><td>Partículas: generadores de HSD (<code>psCreateGeneratorID</code> y familia)</td></tr>
+    <tr><td class="num">0F</td><td><code>return_param_3</code></td><td>Devuelve el mismo pc: un hilo que llegue aquí se queda parado para siempre</td></tr>
+    <tr><td class="num">10</td><td><code>fn_800EA538</code></td><td>46 subopcodes: esperas por condición, cámara, modelo, sonido, generadores (462 891 llamadas por ejecución larga en T5.61: el más usado)</td></tr>
+    <tr><td class="num">11</td><td><code>fn_800E9594</code></td><td>33 subopcodes: conversión de ángulos, vectores, matriz de un hueso del personaje, sonido, agua, valores al azar</td></tr>
+  </tbody>
+</table></div>
+<p>La entrada 0x12 está vacía. Todos los manejadores tienen ya C del port validado con ppcdiff: 0x00-0x09 desde T5.60, 0x0A,
+0x0C, 0x0E y 0x10 desde T5.61, y 0x0B, 0x0D y 0x11 desde T5.62.</p>
+<div class="note">Mientras un manejador era un stub, todo efecto que llegaba a él se quedaba atascado en esa instrucción,
+porque el stub devuelve NULL. En T5.61 había 330 996 llamadas así al 0x0B: cada efecto con guion se congelaba en su primera
+transformación.</div>
+
+<h2 id="sincro">Sincronizar con el guion</h2>
+<p>Un ataque especial necesita que el aura empiece justo cuando la cámara llega al personaje, o que la explosión salga en el frame
+del impacto. Las dos VM se coordinan con <strong>eventos de escena</strong>:</p>
+<ol class="frame">
+  <li><div>El guion SEQ ejecuta 2A/00 con un número de evento. <code>fn_800E9518</code> llama al manejador de ese evento, que
+  coloca el sujeto y la cámara (<code>GameState+0x860</code> y siguientes) y anota el evento activo en <code>GameState+0x58</code>.</div></li>
+  <li><div>El manejador envía el mensaje <strong>0x800</strong> a las tareas de prioridad 0x10, la que usan los efectos.</div></li>
+  <li><div>Cada efecto de esa escena mira el evento. El bloque de registros que lo esperaba salta a su pc de reanudación
+  (+0x5C) y sigue su animación desde ahí.</div></li>
+</ol>
+<p>Por eso un manejador de eventos sin portar es tan dañino. Si devuelve NULL, el hilo SEQ repite el evento cada frame, el mensaje
+0x800 se reenvía sin parar y los efectos no pasan nunca del punto de sincronía. Varios tramos (T5.55, T5.56, T5.62, T5.63, T5.64) han ido
+portando estos manejadores uno a uno según aparecían.</p>
+
+<h2 id="estela">Ejemplo: la estela de un golpe</h2>
+<p>Un efecto escrito en C, portado en T5.63 y T5.64, que muestra el patrón completo:</p>
+<ul>
+  <li><strong>Nace</strong> con <code>fn_8010F304</code>, que llama la creación de proyectiles (<code>fn_801083D0</code>), solo si
+  la opción de estelas está activa (bit 0x8 de <code>MenuCursor+4</code>). Reserva una tarea de un pool, de prioridad 0x10, y un
+  GObj que la lleva como datos de usuario.</li>
+  <li><strong>Cada frame</strong>, la tarea (<code>fn_8010EF74</code>) guarda en una lista enlazada de nodos el punto actual y el
+  anterior de los huesos del proyectil que sigue la estela, y el GObj la dibuja con <code>fn_8010EC40</code>, <code>fn_8010EA6C</code> y
+  <code>fn_8010DB34</code>, que generan su geometría con GX.</li>
+  <li><strong>Muere</strong> con su liberador, <code>fn_8010DAF4</code>, que devuelve el búfer de puntos y la tarea a sus pools.
+  En la ejecución larga de 36 000 frames se crean y se liberan 144 estelas.</li>
+</ul>
+<p>El dibujo GX está portado y validado contra el asm, incluida la FIFO de GX, pero el port aún no pinta nada en pantalla: esos
+comandos van a un shim. Lo que sí se comprueba es que el juego genera exactamente los mismos vértices que la consola.</p>
+
+<!-- RKO (28/10/26 21:30) — T5.75: dos ejemplos más de efectos escritos en C (los hilos de Karasu y la estela de chakra de Lee) y el patrón de los proyectiles -->
+<h2 id="hilos">Ejemplo: los hilos de Karasu</h2>
+<p>La técnica de Karasu, la marioneta de Kankurō, tira de hilos de chakra hacia el rival. Es un efecto escrito en C entero, portado en
+T5.75 (14 funciones de <code>code_8011de50.c</code>), y enseña el patrón completo de los efectos grandes:</p>
+<ul>
+  <li><strong>Nace</strong> con <code>fn_80122298</code>: reserva una tarea (su proceso es <code>fn_80121DF8</code>), un GObj para
+  el dibujo y un pool de hilos repartido en <strong>tres listas enlazadas</strong>: libres, activos y acabados.</li>
+  <li><strong>Lanza hilos</strong> con <code>fn_80121120</code>. Cada hilo sale de la lista de libres y su destino depende del
+  tipo: el rival, el compañero de <code>+0x954</code> o un hueso del propio modelo.</li>
+  <li><strong>Cada frame</strong>, <code>fn_8011FD54</code> mueve los hilos por fases: vuelo con curvas de Bézier de grado 2 y 3,
+  tendido y caída hasta el suelo. <code>fn_80121C84</code> lleva los contadores y decide cuándo acaba un hilo;
+  <code>fn_80121C34</code> pasa los activos a la lista de acabados.</li>
+  <li><strong>Escucha al script:</strong> el proceso de la tarea atiende los mensajes 1, 0x100 y 0x800. Con el 0x800 de un evento
+  de escena, el efecto sabe en qué momento de la técnica está.</li>
+  <li><strong>Se dibuja</strong> en el pase 2 del GObj (<code>fn_8011FC04</code>): prepara el estado de GX (<code>fn_8011FA04</code>)
+  y pinta cada hilo como una tira de <code>GX_QUADS</code> (<code>fn_8011EBDC</code>).</li>
+  <li><strong>Muere</strong> con <code>fn_8011EB9C</code>, que devuelve el pool y la tarea.</li>
+</ul>
+<p>La estela de chakra de Lee, Orochimaru y Tenten (<code>code_80124ec4.c</code>) es igual en lo esencial: elementos sacados de una
+lista de libres, un paso por frame con nueve estados (<code>fn_80125C70</code>) y un dibujo de cuadriláteros cuya anchura va a los
+dos lados de la normal. Hay un detalle que importa al portar: el paso por frame devuelve cuántos elementos siguen vivos, y con 0 la
+tarea se termina. Mientras era un stub, el efecto moría en el primer frame y su dibujo no se ejecutaba nunca; al darle C, el dibujo
+pasa a ejecutarse cada frame y hay que portarlo en el mismo tramo.</p>
+
+<h2 id="proyectiles">El patrón de los proyectiles</h2>
+<p>Muchas técnicas lanzan un objeto: el proyectil de Kiba y Akamaru, la arena de Gaara, el de Jiraiya, Sarutobi, Kidōmaru, Kisame o
+Zabuza, los j.X de Temari y Sasuke. Cada uno tiene su función, pero todas siguen la misma máquina de estados, guardada en el propio
+proyectil:</p>
+<ol class="frame">
+  <li><div><strong>0, nace:</strong> toma la matriz de un hueso del dueño, se coloca en él, fija su velocidad y lanza su generador de
+  partículas.</div></li>
+  <li><div><strong>0xA, vuela o se posa:</strong> sigue al hueso o avanza, frena (Kiba multiplica la velocidad por 0,955 cada frame)
+  y, al tocar el suelo, cambia de estado. El j.X de Temari lanza aquí el evento de escena 5.</div></li>
+  <li><div><strong>0xB y 0xC, golpea:</strong> según el proyectil, aplica el impacto (Sarutobi le añade un ruido de ±4) o
+  toca campos del dueño (Gaara).</div></li>
+  <li><div><strong>0xEF, 0xF0 y 0xF1, termina</strong> (en el de Kidōmaru, por ejemplo): se libera.</div></li>
+</ol>
+<p>Las cajas de golpe de estos objetos no están en la ficha del personaje, sino en su nodo +0x58. <!-- RKO (13/11/26 20:40) -->Desde T7.23 el visor
+las pinta (sobre la imagen y en el visor 2D): la caja 1 es la de choque entre proyectiles y las demás golpean a los luchadores.</p>
+
+<h2 id="port">Qué falta en el port</h2>
+<ul>
+  <li><strong>Los dibujos de los efectos escritos en C</strong> de las TU de huecos (por ejemplo <code>fn_80155DFC</code>, la
+  cuerda, con 108 180 llamadas por ejecución larga). Sin ellos los efectos viven y se terminan bien, pero no generan geometría.</li>
+  <li><s>Los manejadores de eventos de escena</s>: desde T5.75 la tabla <code>lbl_80212868</code> no tiene ningún stub. Los efectos
+  y proyectiles que alcanzan las técnicas de chakra de los 58 personajes también están portados; quedan los que solo alcanzan otros
+  modos de juego (historia, misiones), que se inventarían en T5.76.</li>
+  <li><strong>Una herramienta para volcar el bytecode de efectos</strong>, como <code>seq_dump.py</code> para los scripts SEQ.</li>
+</ul>
+
+<h2 id="interpretar">Cómo interpretarlo</h2>
+<ul>
+  <li><strong>Un efecto es una corrutina que anima huesos.</strong> Casi todo su bytecode es «mueve el hueco n a tal sitio, espera,
+  cambia el material, lanza partículas, espera al evento X».</li>
+  <li><strong>Cuando algo visual va desfasado</strong> respecto al golpe, busca la cadena evento de escena → mensaje 0x800 →
+  pc de reanudación del bloque.</li>
+  <li><strong>Para saber quién creó un efecto</strong>, mira su tarea: el personaje en +0x8, la escena en +0xC y la prioridad 0x10.
+  Si no es una tarea <code>EFT_SEQ_Exec</code> sino un GObj con función de dibujo propia, es un efecto escrito en C y su lógica está
+  entera en su creadora y su tarea.</li>
+</ul>
+
+<footer>
+  <p>Subpágina 2 del scripting, escrita en T5.64 (14/10/26) y ampliada en T5.75 (28/10/26). Anterior: <a href="scripting-vm.html">1 · La VM SEQ</a>. Siguiente:
+  <a href="scripting-personaje.html">3 · El script de un personaje</a> (acciones, golpes y la zona <code>ChrP</code>). <a href="../manual.html">Volver al
+  manual</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

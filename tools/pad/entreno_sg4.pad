@@ -1,0 +1,20 @@
+# RKO (25/10/26 09:00) — T7.12 (tools/jugar.sh): menús hasta el entrenamiento de SCON4 (スリーマンセル convertido en 1 contra 1; de tools/pad/fd_golpe_sg4.pad, sin
+# las opciones ni los ataques); P1 = 9 y el muñeco. fd_pj.py --anillo sg4 cambia el personaje. Tras el guion, el mando.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): menú principal: Practice = 2 abajo (antes 4) + 84 frames de espera; el resto, igual (mapa y comprobación: build/t577/p5/).
+@200 START 5             # título → menú principal
+repeat 2
++40 SY- 4               # 2 abajo desde Battle Mode: Practice (練習, menú 4)
+end
++84 -                   # lo que duraban los otros 2 pasos del menú de 6 (2 × 44): lo demás cae en los mismos frames
++40 A 4
++60 A 4                 # submenú en スリーマンセル (modo 7): SCON4 lo convierte en 1 contra 1 con la pausa normal
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en la lista → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8, nar)
++150 A 4
++150 A 4                # combate: escena 6 hacia el 1250-2070 según la casilla, libres ~190 frames después
+@2280 -
+tail 0

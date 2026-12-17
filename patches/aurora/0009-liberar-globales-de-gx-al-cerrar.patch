@@ -1,0 +1,28 @@
+# RKO (11/11/26 18:30) — T7.20 (ORQ): parche 9 de aurora: gx::shutdown libera TODOS los objetos de WebGPU globales de lib/gx/gx.cpp
+# (g_emptyTextureBindGroup, la textura/vista/sampler vacíos y el pipeline layout), no solo el layout de texturas.
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001-0008. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: sin esto, g_emptyTextureBindGroup sobrevivía a aurora_shutdown con la última referencia al Device de Dawn; lo
+# soltaba el destructor estático de C++ después de exit() y con él se destruía la instancia de Vulkan. Para entonces las
+# capas cargadas después del arranque (MangoHud, por dlopen en vkCreateInstance) ya habían destruido su propio estado
+# (sus destructores se registran después, así que corren antes): SIGSEGV en el vkDestroyInstance de libMangoHud.so al
+# salir (rc 139). Visto en la sesión de T7.20 con MangoHUD (todas las salidas) y reproducido oculto con MANGOHUD=1;
+# con el parche, rc 4 (la salida normal por SCON4_MAX_FRAMES). Sin MangoHUD no fallaba. No cambia nada de lo que se dibuja.
+--- a/lib/gx/gx.cpp
++++ b/lib/gx/gx.cpp
+@@ -610,6 +610,14 @@
+ 
+ void shutdown() noexcept {
+   // TODO we should probably store this all in g_state.gx instead
++  // SCON4 (T7.20): release every device-owned global here. Left alive, the last one is destroyed by the C++ static
++  // destructors after exit(), which destroys the Vulkan instance after layers loaded later (MangoHud) have already torn
++  // down their own state: SIGSEGV in the layer's vkDestroyInstance.
++  g_emptyTextureBindGroup = {};
++  sEmptyTextureView = {};
++  sEmptyTexture = {};
++  sEmptySampler = {};
++  sPipelineLayout = {};
+   sTextureBindGroupLayout = {};
+   for (auto& item : g_gxState.textures) {
+     item.ref.reset();

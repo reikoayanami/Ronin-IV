@@ -1,0 +1,29 @@
+# RKO (17/11/26 14:47) — T8.7 (C): G4NJDA con SCON4_TARJETA=ref: la tarjeta CONSERVA su imagen en el reinicio en caliente. ゲーム設定 → メモリーカード →
+# セーブ → はい → estado 17 «セーブデータを作成しますか？» → はい → «セーブ中です» (10: crea y escribe NARUTO4_DATA_sys, en memoria: con ref
+# nada va al disco). Después, B + X + START más de 30 frames (pad0.c: GameState+0xC74 |= 0x10) → fn_80012140(0) → OSResetSystem(0, 0, 0) →
+# vuelta al arranque (stderr «REINICIO 1 …»; el frame lógico sigue contando). El arranque nuevo LEE la partida guardada antes (estado 9, que
+# no llega a verse en el gancho del mando) y sigue sin mensajes → título → menú: el ancla mem=0x80224B88,0x10001 es una palabra de la partida
+# en la memoria del juego (lbl_80224B58+0x30) que el arranque con ref deja a 0 y la RAM del reinicio también: solo la pone la lectura (medido:
+# la partida en RAM tras el reinicio = la de antes salvo +0x20 y el contador de +0x1604, que siguió contando después de guardar). Anclado al
+# estado de la máquina de la tarjeta (mem=0x8020CD7C) y al menú (menu=1,29). Ritmo del port.
+ancla escena=3 tope=400
++112 START 5            # título → menú principal
++96 SY+ 4               # ゲーム設定 (arriba 1)
++96 A 4
++576 SX+ 4              # メモリーカード (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 A 4                # セーブ → はい → 作成: はい
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,17 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 B,X,START 36       # el reinicio con botones (B + X + START más de 30 frames: reinicia en el 31.º o 32.º)
+ancla mem=0x80224B88,0x10001 tope=900   # la partida leída de la tarjeta conservada
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++300 -

@@ -1,0 +1,7 @@
+# RKO (05/11/26 21:53) — T7.15 (C): estado 2 de docs/f7/verificacion.md §2.6, SG4JDA SIN MANDO: el título quieto («PRESS START BUTTON» y el rayo
+# del fondo). En Dolphin la escena 3 llega en el 198 y el título se queda quieto hacia el 450 (≈ +250: carga sus ficheros dentro de
+# la escena 3); en el port, escena 3 en el 73 y quieto desde ≈ +107. Por eso el estado va en +400 y no en el +120 de la propuesta
+# (en +120 Dolphin aún está con el logotipo entrando). Antes de la demo en los dos (port: +707 en G4NJDA).
+# Ancla 0 = escena 3. Estado 2 = ancla 0 + 400.
+ancla escena=3 tope=3000
++600 -

@@ -1,0 +1,302 @@
+# RKO (06/11/26 17:03) — T7.17 (B, encargo del antiparpadeo): parche 8 de aurora: el filtro vertical de las copias del EFB (GXSetCopyFilter,
+# el «antiparpadeo»), como opción APAGADA por defecto, y la presentación de una copia en vez del EFB. Va encima de 0001-0007 (toca
+# la función sample_efb de lib/gfx/tex_copy_conv.cpp, que cambian el 0005 y el 0006; no toca lib/gx/gx_shared.cpp).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001-0007. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Qué hace la consola: GXSetCopyFilter deja 7 coeficientes de 6 bits en BP 0x53 (0-3) y 0x54 (4-6) y el hardware los aplica en
+# TODAS las copias del EFB (al XFB y a textura): fila de arriba = c0 + c1, la suya = c2 + c3 + c4, la de abajo = c5 + c6, cada
+# muestra en 8 bits, suma >> 6 y tope 255; el alfa, el de su fila. SCON4 manda 8,8,10,12,10,8,8 (16/32/16). aurora no lo hacía
+# (GXSetCopyFilter vacío; el BP llegaba solo a bpRegCache), igual que Dolphin 2606 por defecto (DisableCopyFilter=True).
+# Semántica de Dolphin (GPL-2.0+, espejo ModernGekko 10f7ac4f; solo leída, no se copia código): TextureCacheBase.cpp
+# (GetRAMCopyFilterCoefficients, el recorte clamp_top/clamp_bottom de CopyEFBToCacheEntry) y TextureConverterShaderGen.cpp.
+#
+# Cambios:
+#  - GX_AURORA_SET_COPY_FILTER (0x0043, u8): enciende el filtro (g_gxState.copyFilter; persiste). Apagado = todo como antes: los
+#    uniformes del filtro van a 0 y sample_efb sigue por el camino de siempre (mismas capturas, md5).
+#  - resolve_pass_into (recording.cpp): con el filtro, los pesos de BP 0x53/0x54 en los uniformes de la conversión (Uniforms crece
+#    de 32 a 48 bytes), el paso de una fila LÓGICA (K filas del host a escala K; Dolphin con «Scaled EFB Copy» usa una fila del
+#    host) y el rango de filas que puede leer: con los bits 0-1 del BP 0x52 (que guarda bp_efb_copy en g_gxState.copyClamp),
+#    el rectángulo de la copia; sin ellos, el EFB entero (el hardware lee lo que haya; Dolphin, la fila del borde).
+#    La copia con filtro pasa siempre por el sombreador (encoding.cpp: nunca la copia directa de textura a textura).
+#  - sample_efb (tex_copy_conv.cpp): sample_efb_filtered = tres filas (cada una, la media de la huella del texel del 0006 con
+#    la fila desplazada y recortada), truncadas a 8 bits, pesos, >> 6, tope 255. Sin el desbordamiento de Dolphin con suma ≥ 128
+#    (SCON4 suma 64).
+#  - GX_AURORA_PRESENT_COPY (0x0044, u64 clave): este frame se presenta esa copia del EFB en vez del EFB (aurora.cpp, end_frame,
+#    tras vaciar la FIFO; resample_present_source con otra fuente en webgpu/gpu.cpp). El port la usa para la copia «al XFB»: gxtrad
+#    no manda la copia de pantalla a aurora (termina el frame), así que con el filtro el port copia el EFB entero a RGBA8 con la
+#    pinza arriba y abajo (como GXCopyDisp del juego) y la presenta (port/src/gfx/aurora_comun.cpp, presentar_copia).
+# Medido (port con SCON4_VENTANA_ANTIPARPADEO=1 frente al FIFO Player de Dolphin con DisableCopyFilter=False, OGL manual, 1×):
+# vuelo de cámara 0,9968 (sin filtro frente a Dolphin sin filtro: 0,9954), combate quietos 0,9985 (0,9980), título 0,9994 (0,9994).
+diff --git a/include/dolphin/gx/GXAurora.h b/include/dolphin/gx/GXAurora.h
+--- a/include/dolphin/gx/GXAurora.h
++++ b/include/dolphin/gx/GXAurora.h
+@@ -99,6 +99,19 @@
+ #define GX_AURORA_SET_DRAWS_BLOCKING 0x0042
+ 
+ /**
++ * SCON4 (T7.17): the vertical (deflicker) copy filter of GXSetCopyFilter, as the hardware applies it to every EFB copy:
++ * the 7 coefficients of BP 0x53/0x54 combined into rows above / current / below (Dolphin's RAM copy coefficients), one
++ * logical EFB row apart, clamped as the copy's BP 0x52 bits 0-1 say. Followed by a u8 boolean; off by default.
++ */
++#define GX_AURORA_SET_COPY_FILTER 0x0043
++
++/**
++ * SCON4 (T7.17): present the EFB copy texture with this key (u64, as GX_AURORA_LOAD_COPY_DEST) at the end of this frame
++ * instead of the EFB (the display copy, e.g. with the copy filter). Only for the current frame.
++ */
++#define GX_AURORA_PRESENT_COPY 0x0044
++
++/**
+  * Asynchronous readback of EFB points.
+  *
+  * Command format:
+diff --git a/lib/aurora.cpp b/lib/aurora.cpp
+--- a/lib/aurora.cpp
++++ b/lib/aurora.cpp
+@@ -271,6 +271,17 @@
+   auto imguiDrawData = imgui::freeze();
+ 
+   const auto& presentSource = webgpu::present_source();
++  // SCON4 (T7.17): GX_AURORA_PRESENT_COPY: this frame shows that EFB copy (e.g. the display copy with the copy filter);
++  // read after the FIFO drain, so the FIFO thread is idle
++  webgpu::TextureWithSampler presentCopy{};
++  if (gx::g_gxState.presentCopy != nullptr) {
++    const auto it = gx::g_gxState.copyTextures.find(gx::g_gxState.presentCopy);
++    if (it != gx::g_gxState.copyTextures.end() && it->second) {
++      const auto& h = it->second.handle;
++      presentCopy = {h->texture, h->sampleTextureView, h->size, h->format, presentSource.sampler};
++    }
++    gx::g_gxState.presentCopy = nullptr;
++  }
+   const auto viewport = webgpu::calculate_present_viewport(webgpu::g_graphicsConfig.surfaceConfiguration.width,
+                                                            webgpu::g_graphicsConfig.surfaceConfiguration.height,
+                                                            presentSource.size.width, presentSource.size.height);
+@@ -285,7 +296,7 @@
+   }
+ #endif
+ 
+-  gfx::end_frame([rmlBindGroup = std::move(rmlBindGroup), rmlOverlay, viewport,
++  gfx::end_frame([rmlBindGroup = std::move(rmlBindGroup), rmlOverlay, viewport, presentCopy = std::move(presentCopy),
+                   imguiDrawData = std::move(imguiDrawData)](
+                      wgpu::CommandEncoder& encoder, std::vector<gfx::AfterSubmitCallback> afterSubmitCallbacks) {
+     wgpu::Texture currentTexture;
+@@ -311,7 +322,8 @@
+       if (rmlBindGroup && !rmlOverlay) {
+         presentBindGroup = rmlBindGroup;
+       } else {
+-        const auto& resampledSource = webgpu::resample_present_source(encoder, viewport);
++        const auto& resampledSource = presentCopy.view ? webgpu::resample_present_source(encoder, viewport, presentCopy)
++                                                       : webgpu::resample_present_source(encoder, viewport);
+         presentBindGroup = webgpu::create_copy_bind_group(resampledSource);
+       }
+       {
+diff --git a/lib/gfx/encoding.cpp b/lib/gfx/encoding.cpp
+--- a/lib/gfx/encoding.cpp
++++ b/lib/gfx/encoding.cpp
+@@ -271,7 +271,7 @@
+         passInfo.resolveTarget->format == passInfo.colorAttachments[SceneColorAttachmentIndex].format;
+     if (needsConversion) {
+       tex_copy_conv::run(cmd, convReq);
+-    } else if (needsScaling || needsOpaqueAlpha || !sameFormat) {
++    } else if (needsScaling || needsOpaqueAlpha || !sameFormat || passInfo.resolveFiltered) { // SCON4 (T7.17): filter
+       tex_copy_conv::blit(cmd, convReq);
+     } else {
+       const webgpu::gpu_prof::Zone zone{cmd, "EFB copy"};
+diff --git a/lib/gfx/frame_packet.hpp b/lib/gfx/frame_packet.hpp
+--- a/lib/gfx/frame_packet.hpp
++++ b/lib/gfx/frame_packet.hpp
+@@ -95,6 +95,7 @@
+   GXPixelFmt resolveSourceFormat = GX_PF_RGBA6_Z24;
+   ClipRect resolveRect;
+   Range resolveUniformRange;
++  bool resolveFiltered = false; // SCON4 (T7.17): the copy filter is on (always through the conversion shader)
+   wgpu::Texture snapshotColorDst;
+   wgpu::TextureView snapshotDepthDst;
+   wgpu::Texture snapshotNormalDst;
+diff --git a/lib/gfx/recording.cpp b/lib/gfx/recording.cpp
+--- a/lib/gfx/recording.cpp
++++ b/lib/gfx/recording.cpp
+@@ -858,11 +858,32 @@
+   prevPass.resolveSourceFormat = sourceFormat;
+   const auto srcW = static_cast<float>(prevPass.colorAttachments[SceneColorAttachmentIndex].size.width);
+   const auto srcH = static_cast<float>(prevPass.colorAttachments[SceneColorAttachmentIndex].size.height);
+-  const tex_copy_conv::Uniforms uniforms{
++  tex_copy_conv::Uniforms uniforms{
+       .offset = {static_cast<float>(rect.x) / srcW, static_cast<float>(rect.y) / srcH},
+       .scale = {static_cast<float>(rect.width) / srcW, static_cast<float>(rect.height) / srcH},
+       .opaqueAlpha = !gx::efb_has_alpha(sourceFormat),
+   };
++  // SCON4 (T7.17): the vertical copy filter (GX_AURORA_SET_COPY_FILTER), with the game's coefficients (BP 0x53: 0-3,
++  // BP 0x54: 4-6, 6 bits each) combined as Dolphin does (GetRAMCopyFilterCoefficients: 0+1 above, 2+3+4 current, 5+6
++  // below). One logical row = K host rows; without the clamp bits of BP 0x52 the rows may leave the copy rectangle (up to
++  // the edges of the EFB: the hardware reads whatever is there).
++  prevPass.resolveFiltered = gx::g_gxState.copyFilter;
++  if (gx::g_gxState.copyFilter) {
++    const u32 v0 = gx::g_gxState.bpRegCache[0x53], v1 = gx::g_gxState.bpRegCache[0x54];
++    const auto c = [](u32 v, u32 i) { return (v >> (6 * i)) & 0x3Fu; };
++    uniforms.vfilter = {c(v0, 0) + c(v0, 1), c(v0, 2) + c(v0, 3) + c(v1, 0), c(v1, 1) + c(v1, 2)};
++    if (uniforms.vfilter[0] == 0 && uniforms.vfilter[1] == 0 && uniforms.vfilter[2] == 0) {
++      prevPass.resolveFiltered = false; // all zero: black copy on hardware, here the old path (never used by SCON4)
++    }
++    const auto [logW, logH] = gx::logical_fb_size();
++    const auto [tgtW, tgtH] = get_render_target_size();
++    const float hostRow = logH != 0 && tgtH != 0 ? static_cast<float>(tgtH) / static_cast<float>(logH) : 1.f;
++    uniforms.rowStep = hostRow / srcH;
++    const float top = (gx::g_gxState.copyClamp & 1u) ? static_cast<float>(std::max(rect.y, 0)) : 0.f;
++    const float bottom = (gx::g_gxState.copyClamp & 2u) ? static_cast<float>(std::min(rect.y + rect.height, static_cast<int32_t>(srcH))) : srcH;
++    uniforms.clampY = {(top + 0.5f) / srcH, (bottom - 0.5f) / srcH};
++    (void)logW, (void)tgtW;
++  }
+   prevPass.resolveUniformRange = push_uniform(uniforms);
+   enqueue_pass(current_frame_packet(), g_recorder.currentRenderPass);
+ 
+diff --git a/lib/gfx/tex_copy_conv.cpp b/lib/gfx/tex_copy_conv.cpp
+--- a/lib/gfx/tex_copy_conv.cpp
++++ b/lib/gfx/tex_copy_conv.cpp
+@@ -36,6 +36,11 @@
+     offset: vec2f,
+     scale: vec2f,
+     opaqueAlpha: u32,
++    vf0: u32,
++    vf1: u32,
++    vf2: u32,
++    clampY: vec2f,
++    rowStep: f32,
+ };
+ @group(0) @binding(2) var<uniform> ubuf: Uniforms;
+ 
+@@ -62,7 +67,38 @@
+     return out;
+ }
+ 
++// SCON4 (T7.17): copy filter (GX_AURORA_SET_COPY_FILTER). Like Dolphin's copy shaders (TextureConverterShaderGen):
++// rows above / current / below, each sample truncated to 8 bits, weighted by the combined coefficients, >> 6 and
++// clamped to 255; alpha from the current row. The rows are one logical EFB row apart and read inside clampY (BP 0x52
++// bits 0-1). With the 2x2 box (half-scale copy) each row sample is the box average of its footprint, shifted one row.
++fn box_efb_rows(uv: vec2f, dy: f32) -> vec4f {
++    let fp = vec2f(abs(dpdx(uv.x)), abs(dpdy(uv.y))) * vec2f(textureDimensions(src));
++    let n = vec2u(clamp(ceil(fp - vec2f(0.001)), vec2f(1.0), vec2f(8.0)));
++    let paso = vec2f(abs(dpdx(uv.x)), abs(dpdy(uv.y))) / vec2f(n);
++    var acc = vec4f(0.0);
++    for (var j = 0u; j < n.y; j++) {
++        for (var i = 0u; i < n.x; i++) {
++            let o = (vec2f(f32(i), f32(j)) + 0.5) * paso - 0.5 * paso * vec2f(n);
++            let p = uv + o + vec2f(0.0, dy);
++            acc += textureSampleLevel(src, src_samp, vec2f(p.x, clamp(p.y, ubuf.clampY.x, ubuf.clampY.y)), 0.0);
++        }
++    }
++    return floor(acc / f32(n.x * n.y) * 255.0 + 0.001);
++}
++
++fn sample_efb_filtered(uv: vec2f) -> vec4f {
++    let up = box_efb_rows(uv, -ubuf.rowStep);
++    let mid = box_efb_rows(uv, 0.0);
++    let down = box_efb_rows(uv, ubuf.rowStep);
++    let rgb = min(floor((up.rgb * f32(ubuf.vf0) + mid.rgb * f32(ubuf.vf1) + down.rgb * f32(ubuf.vf2)) / 64.0),
++                  vec3f(255.0)) / 255.0;
++    return vec4f(rgb, select(mid.a / 255.0, 1.0, ubuf.opaqueAlpha != 0u));
++}
++
+ fn sample_efb(uv: vec2f) -> vec4f {
++    if ((ubuf.vf0 | ubuf.vf1 | ubuf.vf2) != 0u) {
++        return sample_efb_filtered(uv);
++    }
+     // SCON4 (T7.17): box average of the texel footprint when the copy shrinks more than 1:1 (n x n bilinear taps at the
+     // centres of n x n subcells; n = 1 keeps the single sample), then 8 bits truncated, as Dolphin's copy shaders
+     let fp = vec2f(abs(dpdx(uv.x)), abs(dpdy(uv.y))) * vec2f(textureDimensions(src));
+diff --git a/lib/gfx/tex_copy_conv.hpp b/lib/gfx/tex_copy_conv.hpp
+--- a/lib/gfx/tex_copy_conv.hpp
++++ b/lib/gfx/tex_copy_conv.hpp
+@@ -17,9 +17,15 @@
+   Vec2<float> offset;
+   Vec2<float> scale{1.f, 1.f};
+   uint32_t opaqueAlpha = 0;
+-  std::array<uint32_t, 3> _pad{};
++  // SCON4 (T7.17): copy filter (GX_AURORA_SET_COPY_FILTER): weights of the rows above / current / below (BP 0x53/0x54
++  // combined, sum 64); all zero = off (the shader takes the old path). clampY: uv.y range the filter rows may read;
++  // rowStep: uv.y of one logical EFB row.
++  std::array<uint32_t, 3> vfilter{};
++  Vec2<float> clampY{};
++  float rowStep = 0.f;
++  uint32_t _pad = 0;
+ };
+-static_assert(sizeof(Uniforms) == 32);
++static_assert(sizeof(Uniforms) == 48);
+ 
+ struct ConvRequest {
+   GXTexFmt fmt;
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -686,6 +686,10 @@
+       g_gxState.drawsBlocking = blocking;
+       g_gxState.dirty |= DirtyPipeline;
+     }
++  } else if (subCmd == GX_AURORA_SET_COPY_FILTER) { // SCON4 (T7.17)
++    g_gxState.copyFilter = reader.read<u8>() != 0;
++  } else if (subCmd == GX_AURORA_PRESENT_COPY) { // SCON4 (T7.17)
++    g_gxState.presentCopy = reinterpret_cast<const void*>(reader.read<u64>());
+   } else if (subCmd == GX_AURORA_LOAD_COPY_SRC) {
+     const s32 left = reader.read<s32>();
+     const s32 top = reader.read<s32>();
+diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -416,6 +416,10 @@
+ 
+   // Cache state
+   bool drawsBlocking = false;
++  // SCON4 (T7.17): copy filter (GX_AURORA_SET_COPY_FILTER), clamp bits of the last BP 0x52 and the copy to present
++  bool copyFilter = false;
++  u8 copyClamp = 0;
++  const void* presentCopy = nullptr;
+   std::array<gfx::TextureBind, MaxTextures> textures;
+   u16 lastVtxSize = 0;
+   GXVtxFmt lastVtxFmt = GX_MAX_VTXFMT;
+diff --git a/lib/gx/regs.cpp b/lib/gx/regs.cpp
+--- a/lib/gx/regs.cpp
++++ b/lib/gx/regs.cpp
+@@ -277,6 +277,7 @@
+ // EFB copy trigger (0x52)
+ void bp_efb_copy(u8, u32 value) noexcept {
+   const bool clear = reg_get(value, 1, 11) != 0;
++  g_gxState.copyClamp = static_cast<u8>(reg_get(value, 2, 0)); // SCON4 (T7.17): clamp_top / clamp_bottom of the copy filter
+   if (reg_get(value, 1, 14) != 0) {
+     Log.warn("STUB: display copy is not implemented");
+   } else {
+diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
+--- a/lib/webgpu/gpu.cpp
++++ b/lib/webgpu/gpu.cpp
+@@ -664,11 +664,16 @@
+ }
+ 
+ const TextureWithSampler& resample_present_source(const wgpu::CommandEncoder& encoder, const Viewport& viewport) {
+-  const auto& source = present_source();
++  return resample_present_source(encoder, viewport, present_source());
++}
++
++const TextureWithSampler& resample_present_source(const wgpu::CommandEncoder& encoder, const Viewport& viewport,
++                                                  const TextureWithSampler& source) {
+   const uint32_t width = viewport_extent(viewport.width);
+   const uint32_t height = viewport_extent(viewport.height);
++  // SCON4 (T7.17): the resampled buffer has the EFB's format (create_render_texture), not the source's
+   if (!g_resampledFrameBuffer.view || g_resampledFrameBuffer.size.width != width ||
+-      g_resampledFrameBuffer.size.height != height || g_resampledFrameBuffer.format != source.format) {
++      g_resampledFrameBuffer.size.height != height || g_resampledFrameBuffer.format != present_source().format) {
+     g_resampledFrameBuffer = create_render_texture(width, height, false);
+   }
+ 
+diff --git a/lib/webgpu/gpu.hpp b/lib/webgpu/gpu.hpp
+--- a/lib/webgpu/gpu.hpp
++++ b/lib/webgpu/gpu.hpp
+@@ -76,6 +76,9 @@
+ Viewport calculate_present_viewport(uint32_t surface_width, uint32_t surface_height, uint32_t content_width,
+                                     uint32_t content_height) noexcept;
+ const TextureWithSampler& resample_present_source(const wgpu::CommandEncoder& encoder, const Viewport& viewport);
++// SCON4 (T7.17): the same, from another texture (GX_AURORA_PRESENT_COPY: an EFB copy instead of the EFB)
++const TextureWithSampler& resample_present_source(const wgpu::CommandEncoder& encoder, const Viewport& viewport,
++                                                  const TextureWithSampler& source);
+ void draw_clear(const wgpu::RenderPassEncoder& pass, bool clearColor, bool clearAlpha, bool clearDepth,
+                 const Vec4<float>& clearColorValue, float clearDepthValue);
+ 

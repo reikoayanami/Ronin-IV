@@ -1,0 +1,13 @@
+# RKO (16/11/26 17:50) — T8.6 (C): G4NJDA con SCON4_TARJETA=raw:build/t86/c/img/llena.raw (59 bloques, todos de un .gci sintético «ZZZZ99»). Arranque: estado 21
+# «空き容量がないか / ファイル数のせいげんをこえてしまいます / セーブするには…» (espera) → A → 11 con tres opciones (はい, いいえ, 本体メモリーカード画面へ;
+# cursor en いいえ) → arriba + A (はい) → 23 → título. (本体メモリーカード画面へ = OSResetSystem: no se pulsa.)
+# La imagen la genera build/t86/c/imagenes.py en build/t86/c/img/ (no se versiona; las de la partida salen de la batería de
+# referencia). Escenario extra de la batería (build/t86/c/escenarios.tsv). Anclado al estado de la máquina de la tarjeta (mem=0x8020CD7C). Ritmo del port.
+ancla mem=0x8020CD7C,21 tope=300
++60 A 4
+ancla mem=0x8020CD7C,11 tope=300
++60 SY+ 4               # はい: seguir sin poder guardar
++60 A 4
+ancla escena=3 tope=600
++112 START 5
++300 -

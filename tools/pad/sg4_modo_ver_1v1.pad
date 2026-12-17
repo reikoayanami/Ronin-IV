@@ -1,0 +1,18 @@
+# RKO (29/10/26 13:18) — T5.77 (P5): Watch Mode → Single (derecha 1; modo 10: la CPU contra la CPU, 1 contra 1): las A eligen 8 y 8 y el escenario; se mira el combate. Ritmo del port; medido con la build de P4 (los C2 en C) y en el híbrido, 12000 frames (build/t577/p5/modos_nuevos.tsv).
+# Menú principal real de SCON4 (anillo de 9, cursor inicial en Battle Mode; SY- = abajo): 0 Three Man Cell, 1 Single Player,
+# 2 Battle Mode, 3 Story Mode, 4 Practice, 5 Watch Mode, 6 Extra, 7 Options, 8 Missions (mapa con capturas de T5.77, P5).
+@200 START 5            # título → menú principal
+@300 SY- 4              # Watch Mode: 3 abajo desde Battle Mode
++20 SY- 4
++20 SY- 4
+@500 A 4
+@600 SX+ 4              # Single: derecha 1
+@700 A 4
+repeat 6
++146 A 4                # personajes y escenario
+end
+@2000 -
+repeat 30
++296 A 4                # mirar; la A pasa lo que pregunte al acabar
+end
+tail 300

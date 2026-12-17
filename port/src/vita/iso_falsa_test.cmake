@@ -1,0 +1,13 @@
+# RKO (10/12/26 14:00) — T9.17 (A): ctest iso_falsa: genera las ISO sintéticas del modo de prueba (tools/vita/iso_falsa.py) y mira que cada una da el estado de su nombre.
+execute_process(COMMAND ${PY} -I ${GEN} ${DIR} RESULT_VARIABLE r)
+if(NOT r EQUAL 0)
+  message(FATAL_ERROR "iso_falsa.py: ${r}")
+endif()
+foreach(par "version_equivocada.iso;version" "danada_truncada.iso;danada" "otro_juego.iso;otra-id")
+  list(GET par 0 f)
+  list(GET par 1 e)
+  execute_process(COMMAND ${TEST} --estado ${DIR}/${f} ${e} RESULT_VARIABLE r)
+  if(NOT r EQUAL 0)
+    message(FATAL_ERROR "${f}: no da ${e}")
+  endif()
+endforeach()

@@ -1,0 +1,34 @@
+# RKO (11/12/26 17:57) — T9.19b: experimento de la palanca 1 (preparar la escena 1 de cada N tics, SCON4_DIBUJO_CADA). NO aplicado: solo para retomar la Vita.
+diff --git i/src/game/m_frame.c w/src/game/m_frame.c
+index c288a45..88972da 100644
+--- i/src/game/m_frame.c
++++ w/src/game/m_frame.c
+@@ -606,10 +606,27 @@ void fn_80011804(void) {
+     }
+ }
+ 
++/* RKO (11/12/26 17:02) — T9.19b (orq): EXPERIMENTO de la puerta (solo en build/t919b/arbol, no va al repo): SCON4_DIBUJO_CADA=2 salta la
++ * escena (StartRender + fn_80011B58 + EndRender) 1 de cada 2 tics; lo demás de fn_80011884 sigue todos los tics */
++#include <stdlib.h>
++static int s_dib_cada = -1;
++static unsigned s_dib_n;
++int t919b_saltar_escena(void) {
++    if (s_dib_cada < 0) {
++        const char* e = getenv("SCON4_DIBUJO_CADA");
++        s_dib_cada = (e && atoi(e) > 1) ? atoi(e) : 1;
++    }
++    return (s_dib_n++ % (unsigned)s_dib_cada) != 0;
++}
++
+ void fn_80011884(void) {
+     lbl_8022342C.frameCount++;
+     fn_80011BA8(0);
+-    if (HSD_VIGetEFBDrawEnable() != 0) {
++    if (HSD_VIGetEFBDrawEnable() != 0 && t919b_saltar_escena()) {
++        DP_SET(GV(lbl_80276F00), &lbl_80276EFC);
++        TsksExec(0x19, 0x1E);
++        DP_SET(GV(lbl_80276F00), &lbl_80276EF8);
++    } else if (HSD_VIGetEFBDrawEnable() != 0) {
+         DP_SET(GV(lbl_80276F00), &lbl_80276EFC);
+         if (lbl_8024B1C0.current.vis.rmode.xfbHeight <= 0x108 || lbl_8024B1C0.current.vis.rmode.aa == 0) {
+             HSD_StartRender(0);

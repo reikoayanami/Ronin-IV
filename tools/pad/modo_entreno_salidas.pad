@@ -1,0 +1,76 @@
+# RKO (29/10/26 08:50) — T5.76 (C): G4NJDA, 練習 (しゅぎょう) → 1人でしゅぎょう (技や連弾, modo 6): las salidas de la pausa del entrenamiento que
+# entreno_opciones.pad no recorre. Pausa (START; anillo vertical de 11: 再開, 相手の動き … キー入力表示, 技表, キャラクターセレクト, 終了;
+# arriba 1 = 終了, arriba 2 = キャラクターセレクト, arriba 3 = 技表): 技表 (bajar y subir por la lista, cerrar con B) → otra pausa →
+# キャラクターセレクト (vuelve a la selección: P1 abajo 2 desde ino → 16, el muñeco y el escenario) → 2.º combate → pausa → 終了 («ゲームを
+# 終了し、タイトル画面へ戻ります»; pide «はい/いいえ» con el cursor en いいえ: izquierda + A) → título → START → menú principal.
+# Ritmo del port.
+@200 START 5             # título → menú principal
+repeat 4
++40 SY- 4               # 4 abajo: 練習 (menú 4)
+end
++40 A 4
++60 SX- 4               # submenú 18: 技や連弾の練習 (modo 6, 1 contra 1)
++60 A 4                 # escena 5 (selección)
++200 -
+repeat 10
++30 SY- 4               # P1: 10 abajo en el anillo → 9 (ino)
+end
++100 A 4                # P1 confirma
++200 A 4                # rival: el muñeco (8)
++150 A 4
++150 A 4                # combate: escena 6 en el 1640, luchadores libres desde el 1834
+@2100 START 4           # pausa (cursor en 再開)
++60 SY+ 4               # 終了
++30 SY+ 4               # キャラクターセレクト
++30 SY+ 4               # 技表
++30 A 4                 # abre el 技表
++120 SY- 4
++30 SY- 4
++30 SY- 4
++30 SX+ 4
++30 SY+ 4
++60 B 4                 # cierra el 技表
++60 B 4                 # cierra la pausa
++120 -
+repeat 4
++10 SX+ 20
++4 A 4
++4 A 4
++10 B 4
++10 Y 4
++4 B 4
++10 X 40
++4 B 4
+end
++60 START 4             # pausa
++60 SY+ 4               # 終了
++30 SY+ 4               # キャラクターセレクト
++30 A 4
++400 SY- 4              # P1: ino → dos abajo en el anillo
++30 SY- 4
++100 A 4                # P1 confirma
++200 A 4                # el muñeco
++150 A 4
++150 A 4                # escenario
++600 -
+repeat 6
++10 SX+ 20
++4 A 4
++4 A 4
++4 A 4
++10 B 4
++8 SY+,B 4
++10 Y 4
++4 B 4
++10 X 60
++4 B 4
++10 R 30
+end
++60 START 4             # pausa
++60 SY+ 4               # 終了
++30 A 4                 # «終了 はい/いいえ» (cursor en いいえ)
++60 SX- 4               # はい
++30 A 4                 # → título
++400 START 4            # título → menú principal
++400 -
+tail 300

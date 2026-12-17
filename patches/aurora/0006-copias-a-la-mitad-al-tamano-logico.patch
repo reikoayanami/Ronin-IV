@@ -1,0 +1,108 @@
+# RKO (06/11/26 12:53) — T7.17 (A, encargo extra): parche 6 de aurora: las copias del EFB con la reducción a la mitad van al tamaño LÓGICO
+# a cualquier escala, con la media de la huella de cada texel. Va encima de 0001-0005 (toca lib/gx/gx_shared.cpp, que crea el
+# 0001 y cambian el 0002 y el 0004, y la función sample_efb del 0005).
+#
+# Base: encounter/aurora 8e356df6ea1882bbcd551d0b913ff4993cfab309 + 0001-0005. Se aplica con patches/aurora/aplicar.cmake.
+#
+# Por qué: SCON4 copia la pantalla a 320×240 con la caja de 2×2 (GXSetTexCopyDst con mipmap, fn_80085B2C) y la vuelve a pintar
+# ampliada con NEAR en la pantalla de carga congelada y en el fundido cruzado entre rondas (mode0 0x200100, texgen 0x282): en la
+# consola, bloques de 2×2 píxeles lógicos. aurora copiaba a K × 320×240 (scale_copy_dst) y, ampliada con NEAR, cada bloque medía
+# 2/K píxeles lógicos: a 1,4708, bloques de 2 píxeles del host con bordes duros, otro dibujo que la consola. Con este parche la
+# copia con mipmap (aurora ya recibía el byte en LOAD_COPY_DST y lo saltaba) se hace a su tamaño lógico; tex_copy_conv hace la
+# media de n × n muestras bilineales en los centros de n × n subceldas de la huella del texel (n = ceil(huella), 1-8 por eje;
+# n = 1, la muestra de antes), truncada a 8 bits como en el 0005. A escala 1 la huella es 2 y las 4 muestras caen en centros
+# de texel: la misma caja exacta (copias y capturas idénticas, md5, a las del 0005). Las copias sin mipmap (sombras de HSD)
+# siguen a la resolución interna. Con el LOD de 0003 no cambia nada: el sesgo usa el tamaño real de la textura.
+# Medido frente al FIFO Player de Dolphin (OGL manual, 1×) con el mismo .dff: fundido cruzado e-x3 (SG4JDA, copia 12371)
+# 0,9000 → 0,9690 a 1,4708 y 0,9127 → 0,9756 a 2,1458; g-x3 (G4NJDA, copia 8441) 0,9168 → 0,9609 y 0,9307 → 0,9731; pantalla de
+# carga congelada 0,9790 → 0,9984 y 0,9803 → 0,9986; estela, refracción y sombras igual o mejor; sin cuña negra.
+# RKO (06/11/26 13:08) — T7.17 (R): notas de la revisión (solo preámbulo: los hunks no cambian y un árbol ya parcheado sigue valiendo).
+# (1) n sale de la huella medida con derivadas, no del byte de mipmap. A escala entera las muestras caen en centros de texel (K = 1:
+# n = 2, la caja de 2×2; K = 2: n = 4, la caja de 4×4 píxeles del host = la de 2×2 lógicos): exacto; a escala no entera es una
+# aproximación de la caja (n = 3 a 1,4708, n = 5 a 2,1458). Pero una copia SIN mipmap cuyo rectángulo del host (redondeado por el
+# 0002 y el 0004) saliera un píxel más ancho o alto que su destino (scale_copy_dst) tendría huella (w + 1)/w > 1,001 → n = 2 (dos
+# muestras: medio texel de desenfoque en una copia 1:1). Con origen (0, 0) no pasa nunca (barrido de anchos 640-2600 y altos
+# 480-1950: 0 casos) y SCON4 solo tiene esas (las sombras de HSD, 256×256 en (0, 0), y la captura del port, 640×480): sombras con
+# n = 1, como antes. Con otro origen pasaría en ~11 % de las combinaciones de escala, origen y tamaño: si otro juego lo necesita,
+# n = 1 en las copias sin mipmap.
+# (2) El sesgo del 0003 (texture_size_bias) sí ve el cambio: una copia con mipmap mide ahora lo lógico (escala de la textura 1), así
+# que una lectura con mag ≠ min recibiría log2(K), como cualquier textura lógica (el comentario del 0003, «las copias del EFB …
+# sesgo 0», queda para las copias sin mipmap). Es lo correcto (se elige como a 1×) y en SCON4 no actúa: sus lectores de la copia de
+# pantalla tienen mag = min (mode0 0x200100, 0x000090 y 0x0001D0; censo de T7.17).
+# (3) Diferencia consciente con Dolphin a resolución interna K > 1, que guarda también la copia con la caja a K × lo lógico: aquí se
+# sigue a la consola (bloques de 2×2 píxeles lógicos), que es la referencia del port (Dolphin a 1×).
+diff --git a/lib/gfx/tex_copy_conv.cpp b/lib/gfx/tex_copy_conv.cpp
+index c73dac8..5bd7a10 100644
+--- a/lib/gfx/tex_copy_conv.cpp
++++ b/lib/gfx/tex_copy_conv.cpp
+@@ -63,8 +63,19 @@ var<private> uvs: array<vec2f, 3> = array(
+ }
+ 
+ fn sample_efb(uv: vec2f) -> vec4f {
+-    // SCON4 (T7.17): 8 bits truncated, as Dolphin's copy shaders (uint4(tex_sample * 255.0))
+-    let c = floor(textureSample(src, src_samp, uv) * 255.0 + 0.001) / 255.0;
++    // SCON4 (T7.17): box average of the texel footprint when the copy shrinks more than 1:1 (n x n bilinear taps at the
++    // centres of n x n subcells; n = 1 keeps the single sample), then 8 bits truncated, as Dolphin's copy shaders
++    let fp = vec2f(abs(dpdx(uv.x)), abs(dpdy(uv.y))) * vec2f(textureDimensions(src));
++    let n = vec2u(clamp(ceil(fp - vec2f(0.001)), vec2f(1.0), vec2f(8.0)));
++    let paso = vec2f(abs(dpdx(uv.x)), abs(dpdy(uv.y))) / vec2f(n);
++    var acc = vec4f(0.0);
++    for (var j = 0u; j < n.y; j++) {
++        for (var i = 0u; i < n.x; i++) {
++            let o = (vec2f(f32(i), f32(j)) + 0.5) * paso - 0.5 * paso * vec2f(n);
++            acc += textureSampleLevel(src, src_samp, uv + o, 0.0);
++        }
++    }
++    let c = floor(acc / f32(n.x * n.y) * 255.0 + 0.001) / 255.0;
+     return vec4f(c.rgb, select(c.a, 1.0, ubuf.opaqueAlpha != 0u));
+ }
+ 
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+index be59752..2b8d95a 100644
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -696,7 +696,8 @@ void handle_aurora(ByteReader& reader) noexcept {
+     g_gxState.texCopyDstWidth = reader.read<u32>();
+     g_gxState.texCopyDstHeight = reader.read<u32>();
+     g_gxState.texCopyFmt = static_cast<GXTexFmt>(reader.read<u32>());
+-    reader.skip(1); // mipmap is not implemented, but remains part of the command payload
++    // SCON4 (T7.17): el byte de mipmap (la reducción a la mitad) decide el tamaño de la copia (copy_tex, gx_shared.cpp)
++    g_gxState.texCopyMipmap = reader.read<u8>() != 0;
+     g_gxState.texCopyDstWide = true;
+   } else if (subCmd == GX_AURORA_LOAD_COPY_DEST) {
+     g_gxState.texCopyDest = reinterpret_cast<const void*>(reader.read<u64>());
+diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
+index 66ba8ba..418e0d6 100644
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -409,6 +409,8 @@ struct GXState {
+   u32 texCopyDstWidth = 0;
+   u32 texCopyDstHeight = 0;
+   bool texCopyDstWide = false;
++  // SCON4 (T7.17): bit 9 de BP 0x52 / mipmap de GXSetTexCopyDst (la caja de 2×2): la copia va al tamaño LÓGICO (copy_tex)
++  bool texCopyMipmap = false;
+   const void* texCopyDest = nullptr;
+   absl::flat_hash_map<const void*, CopyTextureRef> copyTextures;
+ 
+diff --git a/lib/gx/gx_shared.cpp b/lib/gx/gx_shared.cpp
+index f5818f3..db3ada1 100644
+--- a/lib/gx/gx_shared.cpp
++++ b/lib/gx/gx_shared.cpp
+@@ -81,7 +81,16 @@ aurora::gfx::ClipRect map_logical_copy_rect(const aurora::gfx::ClipRect& logical
+ namespace aurora::gx {
+ void copy_tex(const void* dest, GXBool clear) noexcept {
+   const auto rect = map_logical_copy_rect(g_gxState.texCopySrc); // SCON4 (T7.14): antes, map_logical_scissor
+-  const auto [dstWidth, dstHeight] = scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
++  // SCON4 (T7.17): una copia con la reducción a la mitad (la caja de 2×2 del hardware) es un búfer de baja resolución a
++  // propósito: SCON4 lo vuelve a pintar ampliado con NEAR (la pantalla de carga congelada y el fundido cruzado entre rondas,
++  // 320×240 → 640×480: bloques de 2×2 píxeles lógicos) o con LINEAR (estelas y refracción). A la resolución interna K se
++  // copiaba a K × 320×240 y, ampliado con NEAR, cada bloque medía 2/K píxeles lógicos (a 1,4708, bloques de 2 píxeles del
++  // host, otro aspecto que la consola: SSIM 0,90 en el fundido frente a ≈ 0,95 en el resto). Se copia al tamaño lógico; la
++  // conversión (tex_copy_conv.cpp, sample_efb) hace la media de la huella de cada texel, como la caja a 1×. A escala 1
++  // es el mismo tamaño que antes.
++  const auto [dstWidth, dstHeight] =
++      g_gxState.texCopyMipmap ? Vec2<uint32_t>{g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight}
++                              : scale_copy_dst(g_gxState.texCopyDstWidth, g_gxState.texCopyDstHeight);
+   const auto texCopyFmt = g_gxState.texCopyFmt;
+   const auto copy = texture::resolve_copy_texture({
+       .dest = dest,

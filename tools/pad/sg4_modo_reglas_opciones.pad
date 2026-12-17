@@ -1,0 +1,87 @@
+# RKO (29/10/26 08:57) — T5.76 (C): SCON4 (orig/SG4JDA/SG4JDA.iso), equivalente de modo_reglas_opciones.pad (G4NJDA): ゲーム設定 (ルール/記録; menú principal arriba 1) → ゲームオプション (la carta inicial): cambia cada
+# opción salvo 振動 (con él, SEQ-UNIMPL 61/3C: ver modo_reglas_cartas.pad) y comprueba que se aplica en un combate de 2人で対戦.
+# Filas (abajo, sin vuelta): むずかしさ (1 2 3), ラウンド数 (1 2 3 5), 試合時間 (30 60 90 ∞), 試合時間(3vs3) (180 ∞), 攻撃力 (1 2 3),
+# 振動 (あり なし), 戻る; izquierda/derecha cambian el valor y DAN LA VUELTA (試合時間: 60 → izquierda 30 → ∞ → 90; con izquierda 3
+# el combate sale con 90). Aquí, izquierda 1 en むずかしさ, ラウンド数 y 試合時間 (→ 30) y derecha 1 en 3vs3 y 攻撃力; 戻る + A; B al menú
+# principal → 1人から4人 → 2人で対戦 (izquierda 1) → P1 abajo 2, P2 arriba 2, escenario → combate con entrada variada de los dos (el
+# contador sale con 30, no con 60: la opción se aplica) → fin del combate → menú principal. Ritmo del port.
+# Valores de SCON4: Difficulty (1 2 3), Rounds (1 2 3 5), Match Time (60 90 120 ∞), Match Time (3v3) (270 ∞), Attack Power, Rumble,
+# Back; también dan la vuelta. El combate de comprobación es 1v1 Fight (la carta inicial de Battle Mode: sin «izquierda 1»): con
+# izquierda 1, Match Time pasa de 90 a 60 (el contador sale con 60) y las rondas se juegan hasta el 11 522; vuelta al menú principal.
+# OJO (SCON4): si la tabla se acaba en combate, el mando queda sin conectar y SCON4 pausa («PAUSED BY P2»): el tope de frames, dentro
+# de la tabla.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Options = arriba 4 (antes 1); ゲームオプション: Back una fila más abajo (Menu Background), en los mismos frames; Options → Battle Mode = abajo 4 (antes 3, mismos frames); el bucle del combate, 12 vueltas y parte de la 13.ª (el combate acaba en el 8028, antes en el 11 522) y B en el 11 700 hasta el menú principal desde la Character Select que vuelve (vale con y sin el arreglo de SLIB_MainPause) (mapa y comprobación: build/t577/p5/).
+ports 2
+@200 START 5
++60 SY+ 4               # Options (ゲーム設定): arriba 4 desde Battle Mode (antes, arriba 1); la A, 60 frames más tarde
++20 SY+ 4
++20 SY+ 4
++20 SY+ 4
++60 A 4
+@900 A 4                # ゲームオプション (cursor en むずかしさ)
+@1050 SX- 4             # むずかしさ: izquierda 1
++30 SY- 4               # ラウンド数: izquierda 1 (→ 1)
++30 SX- 4
++30 SY- 4               # 試合時間: izquierda 1 (60 → 30)
++30 SX- 4
++30 SY- 4               # 試合時間(3vs3): derecha 1 (→ ∞)
++30 SX+ 4
++30 SY- 4               # 攻撃力: derecha 1
++30 SX+ 4
++90 -
++30 SY- 4               # 振動 (sin tocar)
++13 SY- 4               # Menu Background (fila nueva con el desbloqueo)
++13 SY- 4               # 戻る (Back): una fila más; las dos en los 34 frames de antes
++30 A 4                 # vuelve a las cartas
++120 B 4                # menú principal
++200 SY- 4              # cursor en Options → abajo 4 = Battle Mode (１人から４人; antes, abajo 3); mismos frames
++40 SY- 4
++18 SY- 4
++18 SY- 4
++40 A 4
++300 -                  # 1v1 Fight (carta inicial)
++100 A 4
++300 SY- 4              # P1 abajo 2
++30 SY- 4
++60 A 4
++60 P2:SY+ 4            # P2 arriba 2
++30 P2:SY+ 4
++60 P2:A 4
++150 A,P2:A 4           # escenario
++150 A,P2:A 4
++150 A,P2:A 4
++400 -                  # combate
+repeat 12               # 342 frames por vuelta: hasta el 7924. Con el desbloqueo el combate acaba en el 8028 (antes, en el 11 522: la semilla aleatoria ya no es la misma desde el menú) y lo que quedaba del bucle entraba en otros modos del menú principal
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
++8 SY-,B,P2:A 4
++10 Y,P2:Y 4            # salto y golpe en el aire
++6 A,P2:A 4
++10 SX-,R,P2:R 24       # guardia
++10 X,P2:SX- 40         # chakra y técnica
++4 B,P2:X 4
++4 P2:B 4
++10 Z,P2:SY- 4          # sustitución
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B,P2:A 4
++20 X,A,P2:A,P2:B 4
+end
+# 13.ª vuelta hasta el 8021, sin lo que sigue (el combate acaba en el 8028)
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
+@11700 B,P2:B 4         # tras el combate vuelve Character Select (antes, el juego volvía solo al menú principal tras el 11 522):
++40 B,P2:B 4            # B de los dos mandos hasta el menú principal; en el 11 700 vale con el combate acabado en el 8028
++40 B,P2:B 4            # (build de P4) y en el 11 403 (con el arreglo de SLIB_MainPause de P4, tree2)
+@12200 -                # menú principal
+tail 300

@@ -1,0 +1,33 @@
+# RKO (12/12/26 08:35)
+name: Performance report
+description: Frame drops, stutter or audio crackling
+labels: [performance]
+body:
+  - type: dropdown
+    id: plataforma
+    attributes:
+      label: Platform
+      options: [Linux, Steam Deck, Windows, PS Vita, Other]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Build and preset
+    validations: {required: true}
+  - type: textarea
+    id: equipo
+    attributes:
+      label: Hardware and driver
+      description: CPU, GPU, RAM, GPU driver (Mesa/NVIDIA/AMD version), display refresh rate
+    validations: {required: true}
+  - type: textarea
+    id: escena
+    attributes:
+      label: Where
+      description: Menu, stage, characters, number of players, effects on screen
+    validations: {required: true}
+  - type: textarea
+    id: medida
+    attributes:
+      label: Measurements
+      description: FPS / frame times (MangoHUD or similar), and whether it also happens in Dolphin

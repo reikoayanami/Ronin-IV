@@ -1,0 +1,29 @@
+# RKO (29/10/26 08:57) — T5.76 (C): SCON4 (orig/SG4JDA/SG4JDA.iso), equivalente de modo_reglas_ranking.pad (G4NJDA): ゲーム設定 → ランキング (izquierda 1; «各モードのプレイデータを見ることができます»): en el port real,
+# SEQ-UNIMPL 61/63 al entrar (el menú se queda con la carta). Recorre la lista (abajo, arriba), entra con A en una, mira y sale con B;
+# B a las cartas y B al menú principal. Ritmo del port.
+# Ranking: la carta izquierda 1 de Options.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Options = arriba 4 (antes 1; la A 72 frames más tarde, antes del @900) (mapa y comprobación: build/t577/p5/).
+@200 START 5
++60 SY+ 4               # Options (ゲーム設定): arriba 4 desde Battle Mode (antes, arriba 1); la A, 60 frames más tarde
++20 SY+ 4
++20 SY+ 4
++20 SY+ 4
++60 A 4
+@900 SX- 4              # ランキング
++60 A 4
+repeat 4
++150 SY- 4              # bajar por la lista
+end
++100 SY+ 4
++100 A 4                # abrir
++200 SX+ 4
++100 SX- 4
++100 SY- 4
++100 B 4
++200 SY- 4
++60 A 4
++200 B 4
++100 B 4                # a las cartas
++200 B 4                # menú principal
++400 -
+tail 300

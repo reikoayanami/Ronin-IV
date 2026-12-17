@@ -1,0 +1,12 @@
+# RKO (23/11/26 21:31) — T8.24 (B): G4NJDA SIN MANDO con los vídeos (SCON4_VIDEOS=1 SCON4_SONIDO=1) hasta pasada la SEGUNDA escena 1: 0 → 1 (Tomy, 8ing,
+# apertura) → 3 (título) → 4 (demo de atracción) → 1 (los tres vídeos otra vez) → 3. En Dolphin (docs/f7/verificacion.md §2.2) la vuelta
+# a la escena 1 cae en el frame 8402. Las anclas son solo MARCAS (el port y el T-DOL escriben la misma línea con su frame); nada de mando:
+# el puerto 1 conectado y en reposo. Escenario de build/ref_videos (tools/verify/lockstep.sh --videos). Ritmo del port.
+ancla escena=1 tope=400
++0 - 1
+# marcas (sin mando; los dos lados escriben la misma línea ANCLA k f=… con su frame):
+ancla escena=3 tope=6000              # fin de la 1.ª escena 1 (los vídeos): el título
+ancla escena=4 tope=2000              # la demo de atracción
+ancla? mem=0x80243A20,1 tope=1500     # los luchadores de la demo, libres (la carga del combate acabada)
+ancla escena=1 tope=4000              # la vuelta a la escena 1 (Dolphin: f=8402 en verificacion.md §2.2, sin semilla)
+ancla escena=3 tope=6000              # fin de la 2.ª escena 1

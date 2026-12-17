@@ -1,0 +1,91 @@
+# RKO (29/10/26 09:03) — T5.76 (C): SCON4 (orig/SG4JDA/SG4JDA.iso), Battle Mode → Three Man Cell (izquierda 1; modo 12): amplía sg4_4p.pad
+# (que elige dos «Random Select» y combate un rato) con el modo entero, como modo_4p_3mc.pad (G4NJDA): dos mandos (ports 2), tres
+# personajes por equipo elegidos con el stick hacia abajo (sin pasar por «Random Select», un paso arriba del cursor de P1 y dos del de
+# P2), escenario, combate de equipos con entrada variada, cambios (L) y A periódicas hasta el final del combate, la selección que
+# vuelve tras él, otros tres por equipo y un 2.º combate. Ritmo del port. En el port real, el combate alcanza el stub fn_801623B8.
+# RKO (29/10/26 13:28) — T5.77 (P5): recalibrado para el arranque real de SCON4 (ganchos C2): Battle Mode sin pasos + 84 de espera; el bucle del 1.er combate, 16 vueltas y parte de la 17.ª (acaba en el 9137, o en el 9070 con el arreglo de SLIB_MainPause; antes hacia el 9341) (mapa y comprobación: build/t577/p5/).
+ports 2
+@200 START 5
++84 -                   # Battle Mode (１人から４人) es la opción inicial: sin pasos (antes, 2 abajo; 2 × 44, mismos frames)
++40 A 4
+@800 SX- 4              # izquierda 1: Three Man Cell
+@900 A 4                # escena 5 (selección)
+@1200 A 4               # P1: 8
++60 SY- 4
++30 A 4                 # P1: 1
++60 SY- 4
++30 A 4                 # P1: 7
++60 P2:SY- 4
++30 P2:A 4              # P2: abajo 1
++60 P2:SY- 4
++30 P2:A 4              # P2: abajo 2
++60 P2:SY- 4
++30 P2:A 4              # P2: abajo 3
+repeat 6
++150 A,P2:A 4           # confirmaciones y escenario
+end
+@3300 -                 # combate
+repeat 16               # 356 frames por vuelta: hasta el 9000. Con el desbloqueo el 1.er combate acaba en el 9137 (antes, hacia el 9341)
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
++8 SY-,B,P2:A 4
++10 Y,P2:Y 4            # salto y golpe en el aire
++6 A,P2:A 4
++10 SX-,R,P2:R 24       # guardia
++10 X,P2:SX- 40         # chakra y técnica
++4 B,P2:X 4
++4 P2:B 4
++10 Z,P2:SY- 4          # sustitución
++10 L,P2:L 4            # L: cambio de compañero (por si acaso)
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B,P2:A 4
++20 X,A,P2:A,P2:B 4
+end
+# 17.ª vuelta hasta «+4 A,P2:A» (9060-9063): el 1.er combate acaba en el 9137 (build de P4) o en el 9070 (con el arreglo de SLIB_MainPause, tree2); las B que seguían cerraban la selección que vuelve tras el combate
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
+@9600 A 4               # tras «1勝», vuelve la selección del modo (escena 6 en PAD-ESCENA; cursores en el último elegido): P1 11
++60 SY- 4
++30 A 4                 # P1: 2.º
++60 SY- 4
++30 A 4                 # P1: 3.º
++60 P2:A 4              # P2: 23
++60 P2:SY- 4
++30 P2:A 4
++60 P2:SY- 4
++30 P2:A 4
+repeat 6
++150 A,P2:A 4           # confirmaciones y escenario
+end
+@12000 -                # 2.º combate
+repeat 12
++10 SX+,P2:SX- 30       # se acercan
++4 A,P2:B 4
++4 A 4
++4 A,P2:A 4
++4 A 4
++10 B,P2:SX+ 4
++8 SX+,B,P2:A 4
++8 SY-,B,P2:A 4
++10 Y,P2:Y 4            # salto y golpe en el aire
++6 A,P2:A 4
++10 SX-,R,P2:R 24       # guardia
++10 X,P2:SX- 40         # chakra y técnica
++4 B,P2:X 4
++4 P2:B 4
++10 Z,P2:SY- 4          # sustitución
++10 L,P2:L 4            # L: cambio de compañero (por si acaso)
++10 SY+,P2:SY+ 20
++6 SY-,P2:SX+ 20
++10 A,B,P2:A 4
++20 X,A,P2:A,P2:B 4
+end
+tail 300

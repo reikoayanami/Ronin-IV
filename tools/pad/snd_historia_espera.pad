@@ -1,0 +1,43 @@
+# RKO (14/11/26 15:17) — T8.2 (B): G4NJDA: una pista de la historia que ACABA sola antes de la página siguiente. El preludio de modo_historia.pad (opciones y Story Mode → はじめから) y
+# el primer START de los textos (con m018), que hace pedir m100 (pista 100, sin bucle, 71,0 s = 4257 frames; get_song la pone sin
+# repetición). Aquí no se toca nada en ese texto: la página pasa sola unos 4363 frames después de pedir m100 (apagado, la parada
+# 0x203 en el 6942 y m002 en el 6951: un temporizador del guion de la historia, no el DTK). Con SCON4_SONIDO=1 la pista (4257 frames)
+# acaba ANTES, hacia el 6846 (≈ 1,6 s de silencio, como en la consola), pero el DTK solo lo ve en la consulta siguiente (72: E2 00 = 0)
+# y se pararía en la otra (73, hacia el 6961): la página llega antes, así que la parada vacía el DTK como apagado y el flujo de la
+# música es el mismo. Después, el tutorial de スリーマンセル (m002 y m052, en bucle), unas vueltas y reposo.
+# Frames (ritmo del port, apagado, gdb en build/t82/b/gdb/): m100 pedida en el 2588, m002 en el 6951, m052 en el 7197.
+@200 START 5            # título → menú principal
+@300 SY+ 4              # ゲーム設定 (arriba 1)
+@400 A 4
+@600 A 4                # ゲームオプション
+@800 SX- 4              # むずかしさ: 2 → 1 (una sola vez: da la vuelta)
+@880 SY- 4              # ラウンド数: 2 → 1
+@920 SX- 4
+@1000 SY- 4             # 試合時間: 60 → 30
+@1040 SX- 4
+@1120 SY- 4             # 試合時間(3vs3): sin cambiar
+@1200 SY- 4             # 攻撃力: 2 → 3
+@1240 SX+ 4
+@1320 SY- 4             # 振動: sin tocar (cambiarlo da SEQ-UNIMPL 61/3C, aviso de C)
+@1400 SY- 4             # 戻る
+@1480 A 4
+@1700 B 4               # menú principal, cursor en ゲーム設定
+@1900 -
+repeat 4
++40 SY- 4
+end
++40 A 4                 # entrar en el modo
++60 A 4                 # submodo → selección (escena 5)
++200 -
++150 START 4            # 1.er texto (m018) → m100 (sin bucle), pedida unos 40 frames después
++4700 -                 # esperar en ese texto (sin tocar nada): la página pasa sola hacia el 6951 (m002 y, en el 7197, m052)
++300 -                  # tutorial (m052); START aquí no abre la pausa (probado: ningún DTKSetState 0)
++100 -
+repeat 4
++60 Z 4
++40 SX-,Z 4
++40 SX+,Z 4
++40 CY+ 6
++40 A 4
+end
+tail 1500

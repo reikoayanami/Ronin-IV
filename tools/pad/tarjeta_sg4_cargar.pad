@@ -1,0 +1,25 @@
+# RKO (17/11/26 14:47) — T8.7 (B): SG4JDA con la partida EN EL DISCO (SCON4_TARJETA=gci:CARPETA con el .gci de OTRA ejecución: tarjeta_sg4_guardar_cargar, o
+# una partida de G4NJDA pasada por `scon4-core tarjeta convertir`): como tarjeta_g4_cargar.pad (el arranque la lee, estado 9; Options → Memory
+# Card → Load → Yes: 7 → 9 → 24; Back y B). Anclado al estado de la máquina de la tarjeta y al menú. Ritmo del port.
+ancla escena=3 tope=600
++112 START 5            # título → menú principal
++40 SY+ 4               # Options: arriba 4 desde Battle Mode
++16 SY+ 4
++16 SY+ 4
++16 SY+ 4
++56 A 4
++576 SX+ 4              # Memory Card (derecha 2)
++56 SX+ 4
++136 A 4
+ancla menu=1,29 tope=600
++100 SY- 4              # Load (abajo 1) → Yes
++56 A 4
+ancla mem=0x8020CD7C,7 tope=300
++60 SY+ 4
++60 A 4
+ancla mem=0x8020CD7C,24 tope=600
++200 SY- 4              # Back (abajo 2)
++36 SY- 4
++56 A 4
++200 B 4                # menú principal
++400 -

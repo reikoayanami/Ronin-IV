@@ -1,0 +1,16 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Explicitly declare text files
+*.py   text
+
+# Enforce platform-specific encodings
+*.bat  text eol=crlf
+*.sh   text eol=lf
+*.sha1 text eol=lf
+# RKO (12/12/26 09:17) — F10: los parches, sin conversión de finales de línea (con text=auto, Git for Windows los sacaba con CRLF y los de
+# aurora no se aplicaban; lo vio la CI de la exportación SCON4-PC). Están todos en LF.
+*.patch -text
+
+# decomp-toolkit writes files with LF
+config/**/*.txt  text eol=lf

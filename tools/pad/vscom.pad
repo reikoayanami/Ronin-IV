@@ -1,0 +1,50 @@
+# RKO (16/10/26 18:40) — T5.68 (personajes): tools/pad/vscom.pad rehecho para el port con la corrección de handle_stick_movement
+# (pad0.c): mismo combate (P1 = 25 contra la CPU 8, escenario 0x08, la misma entrada de combate). Con la corrección,
+# abajo/arriba ya no son lo mismo: el vscom.pad de HEAD elige otra cosa. Propuesta para sustituirlo al integrar.
+@200 START 5
++40 SY- 4               # 1 abajo: １人でプレイ
++40 A 4
++60 SX- 4               # VS COM
++60 A 4
++200 -
+repeat 6
++30 SY- 4               # P1: 8 → 25 (abajo 6)
+end
++100 A 4                # P1 confirma (25)
++200 -
++100 A 4                # rival 8
++250 -
+repeat 2
++80 SY- 4               # escenario: al azar → 0x08
+end
++80 A 4
++500 -
+repeat 24
++10 SX+ 30              # avanzar
++4 A 4                  # combo A A A A
++4 A 4
++4 A 4
++4 A 4
++8 SX+,A 4
++8 SX-,A 4
++8 SY+,A 4
++8 SY-,A 4
++10 B 4                 # ninjutsu
++8 SX+,B 4
++8 SY-,B 4
++10 Y 4                 # salto + ataque en el aire
++6 A 4
++10 SX-,R 24            # retroceder en guardia
++6 R,A 4
++10 X 40                # cargar chakra y técnica
++4 B 4
++10 L 6
++10 Z 4
++10 SY+ 20              # moverse en profundidad
++6 SY- 20
++10 SX-,SY+ 10
++6 SX+,SY- 10
++10 A,B 4
++20 X,A 4
+end
+tail 3000
